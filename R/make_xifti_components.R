@@ -212,8 +212,17 @@ make_cortex <- function(
             } else { stop(msg) }
           }
         }
+      } else if (!same_len && !same_pos) {
+        msg <- paste0(msg,
+          "The ",side," medial wall mask obtained from ",mwall_source," has ",
+          length(mwall)," total locations and ",sum(mwall)," non-medial-wall locations, ",
+          "but there are ",nrow(cortex)," vertices in the data matrix. "
+        )
+        if (rm_bad_mwall) {
+          msg <- paste0(msg,"The ",side," medial wall mask was deleted. ")
+          mwall <- NULL
+        } else { stop(msg) }
       } else {
-        # Only one of `same_len` and `same_pos` will be TRUE b/c !all(mwall)
         cortex_is_masked <- same_pos
       }
     }
@@ -390,13 +399,13 @@ make_subcort <- function(
     if (validate_mask) {
       stop_msg <- ""
       if (!labs_is_vectorized) {
-        mask_labs <- labs > 0 | !is.na(labs)
+        mask_labs <- labs > 0 & !is.na(labs)
         if(!isTRUE(all.equal(mask, mask_labs))) {
           stop_msg <- paste0(stop_msg, "The input mask did not match the mask inferred from the labels (NA/0 values). ")
         }
       }
       if (!vol_is_vectorized) {
-        mask_vol <- apply(vol!=0 | !is.na(vol), c(1,2,3), all)
+        mask_vol <- apply(vol!=0 & !is.na(vol), c(1,2,3), all)
         if(!isTRUE(all.equal(mask, mask_vol))) {
           stop_msg <- paste0(stop_msg, "The input mask did not match the mask inferred from the volume (NA/0 values). ")
         }
