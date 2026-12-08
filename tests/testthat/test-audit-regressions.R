@@ -196,3 +196,19 @@ test_that("apply_xifti works row-wise when the input has names or labels", {
   expect_equal(out$meta$cifti$intent, 3006)
   expect_equal(c(out$data$cortex_left), c(0, 1, 1))
 })
+
+test_that("infer_resolution handles a hemisphere with data but no medial wall mask", {
+  cl <- matrix(rnorm(40), 20, 2); cl[1:3, ] <- NA
+  cr <- matrix(rnorm(40), 20, 2)
+  xii <- as.xifti(cortexL = cl, cortexR = cr, HCP_32k_auto_mwall = FALSE)
+  expect_equal(sum(!xii$meta$cortex$medial_wall_mask$left), 3)
+  expect_null(xii$meta$cortex$medial_wall_mask$right)
+  expect_equal(unname(infer_resolution(xii)), c(20, 20))
+
+  # Unchanged behavior
+  expect_equal(unname(infer_resolution(as.xifti(cortexL = cr))), c(20, 0))
+  expect_equal(
+    unname(infer_resolution(as.xifti(cortexL = cr, cortexR = cr[1:15, ]))),
+    c(20, 15)
+  )
+})

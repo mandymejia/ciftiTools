@@ -385,27 +385,30 @@ infer_resolution <- function(xifti, surfL=NULL, surfR=NULL) {
   }
 
   # Data/surfaces, pass 1
-  if (all(is.na(res))) {
-    if (!is.null(xifti$data$cortex_left) && !is.null(xifti$data$cortex_right)) {
-      if (nrow(xifti$data$cortex_left) == nrow(xifti$data$cortex_right)) {
-        res[c(1,2)] <- nrow(xifti$data$cortex_left)
-      }
-    } else {
-      if (!is.null(xifti$data$cortex_left) && !is.null(surfL)) {
-        prop_mwall <- nrow(xifti$data$cortex_left) / nrow(surfL$vertices)
-        if (prop_mwall<=1 && prop_mwall >.85) { res[1] <- nrow(surfL$vertices) } else { res[1] <- nrow(xifti$data$cortex_left) }
-      }
-      if (!is.null(xifti$data$cortex_right) && !is.null(surfR)) {
-        prop_mwall <- nrow(xifti$data$cortex_right) / nrow(surfR$vertices)
-        if (prop_mwall<=1 && prop_mwall >.85) { res[2] <- nrow(surfR$vertices) } else { res[2] <- nrow(xifti$data$cortex_right) }
-      }
+  has_L <- !is.null(xifti$data$cortex_left)
+  has_R <- !is.null(xifti$data$cortex_right)
+  if (all(is.na(res)) && has_L && has_R) {
+    if (nrow(xifti$data$cortex_left) == nrow(xifti$data$cortex_right)) {
+      res[c(1,2)] <- nrow(xifti$data$cortex_left)
     }
   }
 
-  # Data, pass 2
-  if (all(is.na(res))) {
-    if (!is.null(xifti$data$cortex_left)) { res[1] <- nrow(xifti$data$cortex_left) }
-    if (!is.null(xifti$data$cortex_right)) { res[2] <- nrow(xifti$data$cortex_right) }
+  # Data, pass 2: each hemisphere with data but still without a resolution.
+  #   (A hemisphere without a medial wall mask has data for every vertex,
+  #   except possibly if its surface says otherwise and it's the only one.)
+  if (is.na(res[1]) && has_L) {
+    res[1] <- nrow(xifti$data$cortex_left)
+    if (!has_R && !is.null(surfL)) {
+      prop_mwall <- nrow(xifti$data$cortex_left) / nrow(surfL$vertices)
+      if (prop_mwall<=1 && prop_mwall >.85) { res[1] <- nrow(surfL$vertices) }
+    }
+  }
+  if (is.na(res[2]) && has_R) {
+    res[2] <- nrow(xifti$data$cortex_right)
+    if (!has_L && !is.null(surfR)) {
+      prop_mwall <- nrow(xifti$data$cortex_right) / nrow(surfR$vertices)
+      if (prop_mwall<=1 && prop_mwall >.85) { res[2] <- nrow(surfR$vertices) }
+    }
   }
 
   # Surface, pass 2
