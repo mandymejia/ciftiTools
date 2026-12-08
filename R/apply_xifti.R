@@ -47,8 +47,10 @@ apply_xifti <- function(xifti, margin=1, FUN, ...) {
       }
     }
 
-    # Convert to dscalar. 
+    # Convert to dscalar. The column names and label tables of the input no
+    #   longer correspond to the new data columns.
     out <- xifti
+    out$meta$cifti[c("names", "labels")] <- NULL
     if (is.null(xifti$meta$cifti$intent) || xifti$meta$cifti$intent != 3006) {
       out <- convert_xifti(out, "dscalar")
     }
@@ -57,7 +59,7 @@ apply_xifti <- function(xifti, margin=1, FUN, ...) {
     #   across brainstructures.
     colnames <- do.call(cbind, colnames)
     if (!is.null(colnames) && all(apply(colnames, 1, function(x){length(unique(x))})==1)) {
-      colnames <- colnames[,1]
+      colnames <- unname(colnames[,1])
     } else {
       colnames <- paste("Column", seq(ncol(out)))
     }

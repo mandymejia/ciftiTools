@@ -170,3 +170,29 @@ test_that("merge_xifti does not return a dlabel with unlabeled columns", {
   expect_true(is.xifti(out, messages = FALSE))
   expect_length(out$meta$cifti$labels, 2)
 })
+
+test_that("apply_xifti works row-wise when the input has names or labels", {
+  z <- as.xifti(
+    cortexL = matrix(seq(30), 10, 3), col_names = c("a", "b", "c")
+  )
+  out <- apply_xifti(z, 1, mean)
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_equal(c(out$data$cortex_left), rowMeans(matrix(seq(30), 10, 3)))
+  expect_identical(out$meta$cifti$names, "Column 1")
+
+  out <- apply_xifti(z, 1, quantile, c(.1, .9))
+  expect_identical(out$meta$cifti$names, c("10%", "90%"))
+
+  lab <- data.frame(
+    Key = c(0, 1), Red = c(1, 1), Green = c(1, 0), Blue = c(1, 0),
+    Alpha = c(0, 1), row.names = c("None", "A")
+  )
+  dl <- as.xifti(cortexL = matrix(c(0, 1, 1, 0, 1, 1), ncol = 2))
+  dl$meta$cifti$intent <- 3007
+  dl$meta$cifti$names <- c("p1", "p2")
+  dl$meta$cifti$labels <- list(p1 = lab, p2 = lab)
+  out <- apply_xifti(dl, 1, max)
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_equal(out$meta$cifti$intent, 3006)
+  expect_equal(c(out$data$cortex_left), c(0, 1, 1))
+})
