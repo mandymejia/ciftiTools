@@ -111,3 +111,55 @@ test_that("view_xifti_volume plots sparse negative data", {
   ))
   expect_true(file.exists(fname))
 })
+
+# Counts of the red, green, blue and yellow pixels in a PNG file.
+viz_png_colors <- function(fname) {
+  im <- png::readPNG(fname)
+  r <- im[, , 1] > .8; g <- im[, , 2] > .8; b <- im[, , 3] > .8
+  lo <- function(k) im[, , k] < .2
+  c(
+    red = sum(r & lo(2) & lo(3)), green = sum(lo(1) & g & lo(3)),
+    blue = sum(lo(1) & lo(2) & b), yellow = sum(r & g & lo(3))
+  )
+}
+
+# A label table with the colors red, green, blue and yellow.
+viz_label_table <- function(keys, names = paste0("key", keys)) {
+  data.frame(
+    Key = keys, Red = c(1, 0, 0, 1), Green = c(0, 1, 0, 1), Blue = c(0, 0, 1, 0),
+    Alpha = 1, row.names = names
+  )
+}
+
+test_that("dlabel colors follow the keys of the label table", {
+  # Surface: keys which are not sorted, nor contiguous.
+  labs <- viz_label_table(c(2, 0, 7, 3))
+  meta <- list(cifti = list(intent = 3007, labels = list(a = labs)))
+  vals <- list(left = matrix(c(0, 2, 3, 7, 7, NA), ncol = 1), right = NULL)
+  x <- view_xifti_surface.color(
+    "left", vals, 1, NULL, "qualitative", NULL, NULL, meta, NULL, NULL
+  )
+  expect_equal(
+    c(NA, x$pal$color)[x$color_vals$left[, 1] + 1],
+    c("#00FF00FF", "#FF0000FF", "#FFFF00FF", "#0000FFFF", "#0000FFFF", NA)
+  )
+
+  # Volume: the colors are evenly spaced, but these keys are not.
+  skip_if_not_installed("png")
+  xii <- viz_sub_xifti(c(10, 1)) # large blob: 10. small blob: 1.
+  xii$data$subcort[seq(300), ] <- 11
+  xii$meta$cifti$intent <- 3007
+  xii$meta$cifti$names <- NULL
+  xii$meta$cifti$labels <- list(lab = viz_label_table(c(11, 2, 10, 1)))
+  expect_true(is.xifti(xii, messages = FALSE))
+  fname <- tempfile(fileext = ".png")
+  on.exit(unlink(fname))
+  suppressMessages(view_xifti_volume(
+    xii, fname = fname, structural_img = NULL, legend_fname = FALSE
+  ))
+  n_px <- viz_png_colors(fname)
+  expect_gt(n_px[["blue"]], 1000)   # key 10
+  expect_gt(n_px[["red"]], 100)     # key 11
+  expect_gt(n_px[["yellow"]], 100)  # key 1
+  expect_equal(n_px[["green"]], 0)  # key 2 (not in the data)
+})

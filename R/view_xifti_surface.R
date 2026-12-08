@@ -272,9 +272,14 @@ view_xifti_surface.color <- function(
         }
         labs <- xifti_meta$cifti$labels[[idx[1]]]
         if (is.null(colors)) {
+          # Map the data from the keys to the rows of the label table, sorted
+          # by key. This way the palette values are ascending and contiguous
+          # whatever the keys are. (Keys not in the table become `NA`.)
+          labs <- labs[order(labs$Key),]
+          values[,] <- match(values, labs$Key)
           pal_base <- data.frame(
             color = grDevices::rgb(labs$Red, labs$Green, labs$Blue, labs$Alpha),
-            value = labs$Key
+            value = seq_len(nrow(labs))
           )
         } else {
           unique_vals <- sort(unique(as.vector(values[!is.na(values)])))
@@ -1072,13 +1077,16 @@ view_xifti_surface <- function(
             cleg_labs <- paste0("Label ", seq(nrow(pal_base)))
           }
         } else {
-          cleg_labs <- rownames(xifti$meta$cifti$labels[[idx[1]]])
+          # In the same order as `pal_base`: sorted by key.
+          cleg_labs <- xifti$meta$cifti$labels[[idx[1]]]
+          cleg_labs <- rownames(cleg_labs)[order(cleg_labs$Key)]
         }
         cleg_labs <- as.character(cleg_labs)
         cleg <- pal_base
         cleg$labels <- factor(cleg_labs, levels=unique(cleg_labs))
         if ((!legend_alllevels) && (is.null(unique_vals))) {
-          cleg <- cleg[cleg$value %in% as.vector(do.call(c, values)),]
+          # `color_vals` has the row of the palette for each vertex.
+          cleg <- cleg[seq_len(nrow(cleg)) %in% unlist(color_vals),]
         }
         # Skip if there are too many legend labels, or only one label.
         if (nrow(cleg) < 1) {
