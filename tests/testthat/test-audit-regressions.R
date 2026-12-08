@@ -370,3 +370,12 @@ test_that("as.xifti accepts a surface file path", {
   xii <- as.xifti(surfL = surfL_fname)
   expect_true(is.surf(xii$surf$cortex_left))
 })
+
+test_that("make_cortex infers the medial wall from mwall_values", {
+  dat <- matrix(as.numeric(seq(12)), 6, 2)
+  dat[1, ] <- NA; dat[2, ] <- NaN; dat[3, 1] <- NA; dat[4, ] <- 0
+  expect_equal(make_cortex(dat, mwall_values = c(NA, NaN))$mwall, c(FALSE, FALSE, TRUE, TRUE, TRUE, TRUE))
+  expect_equal(make_cortex(dat, mwall_values = NA)$mwall, c(FALSE, TRUE, TRUE, TRUE, TRUE, TRUE))
+  expect_equal(make_cortex(dat, mwall_values = c(0, NaN))$mwall, c(TRUE, FALSE, TRUE, FALSE, TRUE, TRUE))
+  expect_error(make_cortex(matrix("a", 5, 2)), "numeric matrix")
+})

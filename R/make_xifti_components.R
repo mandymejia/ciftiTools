@@ -122,7 +122,7 @@ make_cortex <- function(
         if (sum(name_match) > 1) {
           ciftiTools_warn("Multiple \"Name\" metadata entries. Using first only.")
         }
-        return(x[,colnames(x) == "vals"][name_match])
+        return(x[,colnames(x) == "vals"][name_match][1])
       } else {
         return("")
       }
@@ -143,7 +143,7 @@ make_cortex <- function(
     dimnames(cortex) <- NULL
 
   } else {
-    if (!is.numeric(cortex) && !is.matrix(cortex)) {
+    if (!is.numeric(cortex)) {
       stop(paste(
         "`cortex` was not an existing file (check file name?),",
         "a result of `gifti::readgii()`,",
@@ -231,7 +231,15 @@ make_cortex <- function(
   # If no valid medial wall mask, optionally infer it.
   if (is.null(mwall)) {
     if (infer_mwall) {
-      new_mwall <- !apply(matrix(cortex %in% mwall_values, nrow=nrow(cortex)), 1, all)
+      # A vertex is in the medial wall if all its values are in `mwall_values`.
+      mwall_is_NA_and_NaN <- (length(mwall_values) > 1) && all(is.na(mwall_values)) &&
+        any(is.nan(mwall_values)) && !all(is.nan(mwall_values))
+      in_mwall_values <- if (mwall_is_NA_and_NaN) {
+        is.na(cortex) # Much faster. `is.na` is `TRUE` for both `NA` and `NaN`.
+      } else {
+        matrix(cortex %in% mwall_values, nrow=nrow(cortex))
+      }
+      new_mwall <- rowSums(in_mwall_values) < ncol(cortex)
       if (any(!new_mwall)) {
         msg <- paste0(
           msg,"A new medial wall mask for the ",side," cortex was inferred."
