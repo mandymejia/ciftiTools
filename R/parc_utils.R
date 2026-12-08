@@ -40,34 +40,49 @@ apply_parc <- function(xii, parc, FUN=colMeans, mwall_value=NA,
 
   # Arg checks.
   stopifnot(is.xifti(xii))
-  parc <- assure_parc(parc)
+  parc_is_xifti <- is.xifti(parc, messages=FALSE)
+  if (parc_is_xifti) {
+    parc <- assure_parc(parc)
+  } else if (!(is.numeric(parc) && is.null(dim(parc)))) {
+    stop("`parc` should be a \"dlabel\" `xifti` object, or a numeric vector of keys.")
+  }
   return_as <- match.arg(return_as, c("matrix", "xifti"))
+  if (return_as == "xifti" && !parc_is_xifti) {
+    stop("`return_as='xifti'` requires `parc` to be a `xifti` object.")
+  }
 
   # Replace medial wall.
   xii <- move_from_mwall(xii, value=mwall_value)
 
   # Convert `xifti` to matrix.
-  if (nrow(xii) != nrow(parc)) {
+  nV_parc <- if (parc_is_xifti) { nrow(parc) } else { length(parc) }
+  if (nrow(xii) != nV_parc) {
     stop(
       "`xii` has ", nrow(xii), " locations (including any medial wall), but ",
-      "`parc` has ", nrow(parc), " locations. They need to have the same ",
+      "`parc` has ", nV_parc, " locations. They need to have the same ",
       "brainstructures and resolution."
     )
   }
-  stopifnot(identical(
-    vapply(xii$data[!vapply(xii$data, is.null, FALSE)], nrow, 0),
-    vapply(parc$data[!vapply(parc$data, is.null, FALSE)], nrow, 0)
-  ))
+  if (parc_is_xifti) {
+    stopifnot(identical(
+      vapply(xii$data[!vapply(xii$data, is.null, FALSE)], nrow, 0),
+      vapply(parc$data[!vapply(parc$data, is.null, FALSE)], nrow, 0)
+    ))
+  }
   xii <- as.matrix(xii)
 
   # Convert `parc` to vector.
-  parc_names <- rownames(parc$meta$cifti$labels[[1]])
-  parc_keys <- parc$meta$cifti$labels[[1]]$Key
-  parc_vec <- c(as.matrix(parc))
+  if (parc_is_xifti) {
+    parc_names <- rownames(parc$meta$cifti$labels[[1]])
+    parc_keys <- parc$meta$cifti$labels[[1]]$Key
+    parc_vec <- c(as.matrix(parc))
+  } else {
+    parc_vec <- as.vector(parc)
+    parc_keys <- sort(unique(parc_vec))
+    parc_names <- as.character(parc_keys)
+  }
 
   nP <- length(parc_keys)
-  nV <- nrow(xii)
-  nT <- ncol(xii)
 
   # Do `FUN`.
   stopifnot(is.function(FUN))
@@ -82,7 +97,6 @@ apply_parc <- function(xii, parc, FUN=colMeans, mwall_value=NA,
   stopifnot(length(unique(lapply(out, length)))==1)
 
   out <- do.call(rbind, out)
-  out_names <- colnames(out)
 
   # Convert is applicable.
   if (return_as=="xifti") { out <- parc_vals_to_xifti(parc, out) }

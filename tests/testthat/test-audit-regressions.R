@@ -605,3 +605,21 @@ test_that("parc_mean_mat uses the keys of the label table", {
   expect_equal(dim(pmat), c(3, 6))
   expect_equal(c(pmat %*% c(1, 2, 3, 4, 5, 6)), c(3, 2, 5))
 })
+
+test_that("apply_parc accepts a vector of keys", {
+  x <- as.xifti(cortexL = matrix(as.numeric(1:8), 4, 2), mwall_values = NULL)
+  out <- apply_parc(x, c(9, 9, 3, 3))
+  expect_equal(rownames(out), c("3", "9"))
+  expect_equal(unname(out), rbind(c(3.5, 7.5), c(1.5, 5.5)))
+  expect_error(apply_parc(x, c(9, 9, 3)), "locations")
+  expect_error(apply_parc(x, c(9, 9, 3, 3), return_as = "xifti"), "requires")
+  expect_error(apply_parc(x, "a"), "numeric vector of keys")
+
+  parc <- convert_to_dlabel(
+    as.xifti(cortexL = matrix(c(9, 9, 3, 3), ncol = 1), mwall_values = NULL),
+    levels_old = c(3, 9), levels = c(3, 9), labels = c("A", "B")
+  )
+  out2 <- apply_parc(x, parc)
+  expect_equal(unname(out2), unname(out))
+  expect_equal(rownames(out2), c("A", "B"))
+})
