@@ -653,3 +653,16 @@ test_that("parc_borders checks the surface resolution", {
   surf <- list(vertices = matrix(0, 5, 3), faces = faces)
   expect_error(parc_borders(c(1, 1, 1, 2), surf), "vertices")
 })
+
+test_that("mask_surf renumbers the faces", {
+  octa <- structure(list(
+    vertices = rbind(c(1,0,0), c(-1,0,0), c(0,1,0), c(0,-1,0), c(0,0,1), c(0,0,-1)),
+    faces = rbind(
+      c(1,3,5), c(3,2,5), c(2,4,5), c(4,1,5), c(3,1,6), c(2,3,6), c(4,2,6), c(1,4,6)
+    ),
+    hemisphere = "left"
+  ), class = "surf")
+  out <- mask_surf(octa, c(TRUE, FALSE, TRUE, TRUE, TRUE, FALSE))
+  expect_equal(out$vertices, octa$vertices[c(1, 3, 4, 5), ])
+  expect_equal(unname(out$faces), rbind(c(1, 2, 4), c(3, 1, 4)))
+})

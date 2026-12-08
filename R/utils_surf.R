@@ -451,12 +451,7 @@ mask_surf <- function(surf, mask){
   ]
 
   # Re-number faces
-  faces_new <- faces*0
-  for(ii in seq_len(nrow(faces))){
-    faces_new[ii,1] <- which(inmask == faces[ii,1])
-    faces_new[ii,2] <- which(inmask == faces[ii,2])
-    faces_new[ii,3] <- which(inmask == faces[ii,3])
-  }
+  faces_new <- matrix(as.numeric(match(faces, inmask)), ncol=ncol(faces))
 
   # Return updated vertices and faces
   surf_new <- list(vertices=vertices_new, faces=faces_new, hemisphere=surf$hemisphere)
