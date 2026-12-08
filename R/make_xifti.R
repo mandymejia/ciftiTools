@@ -143,9 +143,12 @@ make_xifti <- function(
 
   # Add `read_dir` and check file paths.
   if (is.character(cortexL) && length(cortexL)==1) { cortexL <- format_path(cortexL, read_dir, mode=4) }
+  if (is.character(cortexL_mwall) && length(cortexL_mwall)==1) { cortexL_mwall <- format_path(cortexL_mwall, read_dir, mode=4) }
   if (is.character(cortexR) && length(cortexR)==1) { cortexR <- format_path(cortexR, read_dir, mode=4) }
+  if (is.character(cortexR_mwall) && length(cortexR_mwall)==1) { cortexR_mwall <- format_path(cortexR_mwall, read_dir, mode=4) }
   if (is.character(subcortVol) && length(subcortVol)==1) { subcortVol <- format_path(subcortVol, read_dir, mode=4) }
   if (is.character(subcortLabs) && length(subcortLabs)==1) { subcortLabs <- format_path(subcortLabs, read_dir, mode=4) }
+  if (is.character(subcortMask) && length(subcortMask)==1) { subcortMask <- format_path(subcortMask, read_dir, mode=4) }
   if (is.character(surfL) && length(surfL)==1) { surfL <- format_path(surfL, read_dir, mode=4) }
   if (is.character(surfR) && length(surfR)==1) { surfR <- format_path(surfR, read_dir, mode=4) }
 

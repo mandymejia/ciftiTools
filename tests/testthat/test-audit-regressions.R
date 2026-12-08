@@ -212,3 +212,20 @@ test_that("infer_resolution handles a hemisphere with data but no medial wall ma
     c(20, 15)
   )
 })
+
+test_that("read_dir is applied to the medial wall ROI files too", {
+  tdir <- tempfile()
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive = TRUE))
+  dat <- matrix(as.numeric(seq(16)), 8, 2)
+  roi <- matrix(c(rep(1, 8), 0, 0), ncol = 1)
+  write_metric_gifti(dat, file.path(tdir, "dat.L.func.gii"), "left")
+  write_metric_gifti(roi, file.path(tdir, "roi.L.func.gii"), "left")
+
+  xii <- read_xifti2(
+    cortexL = "dat.L.func.gii", cortexL_mwall = "roi.L.func.gii",
+    read_dir = tdir
+  )
+  expect_equal(dim(xii), c(8, 2))
+  expect_equal(xii$meta$cortex$medial_wall_mask$left, c(rep(TRUE, 8), FALSE, FALSE))
+})
