@@ -201,7 +201,10 @@ impute_xifti <- function(
           # `v_vals`: for each vert to impute, the values from which to impute.
           #   All vertices in `v_vals` should have at least one value, but there may
           #   be `NA` vals from the medial wall or if the original data was `NA`.
-          v_vals <- apply(v_adj, 1, function(x){dat_cc[which(j_mask)[x]]}, simplify=FALSE)
+          j_idx <- which(j_mask)
+          v_vals <- lapply(
+            seq_len(nrow(v_adj)), function(ii){ dat_cc[j_idx[v_adj[ii,]]] }
+          )
           # `v_impv`: The imputed values.
           v_impv <- lapply(v_vals, layerwise_FUN, ...)
           v_impv <- do.call(rbind, v_impv)
