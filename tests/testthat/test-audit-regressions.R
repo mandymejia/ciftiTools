@@ -528,3 +528,29 @@ test_that("Laplacian imputation handles NA neighbors and isolated regions", {
     }
   }
 })
+
+test_that("impute_xifti does not change the metadata", {
+  svol <- matrix(c(2, NA, 6, 6, 6), ncol = 1)
+  smask <- array(TRUE, dim = c(5, 1, 1))
+  x <- as.xifti(
+    cortexL = matrix(c(0, 1, 1, 0), ncol = 1),
+    subcortVol = svol, subcortLabs = rep(5, 5), subcortMask = smask,
+    mwall_values = NULL
+  )
+  out <- impute_xifti(x, method = "layerwise", smooth = FALSE)
+  expect_null(out$meta$cortex$medial_wall_mask$left)
+  expect_equal(c(out$data$subcort), c(2, 4, 6, 6, 6))
+
+  xl <- as.xifti(
+    cortexL = matrix(c(0, 1, 1, 0), ncol = 1),
+    cortexL_mwall = c(TRUE, TRUE, FALSE, TRUE, TRUE),
+    subcortVol = svol, subcortLabs = rep(5, 5), subcortMask = smask,
+    mwall_values = NULL
+  )
+  xl <- convert_to_dlabel(xl)
+  out <- suppressWarnings(impute_xifti(xl, method = "layerwise", smooth = FALSE))
+  expect_identical(out$meta$cifti$labels, xl$meta$cifti$labels)
+  expect_identical(
+    out$meta$cortex$medial_wall_mask$left, xl$meta$cortex$medial_wall_mask$left
+  )
+})

@@ -137,6 +137,10 @@ impute_xifti <- function(
   mask_no_mwall <- mask # used if smoothing
 
   # Handle medial wall. --------------------------------------------------------
+  # Keep the original metadata to restore later.
+  labels_og <- xifti$meta$cifti$labels
+  mwall_meta_og <- xifti$meta$cortex$medial_wall_mask
+
   mwall_og <- list(left=NULL, right=NULL)
   if (!is.null(xifti$data$cortex_left) || !is.null(xifti$data$cortex_right)) {
     mwall_og <- xifti$meta$cortex$medial_wall_mask
@@ -342,7 +346,7 @@ impute_xifti <- function(
     # Put the medial wall back.
     if (!is.null(mwall_og[[hemi]])) {
       xifti$data[[c_hemi]] <- xifti$data[[c_hemi]][mwall_og[[hemi]],,drop=FALSE]
-      xifti$meta$cortex$medial_wall_mask[[hemi]] <- mwall_og[[hemi]]
+      xifti$meta$cortex$medial_wall_mask[hemi] <- list(mwall_meta_og[[hemi]])
     }
 
     # Put original `NA` values back if applicable.
@@ -357,6 +361,9 @@ impute_xifti <- function(
       xifti$data$subcort[which_NA$subcort] <- NA
     }
   }
+
+  # Put the original label tables back.
+  if (!is.null(labels_og)) { xifti$meta$cifti$labels <- labels_og }
 
 
   # Smooth, if applicable. -----------------------------------------------------
