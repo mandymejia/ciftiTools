@@ -554,3 +554,21 @@ test_that("impute_xifti does not change the metadata", {
     out$meta$cortex$medial_wall_mask$left, xl$meta$cortex$medial_wall_mask$left
   )
 })
+
+test_that("move_from_mwall only adds a label when needed", {
+  xl <- convert_to_dlabel(as.xifti(
+    cortexL = matrix(c(0, 1, 1, 0), ncol = 1),
+    cortexL_mwall = c(TRUE, TRUE, FALSE, TRUE, TRUE), mwall_values = NULL
+  ))
+  out <- move_from_mwall(xl)
+  expect_equal(nrow(out$meta$cifti$labels[[1]]), 3)
+  expect_equal(c(out$data$cortex_left), c(0, 1, NA, 1, 0))
+  expect_error(move_from_mwall(xl, value = 5, name = "1"), "already a label named")
+
+  # No medial wall vertices.
+  xl2 <- xl
+  xl2$meta$cortex$medial_wall_mask$left <- rep(TRUE, 4)
+  out <- move_from_mwall(xl2)
+  expect_identical(out$meta$cifti$labels, xl2$meta$cifti$labels)
+  expect_null(out$meta$cortex$medial_wall_mask$left)
+})

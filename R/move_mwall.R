@@ -109,6 +109,7 @@ move_from_mwall <- function(xifti, value=NA, name="Medial_Wall", RGBA=c(1,1,1,0)
   }
 
   updated <- FALSE
+  moved <- FALSE
 
   for (h in c("left", "right")) {
     ch <- paste("cortex", h, sep="_")
@@ -116,7 +117,7 @@ move_from_mwall <- function(xifti, value=NA, name="Medial_Wall", RGBA=c(1,1,1,0)
     old_mwall <- xifti$meta$cortex$medial_wall_mask[[h]]
     if (!is.null(old_mwall)) {
       updated <- TRUE
-      old_data <- xifti$data[[ch]]
+      moved <- moved || !all(old_mwall)
       xifti$data[[ch]] <- unmask_cortex(xifti$data[[ch]], old_mwall, mwall_fill=value)
       xifti$meta$cortex$medial_wall_mask[h] <- list(NULL)
     }
@@ -125,7 +126,7 @@ move_from_mwall <- function(xifti, value=NA, name="Medial_Wall", RGBA=c(1,1,1,0)
 
   if (!updated) { ciftiTools_warn("No data locations moved."); return(xifti) }
 
-  if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
+  if (moved && !is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
     new_key <- vapply(
       xifti$meta$cifti$labels, 
       function(x){ !(value %in% x$Key) }, 
@@ -156,6 +157,13 @@ move_from_mwall <- function(xifti, value=NA, name="Medial_Wall", RGBA=c(1,1,1,0)
       # Add a row to the label tabel for the new key.
       for (ii in seq(ncol(xifti))) {
         labtab <- xifti$meta$cifti$labels[[ii]]
+        if (name %in% rownames(labtab)) {
+          stop(
+            "There is already a label named '", name, "', with Key ",
+            labtab[name, "Key"], ". Set `value` to that Key, or choose a ",
+            "different `name` for the medial wall label."
+          )
+        }
         labtab <- rbind(labtab, c(value, RGBA))
         rownames(labtab)[nrow(labtab)] <- name
         labtab <- labtab[order(labtab$Key),]
