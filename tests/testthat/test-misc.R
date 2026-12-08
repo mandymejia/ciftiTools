@@ -218,11 +218,13 @@ test_that("Miscellaneous functions are working", {
     }
 
     z <- merge_xifti(select_xifti(cii_x, 2), select_xifti(cii_i, 2))
-    plt <- plot(
-      z, idx=seq(2), together="idx", widget=FALSE,
-      fname=file.path(tempdir(), "x.png"),
-      material=list(lit=FALSE, smooth=FALSE), edge_color="black"
-    )
+    if (can_write_surf_png()) {
+      plt <- plot(
+        z, idx=seq(2), together="idx", widget=FALSE,
+        fname=file.path(tempdir(), "x.png"),
+        material=list(lit=FALSE, smooth=FALSE), edge_color="black"
+      )
+    }
 
     cii_xi <- select_xifti(cii, 2)
     cii_xi <- remove_xifti(cii_xi, "cortex_left")

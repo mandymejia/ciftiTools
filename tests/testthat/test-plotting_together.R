@@ -4,9 +4,10 @@ check_wb <- function() {
   }
 }
 
-test_that("plot_xifti `together` argument is working", {
+test_that("plot_xifti `together` argument is working (cortex)", {
 
   check_wb()
+  skip_if_no_surf_png()
 
   fnames <- ciftiTools.files()
 
@@ -33,6 +34,14 @@ test_that("plot_xifti `together` argument is working", {
     q <- plot(x, idx=c(6,5,1), together=c("idx", "leg"), slider_title="zzz", fname=file.path(tdir, c("a", "b", "c")))
   )
   q <- plot(x, idx=c(6,5,1), together=c("leg"), slider_title="zzz", fname=file.path(tdir, c("a", "b", "c")))
+
+})
+
+test_that("plot_xifti `together` argument is working (subcortex)", {
+
+  check_wb()
+
+  fnames <- ciftiTools.files()
 
   # SUBCORTEX ------------------------------------------------------------------
 

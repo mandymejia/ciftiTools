@@ -67,6 +67,7 @@ test_that("Damon's dscalar plot() repro auto-prints on web-render", {
 test_that("plot() with fname=png stays invisible and writes the file (side-effect only)", {
   check_wb()
   with_web_render({
+    skip_if_no_surf_png()
     xii <- load_xii("dlabel")
     tmp <- tempfile(fileext = ".png")
     on.exit(unlink(tmp))
@@ -96,6 +97,7 @@ test_that("plot(..., together='idx') without fname auto-generates a temp path an
   skip_if_not_installed("grid")
   skip_if_not_installed("gridExtra")
   with_web_render({
+    skip_if_no_surf_png()
     xii <- load_xii("dscalar")
     tmp_pattern <- tempfile(pattern = "before_")   # unused; just to snapshot the tempdir mtime baseline
     r <- expect_message(
@@ -116,6 +118,7 @@ test_that("view_xifti_surface(..., together='idx') direct call also auto-generat
   skip_if_not_installed("grid")
   skip_if_not_installed("gridExtra")
   with_web_render({
+    skip_if_no_surf_png()
     xii <- load_xii("dscalar")
     r <- expect_message(
       withVisible(view_xifti_surface(xii, idx = 1:2, together = "idx")),
@@ -133,6 +136,7 @@ test_that("plot(..., together='idx', fname=<path>) writes composite to the calle
   skip_if_not_installed("grid")
   skip_if_not_installed("gridExtra")
   with_web_render({
+    skip_if_no_surf_png()
     xii <- load_xii("dscalar")
     out <- tempfile(fileext = ".png")
     on.exit(unlink(out), add = TRUE)

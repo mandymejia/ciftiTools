@@ -611,8 +611,6 @@ view_xifti_surface <- function(
   width=NULL, height=NULL, zoom=NULL
   ) {
 
-  check_render_backend()
-
   # Try to avoid this error with colorbar:
   #   Error in par(old.par) :
   #   invalid value specified for graphical parameter "pin"
@@ -634,6 +632,10 @@ view_xifti_surface <- function(
   }
 
   fname <- resolve_together_fname(together, fname)
+
+  # Check that the backend can make the requested output, now that `fname` is
+  # known: PNG files need webshot2 and Chrome on the web-render backend.
+  check_render_backend(fname)
 
   # rgl can't make pixels but no platform override enabled the web backend:
   # fall back to an HTML widget so the user always gets *something*.

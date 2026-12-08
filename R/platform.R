@@ -114,8 +114,9 @@ check_render_backend <- function(fname = FALSE) {
   }
   on_useNULL <- isTRUE(getOption("rgl.useNULL"))
   on_web     <- web_render_active()
+  # Any file name which is not an HTML file will be saved as a PNG.
   wants_png  <- isTRUE(fname) ||
-    (is.character(fname) && all(endsWith(fname, ".png")))
+    (is.character(fname) && !any(grepl("\\.html$", fname)))
 
   will_use_web_png   <- on_useNULL && on_web && wants_png
   will_render_widget <- on_useNULL && !will_use_web_png
