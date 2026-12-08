@@ -344,7 +344,14 @@ convert_to_dscalar <- function(x, cifti_target_fname=NULL, names=NULL) {
     stopifnot(file.exists(x))
 
     if (is.null(names)) {
-      names <- paste("Column", seq(ncol(read_xifti(x, brainstructures=info_cifti(x)$cifti$brainstructures) )))
+      # Keep the existing names, if any.
+      x_info <- info_cifti(x)
+      names <- x_info$cifti$names
+      if (is.null(names)) {
+        names <- paste("Column", seq(ncol(
+          read_xifti(x, brainstructures=x_info$cifti$brainstructures)
+        )))
+      }
     }
 
     cmd <- paste(
