@@ -312,3 +312,26 @@ test_that("small_ROI is not reported as an invalid metadata field", {
   expect_true(isTRUE(z$meta$cifti$small_ROI))
   expect_no_message(expect_true(is.xifti(z)))
 })
+
+test_that("is.xifti returns FALSE for NA masks and malformed label tables", {
+  z <- as.xifti(cortexL = matrix(1, 3, 1), cortexL_mwall = c(TRUE, TRUE, TRUE, FALSE))
+  z$meta$cortex$medial_wall_mask$left[4] <- NA
+  expect_false(is.xifti(z, messages = FALSE))
+
+  lab <- data.frame(
+    Key = c(0, 1), Red = c(1, 1), Green = c(1, 0), Blue = c(1, 0),
+    Alpha = c(0, 1), row.names = c("None", "A")
+  )
+  dl <- as.xifti(
+    cortexL = matrix(c(0, 1, 1, 0), ncol = 1),
+    cortexR = matrix(c(0, 1, 1, 0), ncol = 1)
+  )
+  dl$meta$cifti$intent <- 3007
+  dl$meta$cifti$names <- "parc"
+  dl$meta$cifti$labels <- list(parc = lab)
+  bad <- dl
+  bad$meta$cifti$labels[[1]] <- cbind(lab, lab)
+  expect_false(is.xifti(bad, messages = FALSE))
+  bad$meta$cifti$labels[[1]] <- lab[, 1:4]
+  expect_false(is.xifti(bad, messages = FALSE))
+})

@@ -261,7 +261,7 @@ match_exactly <- function(
     return(FALSE)
   }
 
-  if (!all(user == expected)) {
+  if (!isTRUE(all(user == expected))) {
     msg <- paste0("Mismatch:\n", msg)
     unrecognized_FUN(msg)
     return(FALSE)

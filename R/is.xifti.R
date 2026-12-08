@@ -259,11 +259,14 @@ is.xifti_meta <- function(x) {
     if (!is.logical(x$cortex$medial_wall_mask$left)) {
       message("Left cortex medial wall mask must be logical.\n"); return(FALSE)
     }
+    if (anyNA(x$cortex$medial_wall_mask$left)) {
+      message("Left cortex medial wall mask must not have NA values.\n"); return(FALSE)
+    }
     # [TO DO]: Cleanup.
     if (mean(x$cortex$medial_wall_mask$left) < .5) {
       if (!(!is.null(x$cifti$small_ROI) && isTRUE(x$cifti$small_ROI))) {
         warning(paste(
-          "Warning: FALSE values in left medial wall mask should indicate",
+          "FALSE values in left medial wall mask should indicate",
           "the medial wall vertices. But, there were more FALSE values than TRUE."
         ))
       }
@@ -273,11 +276,14 @@ is.xifti_meta <- function(x) {
     if (!is.logical(x$cortex$medial_wall_mask$right)) {
       message("Right cortex medial wall mask must be logical.\n"); return(FALSE)
     }
+    if (anyNA(x$cortex$medial_wall_mask$right)) {
+      message("Right cortex medial wall mask must not have NA values.\n"); return(FALSE)
+    }
     # [TO DO]: Cleanup.
     if (mean(x$cortex$medial_wall_mask$right) < .5) {
       if (!(!is.null(x$cifti$small_ROI) && isTRUE(x$cifti$small_ROI))) {
         warning(paste(
-          "Warning: FALSE values in right medial wall mask should indicate",
+          "FALSE values in right medial wall mask should indicate",
           "the medial wall vertices. But, there were more FALSE values than TRUE."
         ))
       }
@@ -382,7 +388,7 @@ is.xifti_meta <- function(x) {
             if (!is.data.frame(lab)) {
               message("cifti$labels must be a data.frame.\n"); return(FALSE)
             }
-            if (!all(colnames(lab) == c("Key", "Red", "Green", "Blue", "Alpha"))) {
+            if (!identical(colnames(lab), c("Key", "Red", "Green", "Blue", "Alpha"))) {
               message("cifti$labels columns must be Key, Red, Green, Blue, Alpha.\n")
               return(FALSE)
             }
