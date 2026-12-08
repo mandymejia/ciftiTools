@@ -666,3 +666,21 @@ test_that("mask_surf renumbers the faces", {
   expect_equal(out$vertices, octa$vertices[c(1, 3, 4, 5), ])
   expect_equal(unname(out$faces), rbind(c(1, 2, 4), c(3, 1, 4)))
 })
+
+test_that("surf_area gives the area of each vertex", {
+  octa <- structure(list(
+    vertices = rbind(c(1,0,0), c(-1,0,0), c(0,1,0), c(0,-1,0), c(0,0,1), c(0,0,-1)),
+    faces = rbind(
+      c(1,3,5), c(3,2,5), c(2,4,5), c(4,1,5), c(3,1,6), c(2,3,6), c(4,2,6), c(1,4,6)
+    ),
+    hemisphere = "left"
+  ), class = "surf")
+  expect_equal(surf_area(octa, "vertex"), rep(4 * (sqrt(3) / 2) / 3, 6))
+  # Irregular: a vertex in one face, and a vertex in no faces.
+  surf <- structure(list(
+    vertices = rbind(c(0,0,0), c(2,0,0), c(0,2,0), c(2,2,0), c(5,5,5)),
+    faces = rbind(c(1, 2, 3), c(2, 4, 3)), hemisphere = "left"
+  ), class = "surf")
+  expect_equal(surf_area(surf, "face"), c(2, 2))
+  expect_equal(surf_area(surf, "vertex"), c(2, 4, 4, 2, 0) / 3)
+})
