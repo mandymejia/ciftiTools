@@ -487,3 +487,44 @@ test_that("layerwise imputation with a mask reaches the inner layers", {
   )
   expect_equal(c(out$data$cortex_left), rep(7, 6))
 })
+
+test_that("Laplacian imputation handles NA neighbors and isolated regions", {
+  skip_if_not_installed("Matrix")
+  line_xii <- function(vals, in_mask = rep(TRUE, length(vals))) {
+    as.xifti(
+      subcortVol = matrix(vals, ncol = 1), subcortLabs = rep(5, length(vals)),
+      subcortMask = array(in_mask, dim = c(length(in_mask), 1, 1))
+    )
+  }
+  # Two voxels which are not connected to any voxel with a value.
+  x <- line_xii(c(1, NA, 3, NA, NA), c(TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE))
+  out <- c(impute_xifti(x, method = "laplacian")$data$subcort)
+  expect_equal(out[1:3], c(1, 2, 3))
+  expect_true(all(is.nan(out[4:5])))
+
+  # A neighbor which is `NA`, and is not being imputed.
+  x <- line_xii(c(NA, 9, 5, 9, 9))
+  out <- impute_xifti(x, mask = c(FALSE, TRUE, FALSE, FALSE, FALSE), method = "laplacian")
+  expect_equal(c(out$data$subcort), c(NA, 5, 5, 9, 9))
+
+  # Each imputed value is the mean of its neighbors. Columns with the same and
+  #   with different locations to impute.
+  octa <- structure(list(
+    vertices = rbind(c(1,0,0), c(-1,0,0), c(0,1,0), c(0,-1,0), c(0,0,1), c(0,0,-1)),
+    faces = rbind(
+      c(1,3,5), c(3,2,5), c(2,4,5), c(4,1,5), c(3,1,6), c(2,3,6), c(4,2,6), c(1,4,6)
+    ),
+    hemisphere = "left"
+  ), class = "surf")
+  dat <- cbind(c(NA, 7, NA, NA, NA, 3), c(NA, 2, NA, NA, NA, 9), c(1, 2, 3, NA, 5, 6))
+  x <- as.xifti(cortexL = dat, surfL = octa, mwall_values = NULL)
+  out <- impute_xifti(x, method = "laplacian")$data$cortex_left
+  opposite <- c(2, 1, 4, 3, 6, 5)
+  for (cc in seq(3)) {
+    expect_false(anyNA(out[, cc]))
+    expect_equal(out[!is.na(dat[, cc]), cc], dat[!is.na(dat[, cc]), cc])
+    for (vv in which(is.na(dat[, cc]))) {
+      expect_equal(out[vv, cc], mean(out[-c(vv, opposite[vv]), cc]))
+    }
+  }
+})

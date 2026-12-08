@@ -235,38 +235,15 @@ impute_xifti <- function(
       edges <- rbind(faces[, c(1,2)], faces[, c(2,3)], faces[, c(1,3)])
       edges <- rbind(edges, edges[, c(2,1)]) # make symmetric.
       edges <- unique(edges)
-
       A <- Matrix::sparseMatrix(i=edges[,1], j=edges[,2], x=1, dims=c(nV, nV))
-      idx_valid <- which(mwall_og[[hemi]])   # all valid verts (imp + val)
-      A_valid <- A[idx_valid, idx_valid]     # restrict to medial-wall-excluded verts
-      deg_valid <- Matrix::rowSums(A_valid)  # degree within valid subgraph
 
-      for (cc in seq(nC)) {
-        mask_cc <- mask_now[,cc]
-        # Local indices within idx_valid.
-        is_imp <- mask_cc[idx_valid]
-        loc_imp <- which(is_imp)
-        loc_val <- which(!is_imp)
-
-        idx_imp <- which(mask_cc & mwall_og[[hemi]])
-        idx_val <- which(!mask_cc & mwall_og[[hemi]])
-
-        # Return `NaN` instead of `0` if no non-NA to impute from.
-        if (length(loc_val) == 0) {
-          xifti$data[[c_hemi]][idx_imp,cc] <- NaN
-          next
-        }
-
-        W_uu <- A_valid[loc_imp, loc_imp] / deg_valid[loc_imp]
-        W_uk <- A_valid[loc_imp, loc_val] / deg_valid[loc_imp]
-
-        LHS <- Matrix::Diagonal(length(loc_imp)) - W_uu
-        f_k <- dat_now[idx_val,cc,drop=FALSE]
-        RHS <- W_uk %*% f_k
-
-        f_u <- Matrix::solve(LHS, RHS)
-        xifti$data[[c_hemi]][idx_imp,cc] <- as.numeric(f_u)
-      }
+      # Impute among the vertices which are not in the medial wall.
+      idx_valid <- which(mwall_og[[hemi]])
+      xifti$data[[c_hemi]][idx_valid,] <- impute_laplacian(
+        A[idx_valid, idx_valid, drop=FALSE],
+        dat_now[idx_valid,,drop=FALSE],
+        mask_now[idx_valid,,drop=FALSE]
+      )
     }
 
     rm(dat_now)
@@ -348,27 +325,7 @@ impute_xifti <- function(
         i=row_idx[keep], j=col_idx[keep], x=1,
         dims=c(nV, nV)
       )
-      deg <- Matrix::rowSums(A)
-
-      for (cc in seq(nC)) {
-        mask_cc <- mask_now[,cc]
-        # Local indices for imputed vs. known voxels.
-        loc_imp <- which(mask_cc)
-        loc_val <- which(!mask_cc)
-
-        if (length(loc_val) == 0) {
-          # Return `NaN` instead of `0` if no non-NA to impute from.
-          dat_now[loc_imp,cc] <- NaN
-        } else {
-          W_uu <- A[loc_imp, loc_imp] / deg[loc_imp]
-          W_uk <- A[loc_imp, loc_val] / deg[loc_imp]
-          LHS  <- Matrix::Diagonal(length(loc_imp)) - W_uu
-          f_k  <- dat_now[loc_val,cc,drop=FALSE]
-          RHS  <- W_uk %*% f_k
-          f_u  <- Matrix::solve(LHS, RHS)
-          dat_now[loc_imp,cc] <- as.numeric(f_u)
-        }
-      }
+      dat_now <- impute_laplacian(A, dat_now, mask_now)
 
       ### End: written by Claude! --------------------------------------------
     }
@@ -413,4 +370,64 @@ impute_xifti <- function(
   }
 
   xifti
+}
+
+#' Laplacian imputation
+#'
+#' Impute values by solving the discrete Laplace equation, so that each imputed
+#'  value is the mean of the values at the neighboring locations.
+#'
+#' Locations which are not being imputed and which have \code{NA} values are
+#'  not used to impute from. Locations being imputed which are not connected,
+#'  directly or through other locations being imputed, to any location with a
+#'  value will be \code{NaN}.
+#'
+#' @param A The \eqn{V \times V} sparse, symmetric adjacency matrix of the
+#'  locations.
+#' @param dat The \eqn{V \times T} numeric data matrix.
+#' @param mask A \eqn{V \times T} logical matrix indicating the values to
+#'  impute.
+#'
+#' @return \code{dat} with the values in \code{mask} imputed.
+#'
+#' @keywords internal
+impute_laplacian <- function(A, dat, mask) {
+  nC <- ncol(dat)
+
+  # The system to solve depends on which locations are being imputed, and
+  #   which have a value. Solve it once for all columns with the same pattern.
+  col_pattern <- vapply(seq_len(nC), function(cc){
+    paste(c(which(mask[,cc]), "|", which(is.na(dat[,cc]) & !mask[,cc])), collapse=",")
+  }, "")
+
+  for (pp in unique(col_pattern)) {
+    cols <- which(col_pattern == pp)
+    idx_imp <- which(mask[,cols[1]])
+    if (length(idx_imp) == 0) { next }
+    idx_val <- which(!mask[,cols[1]] & !is.na(dat[,cols[1]]))
+
+    A_uu <- A[idx_imp, idx_imp, drop=FALSE]
+    A_uk <- A[idx_imp, idx_val, drop=FALSE]
+    n_val <- Matrix::rowSums(A_uk)
+
+    # Which locations to impute are connected to a location with a value?
+    reach <- n_val > 0
+    repeat {
+      reach_new <- reach | (as.vector(A_uu %*% as.numeric(reach)) > 0)
+      if (all(reach_new == reach)) { break }
+      reach <- reach_new
+    }
+
+    # Return `NaN` instead of `0` if there's no values to impute from.
+    dat[idx_imp[!reach], cols] <- NaN
+
+    if (any(reach)) {
+      deg <- (n_val + Matrix::rowSums(A_uu))[reach]
+      LHS <- Matrix::Diagonal(x=deg) - A_uu[reach, reach, drop=FALSE]
+      RHS <- A_uk[reach,,drop=FALSE] %*% dat[idx_val, cols, drop=FALSE]
+      dat[idx_imp[reach], cols] <- as.matrix(Matrix::solve(LHS, RHS))
+    }
+  }
+
+  dat
 }
