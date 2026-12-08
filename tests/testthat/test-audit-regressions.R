@@ -248,3 +248,27 @@ test_that("newdata_xifti handles transposed data and a different number of colum
   out <- newdata_xifti(z, matrix(1, 10, 4))
   expect_identical(out$meta$cifti$names, paste("Column", 1:4))
 })
+
+test_that("NA values do not demote a dlabel xifti to dscalar", {
+  lab <- data.frame(
+    Key = c(0, 1), Red = c(1, 1), Green = c(1, 0), Blue = c(1, 0),
+    Alpha = c(0, 1), row.names = c("None", "A")
+  )
+  dl <- as.xifti(cortexL = matrix(c(0, 1, 1, 0, 1, 1), ncol = 2))
+  dl$meta$cifti$intent <- 3007
+  dl$meta$cifti$names <- c("p1", "p2")
+  dl$meta$cifti$labels <- list(p1 = lab, p2 = lab)
+
+  m <- as.matrix(dl); m[1, 1] <- NA
+  expect_silent(out <- newdata_xifti(dl, m))
+  expect_equal(out$meta$cifti$intent, 3007)
+
+  dl$data$cortex_left[2, 2] <- NA
+  expect_true(is.xifti(dl, messages = FALSE))
+  expect_silent(out <- transform_xifti(dl, function(x) x))
+  expect_equal(out$meta$cifti$intent, 3007)
+
+  out <- replace_NA_with_label(dl, idx = 1)
+  expect_equal(out$meta$cifti$intent, 3007)
+  expect_true("NA" %in% rownames(out$meta$cifti$labels[[1]]))
+})

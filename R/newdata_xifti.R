@@ -89,7 +89,7 @@ newdata_xifti <- function(xifti, newdata, newnames=NULL, subcortex_by_bs=FALSE) 
   if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
     # [TO DO] `convert_to_dscalar`
     for (cc in seq(xifti_dim[2])) {
-      if (!all(newdata[,cc] %in% xifti$meta$cifti$labels[[cc]]$Key)) {
+      if (!all(newdata[,cc] %in% c(NA, NaN, xifti$meta$cifti$labels[[cc]]$Key))) {
         warning("`newdata` has values that are not in the label table for column ", cc, ". Converting to `dscalar`.")
         xifti <- convert_to_dscalar(xifti)
         break

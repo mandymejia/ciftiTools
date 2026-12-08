@@ -188,7 +188,7 @@ transform_xifti <- function(xifti, FUN, xifti2=NULL, idx=NULL, ...) {
   if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
     v <- as.matrix(xifti)
     for (T_ in seq(ncol(xifti))) {
-      if (!all(unique(v[,T_]) %in% xifti$meta$cifti$labels[[T_]]$Key)) {
+      if (!all(unique(v[,T_]) %in% c(NA, NaN, xifti$meta$cifti$labels[[T_]]$Key))) {
         warning(
           "New data values outside the label table for column ", T_,
           " were introduced. Changing the xifti intent from dlabel to dscalar."
