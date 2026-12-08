@@ -17,7 +17,7 @@
 expect_equal_xifti <- function(xii1, xii2) {
 
   if (!requireNamespace("testthat", quietly = TRUE)) {
-    stop("Package \"testthat\" needed to use `view_xifti_surface`. Please install it.", call. = FALSE)
+    stop("Package \"testthat\" needed to use `expect_equal_xifti`. Please install it.", call. = FALSE)
   }
 
   testthat::expect_equal(xii1$data, xii2$data)
