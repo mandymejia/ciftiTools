@@ -256,33 +256,7 @@ view_xifti_surface.color <- function(
         # This variable `zlim` won't be used.
         zlim <- c(0,1)
       } else {
-        pctile_05 <- signif(quantile(values, .05, na.rm=TRUE), signif_digits)
-        pctile_95 <- signif(quantile(values, .95, na.rm=TRUE), signif_digits)
-        pctile_05_neg <- pctile_05 < 0
-        pctile_95_pos <- pctile_95 > 0
-
-        if (!pctile_05_neg) {
-          if (pctile_95 == 0) { pctile_95 <- DATA_MAX }
-          zlim <- c(0, pctile_95)
-        } else if (!pctile_95_pos) {
-          if (pctile_05 == 0) { pctile_05 <- DATA_MAX }
-          zlim <- c(pctile_05, 0)
-        } else {
-          pctile_max <- max(abs(c(pctile_05, pctile_95)))
-          if (pctile_max == 0) { pctile_max <- max(abs(c(DATA_MIN, DATA_MAX))) }
-          if (color_mode=="diverging") {
-            zlim <- c(-pctile_max, 0, pctile_max)
-          } else {
-            zlim <- c(-pctile_max, pctile_max)
-          }
-        }
-
-        message(
-          "`zlim` not provided: using color range ",
-          as.character(min(zlim)), " - ", as.character(max(zlim)), " ",
-          "(data limits: ", as.character(min(DATA_MIN)), " - ",
-          as.character(max(DATA_MAX)), ")."
-        )
+        zlim <- view_xifti.zlim(values, color_mode, digits)
       }
     }
 
@@ -1038,42 +1012,8 @@ view_xifti_surface <- function(
 
   # Set `color_mode` if `"auto"`; set `colors` if `NULL`
   if (color_mode == "auto" || (color_mode!="qualitative" && is.null(colors))) {
-    values_vec <- do.call(c, values)
-
-    if (color_mode == "auto") {
-      if (length(zlim) == 3) {
-        color_mode <- "diverging"
-      } else if (is.null(values_vec) || all(values_vec %in% c(NA, NaN))) {
-        color_mode <- "diverging"
-        if (is.null(colors)) { colors <- "ROY_BIG_BL" }
-      } else if (length(zlim) == 2) {
-        color_mode <- ifelse(prod(zlim) >= 0, "sequential", "diverging")
-      }
-    }
-
-    if (color_mode == "auto" || is.null(colors)) {
-      pctile_05 <- quantile(values_vec, .05, na.rm=TRUE)
-      pctile_95 <- quantile(values_vec, .95, na.rm=TRUE)
-      pctile_05_neg <- pctile_05 < 0
-      pctile_95_pos <- pctile_95 > 0
-
-      if (color_mode == "sequential") {
-        colors <- ifelse(pctile_05_neg, "ROY_BIG_BL_neg", "ROY_BIG_BL_pos")
-      }
-
-      if (!xor(pctile_05_neg, pctile_95_pos)) {
-        if (color_mode == "auto") { color_mode <- "diverging" }
-        if (is.null(colors)) { colors <- "ROY_BIG_BL" }
-      } else if (pctile_95_pos) {
-        if (color_mode == "auto") { color_mode <- "sequential" }
-        if (is.null(colors)) { colors <- "ROY_BIG_BL_pos" }
-      } else if (pctile_05_neg) {
-        if (color_mode == "auto") { color_mode <- "sequential" }
-        if (is.null(colors)) { colors <- "ROY_BIG_BL_neg" }
-      } else { stop() }
-    }
-
-    rm(values_vec)
+    x <- view_xifti.color_mode(do.call(c, values), color_mode, colors, zlim)
+    color_mode <- x$color_mode; colors <- x$colors
   }
 
   # Warn user if widget rendering may take a while.

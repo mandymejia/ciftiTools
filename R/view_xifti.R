@@ -75,6 +75,145 @@ view_xifti.title <- function(xifti_meta, idx){
   title
 }
 
+#' Sign of the data for \code{view_xifti}
+#'
+#' Determine if the data to plot are mostly positive, mostly negative, or both,
+#'  based on the 5th and 95th percentiles. If both percentiles are zero, as for
+#'  sparse or thresholded data, the data range is used instead.
+#'
+#' @param values The data values
+#' @param digits Round the percentiles and range to this many significant
+#'  digits first. Default: \code{NULL} (do not round).
+#'
+#' @return \code{"pos"}, \code{"neg"}, or \code{"both"}
+#'
+#' @importFrom stats quantile
+#' @keywords internal
+#'
+view_xifti.data_sign <- function(values, digits=NULL) {
+  values <- as.vector(values)
+  lims <- c(
+    quantile(values, c(.05, .95), na.rm=TRUE, names=FALSE),
+    range(values, na.rm=TRUE)
+  )
+  if (!is.null(digits)) { lims <- signif(lims, digits) }
+  neg <- lims[1] < 0
+  pos <- lims[2] > 0
+  # Both percentiles are zero: use the data range.
+  if (!neg && !pos) {
+    neg <- lims[3] < 0
+    pos <- lims[4] > 0
+  }
+  if (neg && pos) { "both" } else if (neg) { "neg" } else { "pos" }
+}
+
+#' Automatic color mode and colors for \code{view_xifti}
+#'
+#' Determine the color mode and the default colors for
+#'  \code{\link{view_xifti_surface}} and \code{\link{view_xifti_volume}} based
+#'  on the data, if they were not provided by the user.
+#'
+#' @param values The data values, across all the brain structures and columns
+#'  being plotted.
+#' @param color_mode \code{"auto"}, \code{"sequential"}, \code{"qualitative"},
+#'  or \code{"diverging"}.
+#' @param colors,zlim See \code{\link{view_xifti_surface}}.
+#'
+#' @return A list with entries \code{"color_mode"} and \code{"colors"}.
+#'
+#' @keywords internal
+#'
+view_xifti.color_mode <- function(values, color_mode, colors, zlim) {
+  no_data <- is.null(values) || all(is.na(values))
+
+  if (color_mode == "auto") {
+    if (length(zlim) == 3 || no_data) {
+      color_mode <- "diverging"
+    } else if (length(zlim) == 2) {
+      color_mode <- ifelse(prod(zlim) >= 0, "sequential", "diverging")
+    }
+  }
+
+  if (no_data) {
+    if (is.null(colors) && color_mode != "qualitative") { colors <- "ROY_BIG_BL" }
+
+  } else if (color_mode == "auto" || (is.null(colors) && color_mode != "qualitative")) {
+    data_sign <- view_xifti.data_sign(values)
+    if (color_mode == "sequential") {
+      colors <- ifelse(data_sign == "pos", "ROY_BIG_BL_pos", "ROY_BIG_BL_neg")
+    }
+    if (color_mode == "auto") {
+      color_mode <- ifelse(data_sign == "both", "diverging", "sequential")
+    }
+    if (is.null(colors)) {
+      colors <- switch(data_sign,
+        both = "ROY_BIG_BL", pos = "ROY_BIG_BL_pos", neg = "ROY_BIG_BL_neg"
+      )
+    }
+  }
+
+  list(color_mode=color_mode, colors=colors)
+}
+
+#' Automatic color limits for \code{view_xifti}
+#'
+#' Determine the color limits for \code{\link{view_xifti_surface}} and
+#'  \code{\link{view_xifti_volume}} based on the data, if \code{zlim} was not
+#'  provided by the user: from zero to the 95th percentile for positive data,
+#'  from the 5th percentile to zero for negative data, and symmetric around
+#'  zero otherwise. If both percentiles are zero, as for sparse or thresholded
+#'  data, the data limits are used instead. A message reports the result.
+#'
+#' @param values The data values, across all the brain structures and columns
+#'  being plotted. Not all \code{NA}.
+#' @param color_mode \code{"sequential"} or \code{"diverging"}.
+#' @param digits The number of significant digits to round to. \code{NULL}
+#'  (default) will use 3.
+#'
+#' @return The color limits: length three (minimum, zero, maximum) for
+#'  diverging data of both signs, and length two otherwise.
+#'
+#' @importFrom stats quantile
+#' @keywords internal
+#'
+view_xifti.zlim <- function(values, color_mode, digits=NULL) {
+  values <- as.vector(values)
+  signif_digits <- if (is.null(digits)) { 3 } else { digits }
+
+  DATA_MIN <- signif(min(values, na.rm=TRUE), signif_digits)
+  DATA_MAX <- signif(max(values, na.rm=TRUE), signif_digits)
+  pctile_05 <- signif(quantile(values, .05, na.rm=TRUE, names=FALSE), signif_digits)
+  pctile_95 <- signif(quantile(values, .95, na.rm=TRUE, names=FALSE), signif_digits)
+
+  # If both percentiles are zero, use the data limits.
+  if (pctile_05 == 0 && pctile_95 == 0) {
+    pctile_05 <- DATA_MIN
+    pctile_95 <- DATA_MAX
+  }
+
+  if (pctile_05 >= 0) {
+    zlim <- c(0, pctile_95)
+  } else if (pctile_95 <= 0) {
+    zlim <- c(pctile_05, 0)
+  } else {
+    pctile_max <- max(abs(c(pctile_05, pctile_95)))
+    if (color_mode=="diverging") {
+      zlim <- c(-pctile_max, 0, pctile_max)
+    } else {
+      zlim <- c(-pctile_max, pctile_max)
+    }
+  }
+
+  message(
+    "`zlim` not provided: using color range ",
+    as.character(min(zlim)), " - ", as.character(max(zlim)), " ",
+    "(data limits: ", as.character(DATA_MIN), " - ",
+    as.character(DATA_MAX), ")."
+  )
+
+  zlim
+}
+
 #' Make the colorbar for \code{view_xifti_surface}
 #'
 #' See \code{\link{view_xifti_surface}} for details.
@@ -346,86 +485,15 @@ view_xifti <- function(xifti, what=NULL, ...) {
     if (!is.null(values)) {
 
       # Determine `color_mode` and `colors`
-      if (args$color_mode == "auto" || is.null(args$colors)) {
-        if (args$color_mode == "auto") {
-          if (length(args$zlim) == 3) {
-            args$color_mode <- "diverging"
-          } else if (is.null(values) || all(values %in% c(NA, NaN))) {
-            args$color_mode <- "diverging"
-            if (is.null(args$colors)) { args$colors <- "ROY_BIG_BL" }
-          } else if (length(args$zlim) == 2) {
-            args$color_mode <- ifelse(prod(args$zlim) >= 0, "sequential", "diverging")
-          }
-        }
-
-        if (args$color_mode == "auto" || (args$color_mode!="qualitative" && is.null(args$colors))) {
-          pctile_05 <- quantile(values, .05, na.rm=TRUE)
-          pctile_95 <- quantile(values, .95, na.rm=TRUE)
-          pctile_05_neg <- pctile_05 < 0
-          pctile_95_pos <- pctile_95 > 0
-
-          if (args$color_mode == "sequential") {
-            args$colors <- ifelse(pctile_05_neg, "ROY_BIG_BL_neg", "ROY_BIG_BL_pos")
-          }
-
-          if (!xor(pctile_05_neg, pctile_95_pos)) {
-            if (args$color_mode == "auto") { args$color_mode <- "diverging" }
-            if (is.null(args$colors)) { args$colors <- "ROY_BIG_BL" }
-          } else if (pctile_95_pos) {
-            if (args$color_mode == "auto") { args$color_mode <- "sequential" }
-            if (is.null(args$colors)) { args$colors <- "ROY_BIG_BL_pos" }
-          } else if (pctile_05_neg) {
-            if (args$color_mode == "auto") { args$color_mode <- "sequential" }
-            if (is.null(args$colors)) { args$colors <- "ROY_BIG_BL_neg" }
-          } else { stop() }
-        }
+      if (args$color_mode == "auto" || (args$color_mode!="qualitative" && is.null(args$colors))) {
+        x <- view_xifti.color_mode(values, args$color_mode, args$colors, args$zlim)
+        args$color_mode <- x$color_mode
+        if (!is.null(x$colors)) { args$colors <- x$colors }
       }
 
-      # Determine `zlim`
-      if (!args$color_mode=="qualitative") {
-
-        # Use same iff not qualitative and some colors -------------------------
-        made_same <- TRUE
-
-        if (is.null(args$zlim)) {
-
-          if (is.null(args$digits)) {
-            signif_digits <- 3
-          } else {
-            signif_digits <- args$digits
-          }
-
-          DATA_MIN <- signif(min(values, na.rm=TRUE), signif_digits)
-          DATA_MAX <- signif(max(values, na.rm=TRUE), signif_digits)
-
-          pctile_05 <- signif(quantile(values, .05, na.rm=TRUE), signif_digits)
-          pctile_95 <- signif(quantile(values, .95, na.rm=TRUE), signif_digits)
-          pctile_05_neg <- pctile_05 < 0
-          pctile_95_pos <- pctile_95 > 0
-
-          if (!pctile_05_neg) {
-            if (pctile_95 == 0) { pctile_95 <- DATA_MAX }
-            args$zlim <- c(0, pctile_95)
-          } else if (!pctile_95_pos) {
-            if (pctile_05 == 0) { pctile_05 <- DATA_MAX }
-            args$zlim <- c(pctile_05, 0)
-          } else {
-            pctile_max <- max(abs(c(pctile_05, pctile_95)))
-            if (pctile_max == 0) { pctile_max <- max(abs(c(DATA_MIN, DATA_MAX))) }
-            if (args$color_mode=="diverging") {
-              args$zlim <- c(-pctile_max, 0, pctile_max)
-            } else {
-              args$zlim <- c(-pctile_max, pctile_max)
-            }
-          }
-
-          message(
-            "`zlim` not provided: using color range ",
-            as.character(min(args$zlim)), " - ", as.character(max(args$zlim)), " ",
-            "(data limits: ", as.character(min(DATA_MIN)), " - ",
-            as.character(max(DATA_MAX)), ")."
-          )
-        }
+      # Determine `zlim`, unless qualitative or there is no data.
+      if (args$color_mode != "qualitative" && is.null(args$zlim) && !all(is.na(values))) {
+        args$zlim <- view_xifti.zlim(values, args$color_mode, args$digits)
       }
     }
   }
