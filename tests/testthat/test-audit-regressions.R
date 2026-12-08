@@ -229,3 +229,22 @@ test_that("read_dir is applied to the medial wall ROI files too", {
   expect_equal(dim(xii), c(8, 2))
   expect_equal(xii$meta$cortex$medial_wall_mask$left, c(rep(TRUE, 8), FALSE, FALSE))
 })
+
+test_that("newdata_xifti handles transposed data and a different number of columns", {
+  z <- as.xifti(cortexL = matrix(rnorm(20), 10, 2), col_names = c("A", "B"))
+
+  out <- suppressWarnings(
+    newdata_xifti(z, t(as.matrix(z)), newnames = c("a", "b"))
+  )
+  expect_equal(out$data$cortex_left, z$data$cortex_left)
+  expect_identical(out$meta$cifti$names, c("a", "b"))
+
+  out <- newdata_xifti(z, matrix(1, 10, 4))
+  expect_equal(dim(out), c(10, 4))
+  expect_null(out$meta$cifti$names)
+  expect_null(out$meta$cifti$misc$select)
+
+  z$meta$cifti$intent <- 3006
+  out <- newdata_xifti(z, matrix(1, 10, 4))
+  expect_identical(out$meta$cifti$names, paste("Column", 1:4))
+})

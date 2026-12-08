@@ -20,7 +20,8 @@
 #' @param newnames Replaces the names in the \code{xifti}. If \code{NULL}
 #'  (default), keep the original names, except if the number of columns
 #'  in \code{newdata} doesn't match that of \code{xifti}, in which case
-#'  no names will be used.
+#'  the original names are removed (dscalar and dlabel \code{"xifti"} objects
+#'  will be given the names "Column 1", "Column 2", and so on).
 #' @param subcortex_by_bs If subcortical data is being provided in 
 #'  \code{newdata}, are the locations ordered by brain structure? Default: 
 #'  \code{FALSE}. The \code{"xifti"} data matrix is not ordered by brain 
@@ -64,10 +65,11 @@ newdata_xifti <- function(xifti, newdata, newnames=NULL, subcortex_by_bs=FALSE) 
     if (all(xifti_dim == rev(newdata_dim))) {
       warning("Transposing `newdata`.\n")
       newdata <- t(newdata)
+      newdata_dim <- dim(newdata)
 
     # Different number of columns.
     } else if (xifti_dim[1] == newdata_dim[1]) {
-      xifti <- select_xifti(xifti, rep(1, newdata_dim[2]))
+      xifti <- select_xifti(xifti, rep(1, newdata_dim[2]), add_meta=NULL)
       same_columns <- FALSE
       if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
         warning("Mismatch # columns: converting to `dscalar`.\n")
@@ -123,6 +125,8 @@ newdata_xifti <- function(xifti, newdata, newnames=NULL, subcortex_by_bs=FALSE) 
   } else if (!same_columns) {
     if (!(is.null(xifti$meta$cifti$intent) || xifti$meta$cifti$intent == 3002)) {
       xifti$meta$cifti$names <- paste("Column", seq(ncol(newdata)))
+    } else {
+      xifti$meta$cifti["names"] <- list(NULL)
     }
   }
 

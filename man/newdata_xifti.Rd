@@ -23,7 +23,8 @@ Can also be a length-one vector to set all values equally.}
 \item{newnames}{Replaces the names in the \code{xifti}. If \code{NULL}
 (default), keep the original names, except if the number of columns
 in \code{newdata} doesn't match that of \code{xifti}, in which case
-no names will be used.}
+the original names are removed (dscalar and dlabel \code{"xifti"} objects
+will be given the names "Column 1", "Column 2", and so on).}
 
 \item{subcortex_by_bs}{If subcortical data is being provided in
 \code{newdata}, are the locations ordered by brain structure? Default:
