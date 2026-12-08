@@ -403,3 +403,23 @@ test_that("make_subcort validates dimensions and labels", {
   labs <- array(0, dim = c(3, 3, 3)); labs[1:2, 1:2, 1] <- 5
   expect_equal(dim(make_subcort(vol, labs)$data), c(4, 2))
 })
+
+test_that("convert_to_dlabel maps values and keeps NA and NaN", {
+  z <- as.xifti(
+    cortexL = matrix(c(1.5, 2, 3, NaN, NA, 2), ncol = 1), mwall_values = NULL
+  )
+  for (lv in list(NULL, c(1.5, 2, 3))) {
+    out <- c(convert_to_dlabel(z, levels_old = lv)$data$cortex_left)
+    expect_equal(out[c(1, 2, 3, 6)], c(0, 1, 2, 1))
+    expect_true(is.nan(out[4]))
+    expect_true(is.na(out[5]) && !is.nan(out[5]))
+  }
+  out <- convert_to_dlabel(z, levels_old = c(3, 2, 1.5), levels = c(7, 7, 9))
+  expect_equal(c(out$data$cortex_left)[c(1, 2, 3, 6)], c(9, 7, 7, 7))
+  expect_error(convert_to_dlabel(z, levels_old = c(1.5, 2)), "not in `levels_old`: 3")
+
+  # Re-level an existing dlabel with an extra, unused level.
+  dl <- convert_to_dlabel(z)
+  out <- convert_to_dlabel(dl, levels_old = c(0, 1, 2, 3), levels = c(0, 1, 2, 3))
+  expect_equal(rownames(out$meta$cifti$labels[[1]]), c("1.5", "2", "3", "3.1"))
+})

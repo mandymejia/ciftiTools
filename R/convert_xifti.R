@@ -151,12 +151,6 @@ convert_to_dlabel <- function(x, cifti_target_fname=NULL,
 
   levels_old_hasNA <- any(is.na(levels_old) & !is.nan(levels_old))
   levels_old_hasNaN <- any(is.nan(levels_old))
-  valfac_exclude <- list(
-    NULL,
-    c(NA),
-    c(NaN),
-    c(NA, NaN)
-  )[[1 + levels_old_hasNA*1 + levels_old_hasNaN*2]]
   if (length(levels_old) > 1000) { warning("Over 1000 unique `levels_old` in the `xifti`.\n") }
   levels_old <- levels_old[!is.na(levels_old)]
 
@@ -167,6 +161,11 @@ convert_to_dlabel <- function(x, cifti_target_fname=NULL,
       len_unique_keys <- length(unique(lapply(x$meta$cifti$labels, '[[', "Key")))
       if (length(labels_old)==1 && len_unique_keys==1) {
         labels_old <- labels_old[[1]][match(levels_old, signif(x$meta$cifti$labels[[1]]$Key, nsig))]
+        # Levels which are not in the existing label table.
+        if (anyNA(labels_old)) {
+          labels_old[is.na(labels_old)] <- as.character(levels_old[is.na(labels_old)])
+          labels_old <- make.unique(labels_old)
+        }
         labels <- labels_old
       }
     }
@@ -185,7 +184,7 @@ convert_to_dlabel <- function(x, cifti_target_fname=NULL,
     if (length(levels_old) != length(levels)) {
       stop(
         "`levels_old` is length ", length(levels_old),
-        " but `levels` is length `", length(levels), ". ",
+        " but `levels` is length ", length(levels), ". ",
         ifelse(
           levels_old_hasNA||levels_old_hasNaN,
           "Note that `NA` `NaN` are handled separately and should not be included in `levels`.",
@@ -194,7 +193,7 @@ convert_to_dlabel <- function(x, cifti_target_fname=NULL,
       )
     }
   } else {
-    levels <- seq(length(levels_old))-1
+    levels <- seq_along(levels_old)-1
   }
 
   stopifnot(length(labels) == length(levels))
@@ -212,29 +211,22 @@ convert_to_dlabel <- function(x, cifti_target_fname=NULL,
   for (bs in names(x$data)) {
     if (is.null(x$data[[bs]])) { next }
     # Round to `nsig` decimal places.
-    x$data[[bs]][] <- signif(x$data[[bs]][], nsig)
-    # Get the mask of `NaN` levels_old to convert back later.
-    valmask_NaN <- if (levels_old_hasNaN) { is.nan(x$data[[bs]][]) } else { NULL }
-    # Convert `NA` and `NaN` to `NaN` levels.
-    if (levels_old_hasNaN) {
-      x$data[[bs]][] <- ifelse(
-        is.na(as.vector(x$data[[bs]])) | is.nan(as.vector(x$data[[bs]])),
-        NaN, as.vector(x$data[[bs]])
+    dat_bs <- signif(x$data[[bs]], nsig)
+    # Reassign from `levels_old` to `levels`. `NA` and `NaN` are not in
+    #   `levels_old` so they will become `NA`.
+    dat_idx <- match(dat_bs, conversion_table$levels_old)
+    bad_vals <- unique(dat_bs[is.na(dat_idx) & !is.na(dat_bs)])
+    if (length(bad_vals) > 0) {
+      stop(
+        "These data values are not in `levels_old`: ",
+        paste(utils::head(bad_vals, 10), collapse=", "),
+        if (length(bad_vals) > 10) { ", ..." } else { "" }, "."
       )
     }
-    # Check all current levels (except `NA` and `NaN` if any) are in `levels_old`.
-    stopifnot(all(x$data[[bs]][] %in% c(NA, NaN, conversion_table$levels_old)))
-    # Reassign from `levels_old` to 1, 2, 3, ..., N.
-    x$data[[bs]][] <- as.numeric(factor(
-      x$data[[bs]][],
-      levels=conversion_table$levels_old,
-      exclude=valfac_exclude
-    ))
-    # Reassign from 1, 2, 3, ..., N to `levels`.
-    x$data[[bs]][] <- conversion_table$levels[x$data[[bs]][]]
-    # NaN got converted to NA in previous line, so here we convert them back.
-    # (NA became NaN and then was converted back to NA--all good there.)
-    if (levels_old_hasNaN) { x$data[[bs]][][valmask_NaN] <- NaN }
+    dat_new <- conversion_table$levels[dat_idx]
+    # Restore `NaN` values, which are otherwise `NA` now.
+    dat_new[is.nan(dat_bs)] <- NaN
+    x$data[[bs]][] <- dat_new
   }
 
   # Make color table.
