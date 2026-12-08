@@ -533,9 +533,10 @@ is.xifti <- function(x, messages=TRUE) {
     }
   }
 
-  # For intent 3006 (.dscalar.nii), each measurement should be named.
-  if (!is.null(x$meta$cifti$intent) && (x$meta$cifti$intent == 3006)) {
-    if (!is.null(x$meta$cifti$names)) {
+  # If there are column names, there should be one for each measurement.
+  #   (Intent 3002, .dtseries.nii, does not use column names.)
+  if (!is.null(x$meta$cifti$names)) {
+    if (is.null(x$meta$cifti$intent) || (x$meta$cifti$intent != 3002)) {
       if (length(x$meta$cifti$names) != ncol_xifti(x)) {
         message("There must be as many meta$cifti$names as there are data columns.\n")
         return(FALSE)

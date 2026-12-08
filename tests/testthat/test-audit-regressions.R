@@ -293,3 +293,13 @@ test_that("is.xifti reports the brain structure with invalid label values", {
   expect_message(ok <- is.xifti(bad), "right cortex data column 1")
   expect_false(ok)
 })
+
+test_that("is.xifti checks the number of column names", {
+  expect_error(
+    suppressMessages(as.xifti(cortexL = matrix(1, 5, 2), col_names = c("a", "b", "c")))
+  )
+  z <- as.xifti(cortexL = matrix(1, 5, 2), col_names = c("a", "b"))
+  expect_true(is.xifti(z, messages = FALSE))
+  z$meta$cifti$names <- "a"
+  expect_false(is.xifti(z, messages = FALSE))
+})
