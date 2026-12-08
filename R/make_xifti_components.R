@@ -424,6 +424,27 @@ make_subcort <- function(
 
   if (sum(mask) == 0) { stop("The subcortical mask was empty (all `FALSE`).") }
 
+  # Volumes must have the same spatial dimensions as the mask.
+  dim3 <- function(q) {
+    d <- dim(q)
+    if (length(d) > 3 && all(d[-seq(3)] == 1)) { d <- d[seq(3)] }
+    as.integer(d)
+  }
+  if (!vol_is_vectorized && !identical(as.integer(dim(vol)[seq(3)]), dim3(mask))) {
+    stop(
+      "The subcortical data (`vol`) has spatial dimensions ",
+      paste(dim(vol)[seq(3)], collapse=" x "), ", but the mask has dimensions ",
+      paste(dim(mask), collapse=" x "), "."
+    )
+  }
+  if (!labs_is_vectorized && !identical(dim3(labs), dim3(mask))) {
+    stop(
+      "The subcortical labels (`labs`) have dimensions ",
+      paste(dim(labs), collapse=" x "), ", but the mask has dimensions ",
+      paste(dim(mask), collapse=" x "), "."
+    )
+  }
+
   # Apply mask.
   if (!vol_is_vectorized) {
     vol <- matrix(vol[mask], nrow=sum(mask))
@@ -456,14 +477,36 @@ make_subcort <- function(
   if (labs_from_fname) {
     labs <- labs_names[match(labs, labs_levels)]
   } else if (is.numeric(labs)) {
-    if (!all(labs %in% c(0, seq(3, 22)))) {
+    if (any(labs == 0, na.rm=TRUE)) {
+      stop(
+        "The subcortical labels are zero for ", sum(labs == 0, na.rm=TRUE),
+        " voxel(s) inside the mask. Zero indicates out-of-mask voxels; voxels ",
+        "inside the mask should have a label between 3 and 22. ",
+        "See `ciftiTools::substructure_table()`."
+      )
+    }
+    if (!all(labs %in% seq(3, 22))) {
       warning("Subcortex labels should be zero or between 3 and 22. ",
         "See `ciftiTools::substructure_table()`. Setting the other values to 22 ('Other').")
-      labs[!(labs %in% c(0, seq(3, 22)))] <- 22
+      labs[!(labs %in% seq(3, 22))] <- 22
     }
     labs <- sub_table$Original_Name[labs]
   }
   if ((!is.factor(labs)) || (!identical(levels(labs), sub_table$ciftiTools_Name))) {
+    # Accept both the original CIFTI names and the `ciftiTools` names.
+    labs <- as.character(labs)
+    is_ct_name <- labs %in% sub_table$ciftiTools_Name
+    labs[is_ct_name] <- sub_table$Original_Name[
+      match(labs[is_ct_name], sub_table$ciftiTools_Name)
+    ]
+    bad_labs <- unique(labs[!(labs %in% sub_table$Original_Name)])
+    if (length(bad_labs) > 0) {
+      stop(
+        "Unrecognized subcortical label(s): ",
+        paste(utils::head(bad_labs, 10), collapse=", "),
+        ". See `ciftiTools::substructure_table()`."
+      )
+    }
     labs <- factor(
       labs,
       levels=sub_table$Original_Name,

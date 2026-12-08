@@ -379,3 +379,27 @@ test_that("make_cortex infers the medial wall from mwall_values", {
   expect_equal(make_cortex(dat, mwall_values = c(0, NaN))$mwall, c(TRUE, FALSE, TRUE, FALSE, TRUE, TRUE))
   expect_error(make_cortex(matrix("a", 5, 2)), "numeric matrix")
 })
+
+test_that("make_subcort validates dimensions and labels", {
+  mask <- array(FALSE, dim = c(3, 3, 3)); mask[1:2, 1:2, 1] <- TRUE
+  vv <- matrix(as.numeric(seq(8)), 4, 2)
+
+  # Label names, as numbers, CIFTI names, or ciftiTools names.
+  out <- make_subcort(vv, c(5, 5, 9, 9), mask)
+  expect_equal(as.character(out$labels), rep(c("Amygdala-L", "Caudate-R"), each = 2))
+  out2 <- make_subcort(vv, factor(rep(c("Amygdala-L", "Caudate-R"), each = 2)), mask)
+  expect_identical(out2$labels, out$labels)
+  out2 <- make_subcort(vv, rep(c("AMYGDALA_LEFT", "CAUDATE_RIGHT"), each = 2), mask)
+  expect_identical(out2$labels, out$labels)
+  expect_error(make_subcort(vv, rep(c("Amygdala-L", "My ROI"), each = 2), mask), "My ROI")
+
+  # Zero labels inside the mask.
+  expect_error(make_subcort(vv, c(0, 5, 9, 9), mask), "zero for 1 voxel")
+
+  # Volumes that are not in the same space as the mask.
+  vol <- array(1, dim = c(3, 3, 3, 2))
+  labs <- array(0, dim = c(3, 3, 2)); labs[1:2, 1:2, 1] <- 5
+  expect_error(make_subcort(vol, labs, mask), "dimensions")
+  labs <- array(0, dim = c(3, 3, 3)); labs[1:2, 1:2, 1] <- 5
+  expect_equal(dim(make_subcort(vol, labs)$data), c(4, 2))
+})
