@@ -21,8 +21,8 @@ combine_xifti <- function(..., xii_list=NULL, meta=c("first", "all")) {
   # Check validity of inputs. --------------------------------------------------
   if (length(xiis) > 3) { 
     stop(
-      "Inputs must be `xifti` objects with non-overlapping brain structures.", 
-      "So, there should be 3 or less inputs."
+      "Inputs must be `xifti` objects with non-overlapping brain structures. ",
+      "So, there should be 3 or fewer inputs."
     )
   }
   # Each input must be a \code{"xifti"}.
@@ -33,22 +33,16 @@ combine_xifti <- function(..., xii_list=NULL, meta=c("first", "all")) {
       "Arguments at these indices were not `xifti` objects: ", 
       paste(which(bad_xiis), collapse=", "), "."
     )
-    if (sum(bad_xiis) >= 1) {
-      stop_msg <- paste(
-        stop_msg, 
-        "The error message for the first invalid xifti is printed above."
-      )
-    }
-    stop(stop_msg)
+    stop(
+      stop_msg,
+      " The error message for the first invalid xifti is printed above."
+    )
   }
 
   # Combine. -------------------------------------------------------------------
   out <- xiis[[1]]
   # Handle `dlabel`. 
   dlabel_out <- (!is.null(out$meta$cifti$intent)) && (out$meta$cifti$intent == 3007)
-  if (dlabel_out) {
-    dlabel_vals <- unique(do.call(c, lapply(out$meta$cifti$labels, function(x){x$Key})))
-  }
   T_ <- ncol_xifti(out)
   for (ii in seq_along(xiis)[-1]) {
     # More validity checks.
@@ -68,7 +62,24 @@ combine_xifti <- function(..., xii_list=NULL, meta=c("first", "all")) {
     # Intent.
     dlabel_ii <- (!is.null(xiis[[ii]]$meta$cifti$intent)) && (xiis[[ii]]$meta$cifti$intent == 3007)
     if (dlabel_out && (!dlabel_ii)) {
-      xiis[[ii]] <- convert_to_dlabel(xiis[[ii]], levels=dlabel_vals)
+      # The result will use the label table(s) of the first input, so the data
+      #   values of this input must already be Keys in those table(s).
+      vals_ii <- as.matrix(xiis[[ii]])
+      for (cc in seq_len(T_)) {
+        bad_vals <- unique(vals_ii[,cc])
+        bad_vals <- bad_vals[!(bad_vals %in% c(NA, NaN, out$meta$cifti$labels[[cc]]$Key))]
+        if (length(bad_vals) > 0) {
+          stop(
+            "The first input is a dlabel `xifti`, but the input at index ", ii,
+            " has values in column ", cc, " which are not in the corresponding",
+            " label table of the first input: ",
+            paste(utils::head(bad_vals, 10), collapse=", "),
+            if (length(bad_vals) > 10) { ", ..." } else { "" },
+            ". Use `convert_to_dlabel` to control how the data values are ",
+            "mapped to labels, or convert the first input to a dscalar."
+          )
+        }
+      }
     }
 
     # Combine data.
@@ -98,7 +109,7 @@ combine_xifti <- function(..., xii_list=NULL, meta=c("first", "all")) {
     out$meta$cifti$misc$combined <- lapply(xiis, function(x){ x$meta$cifti })
   }
 
-  stopifnot(is.xifti(out))
+  if (!is.xifti(out)) { stop("Could not combine the inputs into a valid `xifti` object.") }
 
   out
 }

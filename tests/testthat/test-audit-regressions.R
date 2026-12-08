@@ -113,3 +113,25 @@ test_that("barycentric remapping does not require area surfaces", {
     "areaL_original_fname"
   )
 })
+
+test_that("combine_xifti does not renumber data combined with a dlabel", {
+  lab <- data.frame(
+    Key = c(0, 1, 2), Red = c(1, 1, 0), Green = c(1, 0, 1), Blue = c(1, 0, 0),
+    Alpha = c(0, 1, 1), row.names = c("None", "A", "B")
+  )
+  dl <- as.xifti(cortexL = matrix(c(0, 1, 2, 1), ncol = 1))
+  dl$meta$cifti$intent <- 3007
+  dl$meta$cifti$names <- "parc"
+  dl$meta$cifti$labels <- list(parc = lab)
+  expect_true(is.xifti(dl, messages = FALSE))
+
+  # Values are a subset of the Keys: they must be kept as they are.
+  ds <- as.xifti(cortexR = matrix(c(2, 2, 0, 2), ncol = 1))
+  out <- combine_xifti(dl, ds)
+  expect_equal(c(out$data$cortex_right), c(2, 2, 0, 2))
+  expect_equal(out$meta$cifti$intent, 3007)
+
+  # Values not in the label table: informative error, not silent remapping.
+  ds_bad <- as.xifti(cortexR = matrix(c(0, 2, 3, 3), ncol = 1))
+  expect_error(combine_xifti(dl, ds_bad), "not in the corresponding label table")
+})
