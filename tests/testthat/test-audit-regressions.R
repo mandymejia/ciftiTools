@@ -444,3 +444,14 @@ test_that("set_names_xifti gives a clear error for unsupported intents", {
   z$meta$cifti$intent <- 3001
   expect_error(set_names_xifti(z, c("a", "b")), "must have intent")
 })
+
+test_that("layerwise imputation changes the subcortex", {
+  line_xii <- function(vals, in_mask = rep(TRUE, length(vals))) {
+    as.xifti(
+      subcortVol = matrix(vals, ncol = 1), subcortLabs = rep(5, length(vals)),
+      subcortMask = array(in_mask, dim = c(length(in_mask), 1, 1))
+    )
+  }
+  out <- impute_xifti(line_xii(c(2, NA, 6, 6, 6)), method = "layerwise", smooth = FALSE)
+  expect_equal(c(out$data$subcort), c(2, 4, 6, 6, 6))
+})

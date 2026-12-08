@@ -336,7 +336,7 @@ impute_xifti <- function(
           if (!any(has_changed)) { break }
           mask_cc[mask_cc][has_changed] <- FALSE
         }
-        xifti$data$subcort[,cc] <- dat_cc
+        dat_now[,cc] <- dat_cc
       }
 
     ## Impute (Laplacian). ---------------------------------------------------
