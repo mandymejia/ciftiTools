@@ -163,3 +163,22 @@ test_that("dlabel colors follow the keys of the label table", {
   expect_gt(n_px[["yellow"]], 100)  # key 1
   expect_equal(n_px[["green"]], 0)  # key 2 (not in the data)
 })
+
+test_that("`colors` for dlabel data gives one color per label, matching the legend", {
+  labs <- viz_label_table(c(0, 1, 2, 3))
+  meta <- list(cifti = list(intent = 3007, labels = list(a = labs)))
+  # Only some of the labels are in the data.
+  vals <- list(left = matrix(c(2, 3, 3, NA), ncol = 1), right = NULL)
+  my_colors <- c("#111111", "#222222", "#333333", "#444444")
+  x <- view_xifti_surface.color(
+    "left", vals, 1, my_colors, "qualitative", NULL, NULL, meta, NULL, NULL
+  )
+  # The legend pairs row i of the palette with label i.
+  expect_equal(as.character(x$pal_base$color), my_colors)
+  expect_equal(
+    c(NA, as.character(x$pal$color))[x$color_vals$left[, 1] + 1],
+    c("#333333", "#444444", "#444444", NA)
+  )
+  # So that `legend_alllevels` works, as when using the label table colors.
+  expect_null(x$unique_vals)
+})

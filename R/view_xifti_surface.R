@@ -271,19 +271,18 @@ view_xifti_surface.color <- function(
           message("Color labels from first requested column will be used.")
         }
         labs <- xifti_meta$cifti$labels[[idx[1]]]
+        # Map the data from the keys to the rows of the label table, sorted
+        # by key. This way the palette values are ascending and contiguous
+        # whatever the keys are. (Keys not in the table become `NA`.)
+        labs <- labs[order(labs$Key),]
+        values[,] <- match(values, labs$Key)
         if (is.null(colors)) {
-          # Map the data from the keys to the rows of the label table, sorted
-          # by key. This way the palette values are ascending and contiguous
-          # whatever the keys are. (Keys not in the table become `NA`.)
-          labs <- labs[order(labs$Key),]
-          values[,] <- match(values, labs$Key)
           pal_base <- data.frame(
             color = grDevices::rgb(labs$Red, labs$Green, labs$Blue, labs$Alpha),
             value = seq_len(nrow(labs))
           )
         } else {
-          unique_vals <- sort(unique(as.vector(values[!is.na(values)])))
-          values[,] <- as.numeric(factor(values, levels=unique_vals))
+          # One color for each label in the table.
           pal_base <- make_color_pal(
             colors=colors, color_mode=color_mode, zlim=nrow(labs)
           )

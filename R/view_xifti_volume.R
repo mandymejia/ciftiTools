@@ -573,20 +573,19 @@ view_xifti_volume <- function(
           message("Color labels from first requested column will be used.")
         }
         labs <- xifti$meta$cifti$labels[[idx[1]]]
+        # Map the data from the keys to the rows of the label table, sorted
+        # by key. This way the palette values are ascending and contiguous
+        # whatever the keys are, as required for the evenly-spaced colors
+        # below. (Keys not in the table become `NA`.)
+        labs <- labs[order(labs$Key),]
+        vol[] <- match(vol, labs$Key)
         if (is.null(colors)) {
-          # Map the data from the keys to the rows of the label table, sorted
-          # by key. This way the palette values are ascending and contiguous
-          # whatever the keys are, as required for the evenly-spaced colors
-          # below. (Keys not in the table become `NA`.)
-          labs <- labs[order(labs$Key),]
-          vol[] <- match(vol, labs$Key)
           pal_base <- data.frame(
             color = grDevices::rgb(labs$Red, labs$Green, labs$Blue, labs$Alpha),
             value = seq_len(nrow(labs))
           )
         } else {
-          unique_vals <- sort(unique(as.vector(vol[!is.na(vol)])))
-          vol[,,,] <- as.numeric(factor(vol, levels=unique_vals))
+          # One color for each label in the table.
           pal_base <- make_color_pal(
             colors=colors, color_mode=color_mode, zlim=nrow(labs)
           )
