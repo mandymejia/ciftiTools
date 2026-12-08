@@ -39,14 +39,14 @@ format_path <- function(path, dir=NULL, mode=NA) {
   #   better to wrap file open attempts in try.
   stopifnot(all(mode %in% c(NA, 0, 2, 4)))
   for(m in mode) {
-    if (is.na(mode)) { next }
+    if (is.na(m)) { next }
     if (any(file.access(dirname(path), m) != 0)) {
       stop(paste0(
         "The directory \"", dirname(path), "\"",
         c(
           " doesn't exist. ", "",
           " is not writeable. Does it exist? ", "",
-          "is not readable. Does it exist? "
+          " is not readable. Does it exist? "
         )[m+1],
         "Check and try again.\n"
       ))

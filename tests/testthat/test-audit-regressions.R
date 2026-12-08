@@ -359,3 +359,8 @@ test_that("remove_xifti can remove everything", {
   expect_true(is.xifti(out, messages = FALSE))
   expect_null(out$meta$cifti$names)
 })
+
+test_that("format_path accepts several modes", {
+  expect_equal(basename(format_path("a.txt", tempdir(), mode = c(0, 4))), "a.txt")
+  expect_error(format_path("a.txt", file.path(tempdir(), "no_such_dir"), mode = 4), " is not readable")
+})
