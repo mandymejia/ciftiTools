@@ -455,3 +455,35 @@ test_that("layerwise imputation changes the subcortex", {
   out <- impute_xifti(line_xii(c(2, NA, 6, 6, 6)), method = "layerwise", smooth = FALSE)
   expect_equal(c(out$data$subcort), c(2, 4, 6, 6, 6))
 })
+
+test_that("layerwise imputation with a mask reaches the inner layers", {
+  line_xii <- function(vals, in_mask = rep(TRUE, length(vals))) {
+    as.xifti(
+      subcortVol = matrix(vals, ncol = 1), subcortLabs = rep(5, length(vals)),
+      subcortMask = array(in_mask, dim = c(length(in_mask), 1, 1))
+    )
+  }
+  # The outer layer gets the same values it had before.
+  out <- impute_xifti(
+    line_xii(c(2, 2, 7, 7, 7)), mask = c(FALSE, TRUE, TRUE, TRUE, FALSE),
+    method = "layerwise", smooth = FALSE
+  )
+  expect_equal(c(out$data$subcort), c(2, 2, 4.5, 7, 7))
+
+  octa <- structure(list(
+    vertices = rbind(c(1,0,0), c(-1,0,0), c(0,1,0), c(0,-1,0), c(0,0,1), c(0,0,-1)),
+    faces = rbind(
+      c(1,3,5), c(3,2,5), c(2,4,5), c(4,1,5), c(3,1,6), c(2,3,6), c(4,2,6), c(1,4,6)
+    ),
+    hemisphere = "left"
+  ), class = "surf")
+  x <- as.xifti(
+    cortexL = matrix(c(100, 7, 7, 7, 7, 7), ncol = 1), surfL = octa,
+    mwall_values = NULL
+  )
+  out <- impute_xifti(
+    x, mask = c(TRUE, FALSE, TRUE, TRUE, TRUE, TRUE),
+    method = "layerwise", smooth = FALSE
+  )
+  expect_equal(c(out$data$cortex_left), rep(7, 6))
+})

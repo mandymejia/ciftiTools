@@ -207,13 +207,9 @@ impute_xifti <- function(
           v_impv <- do.call(rbind, v_impv)
 
           ### Update. ----------------------------------------------------------
-          # Check which vertices have been updated.
-          has_changed <- (v_impv - dat_cc[i_mask]) != 0
-          has_changed[] <- ifelse(
-            is.na(has_changed),
-            xor(is.na(v_impv[]), is.na(dat_cc[i_mask][])),
-            has_changed
-          )
+          # Check which vertices now have a value. (The others only border
+          #   vertices without a value. They may be imputed in a later layer.)
+          has_changed <- !is.na(as.vector(v_impv))
 
           # Set imputed values.
           dat_cc[i_mask] <- v_impv
@@ -313,7 +309,7 @@ impute_xifti <- function(
         mimp_nbr[is.na(mimp_nbr)] <- FALSE
         # `z`: vector of new imputed values.
         z <- rep(NA, sum(mask_imp))
-        for (rr in seq(sum(mask_imp))) {
+        for (rr in seq_len(sum(mask_imp))) {
           rm <- which(mask_imp)[rr]
           valid_vox <- !is.na(ind_nbr[rm,]) & !mimp_nbr[rm,] # rm out-of-mask and is-being-imputed
           z[rr] <- layerwise_FUN(vals_nbr[rm,][valid_vox], ...)
@@ -325,13 +321,11 @@ impute_xifti <- function(
         dat_cc <- dat_now[,cc]
         mask_cc <- mask_now[,cc]
         for (rr in seq(nR)) { # really a while loop
+          if (!any(mask_cc)) { break }
           v_impv <- imp_vox(dat_cc, mask_cc)
-          has_changed <- (v_impv - dat_cc[mask_cc]) != 0
-          has_changed[] <- ifelse(
-            is.na(has_changed),
-            xor(is.na(v_impv[]), is.na(dat_cc[mask_cc])),
-            has_changed
-          )
+          # Check which voxels now have a value. (The others only border
+          #   voxels without a value. They may be imputed in a later layer.)
+          has_changed <- !is.na(v_impv)
           dat_cc[mask_cc] <- v_impv
           if (!any(has_changed)) { break }
           mask_cc[mask_cc][has_changed] <- FALSE
