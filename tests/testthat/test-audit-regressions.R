@@ -303,3 +303,12 @@ test_that("is.xifti checks the number of column names", {
   z$meta$cifti$names <- "a"
   expect_false(is.xifti(z, messages = FALSE))
 })
+
+test_that("small_ROI is not reported as an invalid metadata field", {
+  z <- suppressWarnings(as.xifti(
+    cortexL = matrix(rnorm(6), 3, 2), cortexL_mwall = rep(c(TRUE, FALSE), c(3, 7))
+  ))
+  z$meta$cifti$intent <- 3006
+  expect_true(isTRUE(z$meta$cifti$small_ROI))
+  expect_no_message(expect_true(is.xifti(z)))
+})

@@ -395,7 +395,7 @@ is.xifti_meta <- function(x) {
         `3007` = c("names", "labels")
       )
       cifti_meta_names <- c(
-        "intent", "brainstructures", "misc",
+        "intent", "brainstructures", "misc", "small_ROI",
         intent_specific_names
       )
       bad_names <- !(names(x$cifti) %in% cifti_meta_names)
@@ -403,8 +403,8 @@ is.xifti_meta <- function(x) {
         extn_name <- supported_intents()$extension[which(supported_intents()$value == x$cifti$intent)]
         message(paste0(
           "The following metadata field(s) in $cifti is invalid for ",
-          "intent ", x$cifti$intent, " (", extn_name, "):",
-          paste(names(x$cifti)[bad_names], collapse=", ")
+          "intent ", x$cifti$intent, " (", extn_name, "): ",
+          paste(names(x$cifti)[bad_names], collapse=", "), "\n"
         ))
       }
     }
