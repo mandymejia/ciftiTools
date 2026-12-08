@@ -536,7 +536,7 @@ is.xifti <- function(x, messages=TRUE) {
   # For intent 3006 (.dscalar.nii), each measurement should be named.
   if (!is.null(x$meta$cifti$intent) && (x$meta$cifti$intent == 3006)) {
     if (!is.null(x$meta$cifti$names)) {
-      if (length(x$meta$cifti$names) != ncol(x)) {
+      if (length(x$meta$cifti$names) != ncol_xifti(x)) {
         message("There must be as many meta$cifti$names as there are data columns.\n")
         return(FALSE)
       }
@@ -547,25 +547,27 @@ is.xifti <- function(x, messages=TRUE) {
   #   have a corresponding label table, and all labels in the data should be
   #   listed in the corresponding table.
   if (!is.null(x$meta$cifti$intent) && (x$meta$cifti$intent == 3007)) {
-    data_mat <- as.matrix(x)
-    if (!is.null(x$meta$cifti$labels) && !is.null(data_mat) && nrow(data_mat) > 0) {
-      if (ncol(data_mat) != length(x$meta$cifti$labels)) {
+    if (!is.null(x$meta$cifti$labels) && nrow_xifti(x) > 0) {
+      if (ncol_xifti(x) != length(x$meta$cifti$labels)) {
         message("Number of labels does not match number of data columns.\n")
         return(FALSE)
       }
 
       vl_show_max <- 20
-
-      if (!is.null(x$data$cortex_left)) {
-        for (ii in seq_len(ncol(x$data$cortex_left))) {
-          all_labels <- unique(data_mat[,ii])
+      bs_names <- c(
+        cortex_left="left cortex", cortex_right="right cortex", subcort="subcortex"
+      )
+      for (bs in names(bs_names)) {
+        if (is.null(x$data[[bs]])) { next }
+        for (ii in seq_len(ncol(x$data[[bs]]))) {
+          all_labels <- unique(x$data[[bs]][,ii])
           valid_label <- all_labels %in% c(NaN, NA, x$meta$cifti$labels[[ii]]$Key)
-          if (!all(valid_label, na.rm=TRUE)) {
+          if (!all(valid_label)) {
             vl_show <- which(!valid_label)
             vl_trnc <- length(vl_show) > vl_show_max
             if (vl_trnc) { vl_show <- vl_show[seq(vl_show_max)] }
             message(paste(
-              "These label values in the left cortex data column", ii,
+              "These label values in the", bs_names[bs], "data column", ii,
               "are not in the corresponding label table:\n\t",
               paste(all_labels[vl_show], collapse=", "),
               ifelse(vl_trnc, "[TRUNCATED]", ""), "\n"
@@ -574,45 +576,6 @@ is.xifti <- function(x, messages=TRUE) {
           }
         }
       }
-
-      if (!is.null(x$data$cortex_right)) {
-        for (ii in seq_len(ncol(x$data$cortex_right))) {
-          all_labels <- unique(data_mat[,ii])
-          valid_label <- all_labels %in% c(NaN, NA, x$meta$cifti$labels[[ii]]$Key)
-          if (!all(valid_label, na.rm=TRUE)) {
-            vl_show <- which(!valid_label)
-            vl_trnc <- length(vl_show) > vl_show_max
-            if (vl_trnc) { vl_show <- vl_show[seq(vl_show_max)] }
-            message(paste(
-              "These label values in the right cortex data column", ii,
-              "are not in the corresponding label table:\n\t",
-              paste(all_labels[vl_show], collapse=", "),
-              ifelse(vl_trnc, "[TRUNCATED]", ""), "\n"
-            ))
-            return(FALSE)
-          }
-        }
-      }
-
-      if (!is.null(x$data$subcort)) {
-        for (ii in seq_len(ncol(x$data$subcort))) {
-          all_labels <- unique(data_mat[,ii])
-          valid_label <- all_labels %in% c(NaN, NA, x$meta$cifti$labels[[ii]]$Key)
-          if (!all(valid_label, na.rm=TRUE)) {
-            vl_show <- which(!valid_label)
-            vl_trnc <- length(vl_show) > vl_show_max
-            if (vl_trnc) { vl_show <- vl_show[seq(vl_show_max)] }
-            message(paste(
-              "These label values in the subcortex data column", ii,
-              "are not in the corresponding label table:\n\t",
-              paste(all_labels[vl_show], collapse=", "),
-              ifelse(vl_trnc, "[TRUNCATED]", ""), "\n"
-            ))
-            return(FALSE)
-          }
-        }
-      }
-
     }
   }
 

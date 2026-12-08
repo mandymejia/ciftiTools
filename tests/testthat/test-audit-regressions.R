@@ -272,3 +272,24 @@ test_that("NA values do not demote a dlabel xifti to dscalar", {
   expect_equal(out$meta$cifti$intent, 3007)
   expect_true("NA" %in% rownames(out$meta$cifti$labels[[1]]))
 })
+
+test_that("is.xifti reports the brain structure with invalid label values", {
+  lab <- data.frame(
+    Key = c(0, 1), Red = c(1, 1), Green = c(1, 0), Blue = c(1, 0),
+    Alpha = c(0, 1), row.names = c("None", "A")
+  )
+  dl <- as.xifti(
+    cortexL = matrix(c(0, 1, 1, 0), ncol = 1),
+    cortexR = matrix(c(0, 1, 1, 0), ncol = 1)
+  )
+  dl$meta$cifti$intent <- 3007
+  dl$meta$cifti$names <- "parc"
+  dl$meta$cifti$labels <- list(parc = lab)
+  expect_true(is.xifti(dl, messages = FALSE))
+  expect_true(is.xifti(unclass(dl), messages = FALSE))
+
+  bad <- dl
+  bad$data$cortex_right[2, 1] <- 9
+  expect_message(ok <- is.xifti(bad), "right cortex data column 1")
+  expect_false(ok)
+})
