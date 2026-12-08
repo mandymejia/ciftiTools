@@ -61,15 +61,23 @@ remove_xifti <- function(xifti, remove=NULL, remove_sub=NULL){
       if (any(is.na(remove_sub)) || !all(remove_sub %in% sst$ciftiTools_Name)) {
         stop("Invalid subcortical substructures in `remove_sub`.")
       }
-      for (ii in seq_along(remove_sub)) {
-        x_brainstemMask <- xifti$meta$subcort$labels != remove_sub[ii]
-
-        # Take subset
-        xifti$data$subcort <- xifti$data$subcort[x_brainstemMask,,drop=FALSE]
-        xifti$meta$subcort$labels <- xifti$meta$subcort$labels[x_brainstemMask]
-        xifti$meta$subcort$mask[xifti$meta$subcort$mask] <- x_brainstemMask
+      keep <- !(as.character(xifti$meta$subcort$labels) %in% remove_sub)
+      if (!any(keep)) {
+        # Nothing is left.
+        xifti$data["subcort"] <- list(NULL)
+        xifti$meta$subcort <- template_xifti()$meta$subcort
+      } else {
+        xifti$data$subcort <- xifti$data$subcort[keep,,drop=FALSE]
+        xifti$meta$subcort$labels <- xifti$meta$subcort$labels[keep]
+        xifti$meta$subcort$mask[xifti$meta$subcort$mask] <- keep
       }
     }
+  }
+
+  # Column names and label tables do not apply if there's no data left.
+  if (ncol_xifti(xifti) == 0) {
+    xifti$meta$cifti["names"] <- list(NULL)
+    xifti$meta$cifti["labels"] <- list(NULL)
   }
 
   if (!is.xifti(xifti)) { stop("Could not make a valid \"xifti\" object.") }

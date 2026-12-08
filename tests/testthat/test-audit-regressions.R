@@ -335,3 +335,27 @@ test_that("is.xifti returns FALSE for NA masks and malformed label tables", {
   bad$meta$cifti$labels[[1]] <- lab[, 1:4]
   expect_false(is.xifti(bad, messages = FALSE))
 })
+
+test_that("remove_xifti can remove everything", {
+  mask <- array(FALSE, dim = c(3, 3, 3)); mask[1:2, 1:2, 1] <- TRUE
+  labs <- factor(
+    c("Amygdala-L", "Amygdala-L", "Caudate-R", "Caudate-R"),
+    levels = substructure_table()$ciftiTools_Name
+  )
+  sx <- as.xifti(
+    subcortVol = matrix(seq(8), 4, 2), subcortLabs = as.numeric(labs),
+    subcortMask = mask
+  )
+  out <- remove_xifti(sx, remove_sub = "Amygdala-L")
+  expect_equal(out$data$subcort, matrix(seq(8), 4, 2)[3:4, ])
+  expect_equal(sum(out$meta$subcort$mask), 2)
+
+  out <- remove_xifti(sx, remove_sub = c("Amygdala-L", "Caudate-R"))
+  expect_null(out$data$subcort)
+  expect_null(out$meta$subcort$mask)
+
+  z <- as.xifti(cortexL = matrix(1, 5, 2), col_names = c("a", "b"))
+  out <- remove_xifti(z, "cortex_left")
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_null(out$meta$cifti$names)
+})
