@@ -645,3 +645,11 @@ test_that("mask utilities handle vertices which are not in any face", {
   out <- dist_from_mask_surf(surf$faces, c(TRUE, FALSE, FALSE, FALSE, FALSE), 2)
   expect_length(out, 5)
 })
+
+test_that("parc_borders checks the surface resolution", {
+  faces <- rbind(c(1, 2, 3), c(2, 3, 4))
+  expect_identical(parc_borders(c(1, 1, 1, 2), faces), c(FALSE, TRUE, TRUE, TRUE))
+  expect_error(parc_borders(c(1, 1, 2), faces), "vertices")
+  surf <- list(vertices = matrix(0, 5, 3), faces = faces)
+  expect_error(parc_borders(c(1, 1, 1, 2), surf), "vertices")
+})

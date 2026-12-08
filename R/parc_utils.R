@@ -364,6 +364,15 @@ parc_borders <- function(parc, surf=NULL, hemisphere=c("left", "right")) {
   }
 
   faces <- if (is.matrix(surf)) surf else surf$faces
+  # The number of vertices is only known exactly if `surf` has the vertices.
+  nV_exact <- !is.matrix(surf) && !is.null(surf$vertices)
+  nV_surf <- if (nV_exact) { nrow(surf$vertices) } else { max(faces) }
+  if ((nV_exact && nV_surf != length(parc)) || (!nV_exact && nV_surf > length(parc))) {
+    stop(
+      "`parc` has ", length(parc), " vertices, but `surf` has ",
+      if (nV_exact) { "" } else { "at least " }, nV_surf, "."
+    )
+  }
   x <- matrix(parc[as.vector(faces)], ncol=ncol(faces))
   x <- (x[,1] != x[,2]) | (x[,2] != x[,3])
   x <- unique(as.vector(faces[which(x),,drop=FALSE]))
