@@ -339,11 +339,21 @@ get_data_meta_from_cifti_xml <- function(xml, intent=3000) {
 #'
 header_cifti <- function(cifti_fname){
   cmd <- paste("-nifti-information", sys_path(cifti_fname), "-print-header")
-  out <- run_wb_cmd(cmd, intern=TRUE, ignore.stdout=FALSE, ignore.stderr=TRUE)
-  if (length(out) == 0) {
+  out <- tryCatch(
+    run_wb_cmd(cmd, intern=TRUE, ignore.stdout=FALSE, ignore.stderr=TRUE),
+    error = function(e) { e }
+  )
+  if (inherits(out, "error") || length(out) == 0) {
     stop(
-      "Workbench command '", paste(sys_path(ciftiTools.getOption("wb_path")), cmd), 
-      "' failed. This might happen when trying to read a CIFTI file located ",
+      if (inherits(out, "error")) {
+        paste0(conditionMessage(out), "\n")
+      } else {
+        paste0(
+          "Workbench command '",
+          paste(sys_path(ciftiTools.getOption("wb_path")), cmd), "' failed. "
+        )
+      },
+      "This might happen when trying to read a CIFTI file located ",
       "on the cloud, in which case you can try downloading the CIFTI locally, ",
       "reading it in, and then deleting the local copy. This might also happen ",
       "if the CIFTI file is corrupted/invalid."

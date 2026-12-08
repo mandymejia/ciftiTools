@@ -12,15 +12,19 @@ run_wb_cmd(cmd, intern = TRUE, ignore.stdout = NULL, ignore.stderr = NULL)
 \item{intern}{Return printed output? If \code{FALSE}, return
 logical indicating success instead. Default: \code{TRUE}.}
 
-\item{ignore.stdout, ignore.stderr}{The "ignore.stdout" and "ignore.stderr"
-arguments to \code{\link[base]{system}}. Should be logical or \code{NULL}.
-If \code{NULL} (default), messages will be controlled by
-\code{ciftiTools.getOption("suppress_msgs")} and errors will not be ignored.}
+\item{ignore.stdout, ignore.stderr}{Should the standard output and standard
+error of the command be discarded? Should be logical or \code{NULL}.
+If \code{NULL} (default), the standard output will be controlled by
+\code{ciftiTools.getOption("suppress_msgs")} and the standard error will
+not be ignored. If the standard error is not ignored, anything the command
+writes to it is shown with \code{\link[base]{message}} when the command
+finishes.}
 }
 \value{
 If \code{intern==TRUE}, the printed output of the command.
-If \code{intern==FALSE}, a logical indicating if the command finished
-successfully.
+If \code{intern==FALSE}, \code{TRUE}. In both cases the value is returned
+invisibly. An error is raised if the command fails, i.e. if its exit status
+is not zero.
 }
 \description{
 Runs a Connectome Workbench command that has already been formatted.

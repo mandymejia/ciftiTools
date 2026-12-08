@@ -163,22 +163,24 @@ confirm_wb_cmd_path <- function(wb_path) {
 #' @param cmd The full command, beginning after the workbench path.
 #' @param intern Return printed output? If \code{FALSE}, return
 #'  logical indicating success instead. Default: \code{TRUE}.
-#' @param ignore.stdout,ignore.stderr The "ignore.stdout" and "ignore.stderr"
-#'  arguments to \code{\link[base]{system}}. Should be logical or \code{NULL}.
-#'  If \code{NULL} (default), messages will be controlled by 
-#'  \code{ciftiTools.getOption("suppress_msgs")} and errors will not be ignored.
+#' @param ignore.stdout,ignore.stderr Should the standard output and standard
+#'  error of the command be discarded? Should be logical or \code{NULL}.
+#'  If \code{NULL} (default), the standard output will be controlled by
+#'  \code{ciftiTools.getOption("suppress_msgs")} and the standard error will
+#'  not be ignored. If the standard error is not ignored, anything the command
+#'  writes to it is shown with \code{\link[base]{message}} when the command
+#'  finishes.
 #'
 #' @return If \code{intern==TRUE}, the printed output of the command.
-#'  If \code{intern==FALSE}, a logical indicating if the command finished 
-#'  successfully.
+#'  If \code{intern==FALSE}, \code{TRUE}. In both cases the value is returned
+#'  invisibly. An error is raised if the command fails, i.e. if its exit status
+#'  is not zero.
 #'
 #' @export
 #'
 run_wb_cmd <- function(cmd, intern=TRUE, ignore.stdout=NULL, ignore.stderr=NULL){
   wb_cmd <- ciftiTools.getOption("wb_path")
   confirm_wb_cmd_path(wb_cmd)
-
-  cmd <- paste(sys_path(wb_cmd), cmd)
 
   if (is.null(ignore.stdout)) {
     ignore.stdout <- ciftiTools.getOption("suppress_msgs")
@@ -193,20 +195,49 @@ run_wb_cmd <- function(cmd, intern=TRUE, ignore.stdout=NULL, ignore.stderr=NULL)
 
   ciftiTools_msg("Using the Connectome Workbench.")
 
-  # out_print <- invisible(capture.output( out <- system(cmd, intern=intern) ))
-  out <- system(
-    cmd, intern=intern, ignore.stdout=ignore.stdout, ignore.stderr=ignore.stderr
-  )
+  # Run the command. The standard error is written to a file so that it can be
+  #   included in the error message if the command fails.
+  stderr_fname <- tempfile("ciftiTools_wb_stderr_")
+  on.exit(unlink(stderr_fname), add=TRUE)
+  stdout <- if (isTRUE(ignore.stdout)) { FALSE } else if (intern) { TRUE } else { "" }
+  out <- suppressWarnings(system2(
+    path.expand(wb_cmd), cmd, stdout=stdout, stderr=stderr_fname
+  ))
+  if (isTRUE(stdout)) {
+    status <- attr(out, "status")
+    if (is.null(status)) { status <- 0 }
+  } else {
+    status <- out
+    out <- character(0)
+  }
+  wb_stderr <- if (file.exists(stderr_fname)) {
+    readLines(stderr_fname, warn=FALSE)
+  } else {
+    character(0)
+  }
+  wb_stderr <- wb_stderr[nzchar(trimws(wb_stderr))]
 
-  if (!intern) {
-    out <- out == 0
-    if (!out) {
-      message(paste0(
-        "The Connectome Workbench command failed with code ", out, 
-        ". The command was:\n", cmd
-      ))
-    }
+  # A failed command is an error: the files it was supposed to write will be
+  #   missing, or left over from a previous command.
+  if (!isTRUE(status == 0)) {
+    stop(
+      "The Connectome Workbench command failed with exit status ", status,
+      ". The command was:\n", paste(sys_path(wb_cmd), cmd),
+      if (length(wb_stderr) > 0) {
+        paste0(
+          "\nThe Workbench output was:\n",
+          paste(utils::tail(wb_stderr, 30), collapse="\n")
+        )
+      } else {
+        ""
+      }
+    )
   }
 
+  if (!isTRUE(ignore.stderr) && length(wb_stderr) > 0) {
+    message(paste(wb_stderr, collapse="\n"))
+  }
+
+  if (!intern) { out <- TRUE }
   invisible(out)
 }

@@ -35,3 +35,24 @@ test_that("resample_cifti_from_template handles single-hemisphere CIFTI files", 
     "in the template CIFTI but not in the original"
   )
 })
+
+test_that("run_wb_cmd raises an error when the Workbench command fails", {
+  check_wb()
+  expect_error(run_wb_cmd("-not-a-command"), "failed with exit status")
+  expect_error(run_wb_cmd("-not-a-command", intern = FALSE), "-not-a-command")
+  # The Workbench error message is included.
+  expect_error(
+    run_wb_cmd("-nifti-information /not/a/file.nii -print-header"),
+    "The Workbench output was"
+  )
+
+  # Successful commands.
+  f <- ciftiTools.files()$cifti["dscalar"]
+  out <- run_wb_cmd(
+    paste("-nifti-information", sys_path(f), "-print-header"),
+    ignore.stdout = FALSE, ignore.stderr = TRUE
+  )
+  expect_true(any(grepl("intent_code", out)))
+  expect_true(run_wb_cmd("-version", intern = FALSE, ignore.stdout = TRUE))
+  expect_identical(run_wb_cmd("-version", ignore.stdout = TRUE), character(0))
+})
