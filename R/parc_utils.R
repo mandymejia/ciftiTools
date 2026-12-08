@@ -159,7 +159,11 @@ parc_mean_mat <- function(parc){
 
   # Begin to make `parc_mat`: vertices along rows, parcels along columns
   pmat <- matrix(0, nrow=nK, ncol=nV)
-  pmat[c(1+as.matrix(parc)) + seq(0, nV-1)*(nK)] <- 1
+  # Match each location to the row of its key in the label table. `NA`
+  #   locations are not in any parcel.
+  parc_row <- match(c(as.matrix(parc)), parc_cols$Key)
+  in_parc <- !is.na(parc_row)
+  pmat[cbind(parc_row[in_parc], which(in_parc))] <- 1
   # table(colSums(pmat)) # all ones
 
   # By dividing each row by its sum, we can use matrix multiplication to compute the mean fMRI signal

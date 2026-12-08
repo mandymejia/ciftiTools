@@ -595,3 +595,13 @@ test_that("parc_add_subcortex keeps the keys of the cortical parcellation", {
   expect_equal(out$meta$cifti$labels[[1]]$Key, c(0, 5, 7, 8, 9))
   expect_equal(rownames(out$meta$cifti$labels[[1]]), c("None", "A", "B", "S1", "S2"))
 })
+
+test_that("parc_mean_mat uses the keys of the label table", {
+  parc <- convert_to_dlabel(
+    as.xifti(cortexL = matrix(c(7, 5, 7, 5, 9, NA), ncol = 1), mwall_values = NULL),
+    levels_old = c(5, 7, 9), levels = c(5, 7, 9), labels = c("A", "B", "C")
+  )
+  pmat <- parc_mean_mat(parc)
+  expect_equal(dim(pmat), c(3, 6))
+  expect_equal(c(pmat %*% c(1, 2, 3, 4, 5, 6)), c(3, 2, 5))
+})
