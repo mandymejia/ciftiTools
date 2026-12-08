@@ -33,7 +33,10 @@ as_xifti(
   subcortLabs = NULL,
   subcortMask = NULL,
   surfL = NULL,
-  surfR = NULL
+  surfR = NULL,
+  col_names = NULL,
+  HCP_32k_auto_mwall = TRUE,
+  validate = TRUE
 )
 
 as.cifti(
@@ -46,7 +49,10 @@ as.cifti(
   subcortLabs = NULL,
   subcortMask = NULL,
   surfL = NULL,
-  surfR = NULL
+  surfR = NULL,
+  col_names = NULL,
+  HCP_32k_auto_mwall = TRUE,
+  validate = TRUE
 )
 
 as_cifti(
@@ -59,7 +65,10 @@ as_cifti(
   subcortLabs = NULL,
   subcortMask = NULL,
   surfL = NULL,
-  surfR = NULL
+  surfR = NULL,
+  col_names = NULL,
+  HCP_32k_auto_mwall = TRUE,
+  validate = TRUE
 )
 }
 \arguments{

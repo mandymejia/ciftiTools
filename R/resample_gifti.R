@@ -333,15 +333,22 @@ write_spheres <- function(
 #' @export
 resampleGIfTI <- function(
   original_fname, target_fname, hemisphere=c("left", "right"),
-  file_type=NULL, original_res=NULL, resamp_res,
+  file_type=NULL, original_res=NULL,
+  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  area_original_fname=NULL, area_target_fname=NULL,
   ROIcortex_original_fname=NULL, ROIcortex_target_fname=NULL,
+  sphere_original_fname=NULL, sphere_target_fname=NULL,
   read_dir=NULL, write_dir=NULL){
 
   resample_gifti(
     original_fname=original_fname, target_fname=target_fname, hemisphere=hemisphere,
-    file_type=file_type, original_res=original_res, resamp_res=resamp_res,
+    file_type=file_type, original_res=original_res,
+    resamp_res=resamp_res, resamp_method=resamp_method,
+    area_original_fname=area_original_fname, area_target_fname=area_target_fname,
     ROIcortex_original_fname=ROIcortex_original_fname,
     ROIcortex_target_fname=ROIcortex_target_fname,
+    sphere_original_fname=sphere_original_fname,
+    sphere_target_fname=sphere_target_fname,
     read_dir=read_dir, write_dir=write_dir
   )
 }
@@ -350,15 +357,22 @@ resampleGIfTI <- function(
 #' @export
 resamplegii <- function(
   original_fname, target_fname, hemisphere=c("left", "right"),
-  file_type=NULL, original_res=NULL, resamp_res,
+  file_type=NULL, original_res=NULL,
+  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  area_original_fname=NULL, area_target_fname=NULL,
   ROIcortex_original_fname=NULL, ROIcortex_target_fname=NULL,
+  sphere_original_fname=NULL, sphere_target_fname=NULL,
   read_dir=NULL, write_dir=NULL){
 
   resample_gifti(
     original_fname=original_fname, target_fname=target_fname, hemisphere=hemisphere,
-    file_type=file_type, original_res=original_res, resamp_res=resamp_res,
+    file_type=file_type, original_res=original_res,
+    resamp_res=resamp_res, resamp_method=resamp_method,
+    area_original_fname=area_original_fname, area_target_fname=area_target_fname,
     ROIcortex_original_fname=ROIcortex_original_fname,
     ROIcortex_target_fname=ROIcortex_target_fname,
+    sphere_original_fname=sphere_original_fname,
+    sphere_target_fname=sphere_target_fname,
     read_dir=read_dir, write_dir=write_dir
   )
 }

@@ -30,9 +30,14 @@ resampleGIfTI(
   hemisphere = c("left", "right"),
   file_type = NULL,
   original_res = NULL,
-  resamp_res,
+  resamp_res = NULL,
+  resamp_method = c("barycentric", "adaptive"),
+  area_original_fname = NULL,
+  area_target_fname = NULL,
   ROIcortex_original_fname = NULL,
   ROIcortex_target_fname = NULL,
+  sphere_original_fname = NULL,
+  sphere_target_fname = NULL,
   read_dir = NULL,
   write_dir = NULL
 )
@@ -43,9 +48,14 @@ resamplegii(
   hemisphere = c("left", "right"),
   file_type = NULL,
   original_res = NULL,
-  resamp_res,
+  resamp_res = NULL,
+  resamp_method = c("barycentric", "adaptive"),
+  area_original_fname = NULL,
+  area_target_fname = NULL,
   ROIcortex_original_fname = NULL,
   ROIcortex_target_fname = NULL,
+  sphere_original_fname = NULL,
+  sphere_target_fname = NULL,
   read_dir = NULL,
   write_dir = NULL
 )

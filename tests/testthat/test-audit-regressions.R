@@ -623,3 +623,14 @@ test_that("apply_parc accepts a vector of keys", {
   expect_equal(unname(out2), unname(out))
   expect_equal(rownames(out2), c("A", "B"))
 })
+
+test_that("aliases have the same arguments as the functions they wrap", {
+  for (f in list(as_xifti, as.cifti, as_cifti)) {
+    expect_identical(formals(f), formals(as.xifti))
+  }
+  for (f in list(resampleGIfTI, resamplegii)) {
+    expect_identical(formals(f), formals(resample_gifti))
+  }
+  x <- as_xifti(cortexL = matrix(1, 5, 2), col_names = c("a", "b"))
+  expect_identical(x$meta$cifti$names, c("a", "b"))
+})

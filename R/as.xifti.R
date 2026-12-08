@@ -121,14 +121,17 @@ as_xifti <- function(
   cortexR=NULL, cortexR_mwall=NULL,
   mwall_values=c(NA, NaN),
   subcortVol=NULL, subcortLabs=NULL, subcortMask=NULL,
-  surfL=NULL, surfR=NULL){
+  surfL=NULL, surfR=NULL,
+  col_names=NULL, HCP_32k_auto_mwall=TRUE, validate=TRUE){
 
   as.xifti(
     cortexL=cortexL, cortexL_mwall=cortexL_mwall,
     cortexR=cortexR, cortexR_mwall=cortexR_mwall,
     mwall_values=mwall_values,
     subcortVol=subcortVol, subcortLabs=subcortLabs, subcortMask=subcortMask,
-    surfL=surfL, surfR=surfR
+    surfL=surfL, surfR=surfR,
+    col_names=col_names, HCP_32k_auto_mwall=HCP_32k_auto_mwall,
+    validate=validate
   )
 }
 
@@ -139,7 +142,8 @@ as.cifti <- function(
   cortexR=NULL, cortexR_mwall=NULL,
   mwall_values=c(NA, NaN),
   subcortVol=NULL, subcortLabs=NULL, subcortMask=NULL,
-  surfL=NULL, surfR=NULL){
+  surfL=NULL, surfR=NULL,
+  col_names=NULL, HCP_32k_auto_mwall=TRUE, validate=TRUE){
 
   ciftiTools_warn("as.cifti() is an alias for as.xifti().\n")
 
@@ -148,7 +152,9 @@ as.cifti <- function(
     cortexR=cortexR, cortexR_mwall=cortexR_mwall,
     mwall_values=mwall_values,
     subcortVol=subcortVol, subcortLabs=subcortLabs, subcortMask=subcortMask,
-    surfL=surfL, surfR=surfR
+    surfL=surfL, surfR=surfR,
+    col_names=col_names, HCP_32k_auto_mwall=HCP_32k_auto_mwall,
+    validate=validate
   )
 }
 
@@ -159,7 +165,8 @@ as_cifti <- function(
   cortexR=NULL, cortexR_mwall=NULL,
   mwall_values=c(NA, NaN),
   subcortVol=NULL, subcortLabs=NULL, subcortMask=NULL,
-  surfL=NULL, surfR=NULL){
+  surfL=NULL, surfR=NULL,
+  col_names=NULL, HCP_32k_auto_mwall=TRUE, validate=TRUE){
 
   ciftiTools_warn("as_cifti() is an alias for as.xifti().\n")
 
@@ -168,6 +175,8 @@ as_cifti <- function(
     cortexR=cortexR, cortexR_mwall=cortexR_mwall,
     mwall_values=mwall_values,
     subcortVol=subcortVol, subcortLabs=subcortLabs, subcortMask=subcortMask,
-    surfL=surfL, surfR=surfR
+    surfL=surfL, surfR=surfR,
+    col_names=col_names, HCP_32k_auto_mwall=HCP_32k_auto_mwall,
+    validate=validate
   )
 }
