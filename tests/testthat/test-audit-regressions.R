@@ -135,3 +135,38 @@ test_that("combine_xifti does not renumber data combined with a dlabel", {
   ds_bad <- as.xifti(cortexR = matrix(c(0, 2, 3, 3), ncol = 1))
   expect_error(combine_xifti(dl, ds_bad), "not in the corresponding label table")
 })
+
+test_that("merge_xifti rejects inputs whose locations do not correspond", {
+  a <- as.xifti(
+    cortexL = matrix(1, 8, 1), cortexL_mwall = c(FALSE, FALSE, rep(TRUE, 8))
+  )
+  b <- as.xifti(
+    cortexL = matrix(2, 8, 1), cortexL_mwall = c(rep(TRUE, 8), FALSE, FALSE)
+  )
+  expect_error(merge_xifti(a, b), "different medial wall mask")
+  expect_equal(dim(merge_xifti(a, a)), c(8, 2))
+
+  # A missing mask is the same as a mask without any medial wall vertices.
+  full1 <- as.xifti(cortexL = matrix(1, 10, 1))
+  full2 <- as.xifti(cortexL = matrix(2, 10, 1), cortexL_mwall = rep(TRUE, 10))
+  expect_equal(dim(merge_xifti(full1, full2)), c(10, 2))
+
+  expect_error(merge_xifti(), "No `'xifti'` objects")
+})
+
+test_that("merge_xifti does not return a dlabel with unlabeled columns", {
+  lab <- data.frame(
+    Key = c(0, 1), Red = c(1, 1), Green = c(1, 0), Blue = c(1, 0),
+    Alpha = c(0, 1), row.names = c("None", "A")
+  )
+  dl <- as.xifti(cortexL = matrix(c(0, 1, 1, 0), ncol = 1))
+  dl$meta$cifti$intent <- 3007
+  dl$meta$cifti$names <- "parc"
+  dl$meta$cifti$labels <- list(parc = lab)
+  ds <- as.xifti(cortexL = matrix(c(0.5, 1, 2, 3), ncol = 1))
+
+  expect_error(merge_xifti(dl, ds), "is a dlabel")
+  out <- merge_xifti(dl, dl)
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_length(out$meta$cifti$labels, 2)
+})
