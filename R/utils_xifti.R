@@ -92,7 +92,7 @@ print.summary.xifti <- function(x, ...) {
       cat(paste0(
         "- time start      ", x$time["start"], "\n"
       ))
-    } else {
+    } else if (length(x$names) > 0) {
       few_names <- x$names[seq(min(5, length(x$names)))]
       cat(paste0(
         "- names           \"", paste0(few_names, collapse="\", \""),
@@ -118,7 +118,7 @@ print.summary.xifti <- function(x, ...) {
 
     if (!is.null(x$medial_wall_mask$left)) {
       cat(paste0(
-        blank, x$medial_wall_mask$left["FALSE"], " medial wall vertices (",
+        blank, sum(x$medial_wall_mask$left["FALSE"], na.rm=TRUE), " medial wall vertices (",
         sum(x$medial_wall_mask$left), " total)\n"
       ))
     }
@@ -135,7 +135,7 @@ print.summary.xifti <- function(x, ...) {
 
     if (!is.null(x$medial_wall_mask$right)) {
       cat(paste0(
-        blank, x$medial_wall_mask$right["FALSE"], " medial wall vertices (",
+        blank, sum(x$medial_wall_mask$right["FALSE"], na.rm=TRUE), " medial wall vertices (",
         sum(x$medial_wall_mask$right), " total)\n"
       ))
     }
@@ -152,6 +152,7 @@ print.summary.xifti <- function(x, ...) {
 
     cat(paste0(blank, "subcortical structures and number of voxels in each:\n"))
     labs2 <- unique(gsub("-.*", "", names(x$subcort_labels)))
+    labs2 <- setdiff(labs2, "Cortex") # these levels are not used.
     for (ii in seq(length(labs2))) {
       labs2_ii <- labs2[ii]
       if (!(labs2_ii %in% c("Brain Stem", "Other"))) {

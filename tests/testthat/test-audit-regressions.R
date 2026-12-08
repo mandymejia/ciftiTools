@@ -423,3 +423,17 @@ test_that("convert_to_dlabel maps values and keeps NA and NaN", {
   out <- convert_to_dlabel(dl, levels_old = c(0, 1, 2, 3), levels = c(0, 1, 2, 3))
   expect_equal(rownames(out$meta$cifti$labels[[1]]), c("1.5", "2", "3", "3.1"))
 })
+
+test_that("print.summary.xifti reports counts correctly", {
+  mask <- array(FALSE, dim = c(3, 3, 3)); mask[1:2, 1:2, 1] <- TRUE
+  z <- as.xifti(
+    cortexL = matrix(1, 5, 1), cortexL_mwall = rep(TRUE, 5),
+    subcortVol = matrix(1, 4, 1), subcortLabs = c(5, 5, 9, 9), subcortMask = mask
+  )
+  z$meta$cortex$medial_wall_mask$left <- rep(TRUE, 5)
+  out <- capture.output(print(summary(z)))
+  expect_false(any(grepl("NA medial wall", out)))
+  expect_true(any(grepl("0 medial wall vertices", out)))
+  expect_false(any(grepl("Cortex-L", out)))
+  expect_true(any(grepl("Amygdala-L (2)", out, fixed = TRUE)))
+})
