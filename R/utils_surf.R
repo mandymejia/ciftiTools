@@ -64,7 +64,7 @@ print.surf <- function(x, ...) {
 #' @keywords internal
 dist_from_mask_surf <- function(faces, mask, boundary_width=10){
   s <- ncol(faces)
-  v <- max(faces)
+  v <- length(mask)
   # For quads, dist_from_mask_surf() would count opposite vertices on a face as
   #   adjacent--that's probably not desired.
   stopifnot(s == 3)

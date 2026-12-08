@@ -634,3 +634,14 @@ test_that("aliases have the same arguments as the functions they wrap", {
   x <- as_xifti(cortexL = matrix(1, 5, 2), col_names = c("a", "b"))
   expect_identical(x$meta$cifti$names, c("a", "b"))
 })
+
+test_that("mask utilities handle vertices which are not in any face", {
+  surf <- structure(list(
+    vertices = rbind(c(0,0,0), c(2,0,0), c(0,2,0), c(2,2,0), c(5,5,5)),
+    faces = rbind(c(1, 2, 3), c(2, 3, 4)), hemisphere = "left"
+  ), class = "surf")
+  out <- dilate_mask_surf(c(FALSE, FALSE, FALSE, TRUE, TRUE), surf = surf)
+  expect_identical(out, c(FALSE, TRUE, TRUE, TRUE, TRUE))
+  out <- dist_from_mask_surf(surf$faces, c(TRUE, FALSE, FALSE, FALSE, FALSE), 2)
+  expect_length(out, 5)
+})

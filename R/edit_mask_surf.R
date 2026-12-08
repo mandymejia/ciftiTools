@@ -92,7 +92,7 @@ edit_mask_surf <- function(
     if (do == "erode") {
       x2 <- x2 & (!y)
     } else if (do == "dilate") {
-      x2 <- y
+      x2 <- x2 | y
     } else if (do == "borders") {
       x2 <- x2 & y
     } else { stop() }
