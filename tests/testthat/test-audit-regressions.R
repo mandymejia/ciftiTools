@@ -364,3 +364,9 @@ test_that("format_path accepts several modes", {
   expect_equal(basename(format_path("a.txt", tempdir(), mode = c(0, 4))), "a.txt")
   expect_error(format_path("a.txt", file.path(tempdir(), "no_such_dir"), mode = 4), " is not readable")
 })
+
+test_that("as.xifti accepts a surface file path", {
+  surfL_fname <- ciftiTools.files()$surf["left"]
+  xii <- as.xifti(surfL = surfL_fname)
+  expect_true(is.surf(xii$surf$cortex_left))
+})

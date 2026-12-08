@@ -100,8 +100,8 @@ as.xifti <- function(
   if (!is.null(subcortVol)) { stopifnot(is.numeric(subcortVol)) }
   if (!is.null(subcortLabs)) { stopifnot(is.factor(subcortLabs) | is.numeric(subcortLabs)) }
   if (!is.null(subcortMask)) { stopifnot(is.logical(subcortMask) | is.numeric(subcortMask)) }
-  if (!is.null(surfL)) { stopifnot(is.list(surfL)) }
-  if (!is.null(surfR)) { stopifnot(is.list(surfR)) }
+  if (!is.null(surfL)) { stopifnot(is.list(surfL) || is.character(surfL)) }
+  if (!is.null(surfR)) { stopifnot(is.list(surfR) || is.character(surfR)) }
 
   make_xifti(
     cortexL=cortexL, cortexL_mwall=cortexL_mwall,
