@@ -24,7 +24,7 @@ set_names_xifti <- function(xifti, names){
   ]
 
   # Stop if not dscalar or dlabel
-  if (length(xifti_intent) == 0 ) {
+  if (length(xifti_intent) == 0 || is.na(xifti_intent)) {
     stop("`xifti` must have intent 3006 (dscalar) or 3007 (dlabel).")
   } else if (xifti_intent == "dtseries") {
     stop(

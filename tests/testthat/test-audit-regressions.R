@@ -437,3 +437,10 @@ test_that("print.summary.xifti reports counts correctly", {
   expect_false(any(grepl("Cortex-L", out)))
   expect_true(any(grepl("Amygdala-L (2)", out, fixed = TRUE)))
 })
+
+test_that("set_names_xifti gives a clear error for unsupported intents", {
+  z <- as.xifti(cortexL = matrix(1, 5, 2))
+  expect_error(set_names_xifti(z, c("a", "b")), "must have intent")
+  z$meta$cifti$intent <- 3001
+  expect_error(set_names_xifti(z, c("a", "b")), "must have intent")
+})
