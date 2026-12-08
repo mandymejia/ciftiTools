@@ -572,3 +572,26 @@ test_that("move_from_mwall only adds a label when needed", {
   expect_identical(out$meta$cifti$labels, xl2$meta$cifti$labels)
   expect_null(out$meta$cortex$medial_wall_mask$left)
 })
+
+test_that("parc_add_subcortex keeps the keys of the cortical parcellation", {
+  parc <- convert_to_dlabel(
+    as.xifti(cortexL = matrix(c(0, 5, 7, 5), ncol = 1), mwall_values = NULL),
+    levels_old = c(0, 5, 7), levels = c(0, 5, 7), labels = c("None", "A", "B")
+  )
+  mask <- array(FALSE, dim = c(3, 3, 3)); mask[1:2, 1:2, 1] <- TRUE
+  parc_sub <- convert_to_dlabel(
+    as.xifti(
+      subcortVol = matrix(c(1, 1, 2, 2), ncol = 1),
+      subcortLabs = c(5, 5, 9, 9), subcortMask = mask
+    ),
+    levels_old = c(1, 2), levels = c(1, 2), labels = c("S1", "S2"),
+    add_white = FALSE
+  )
+  out <- withVisible(parc_add_subcortex(parc, parc_sub))
+  expect_true(out$visible)
+  out <- out$value
+  expect_equal(c(out$data$cortex_left), c(0, 5, 7, 5))
+  expect_equal(c(out$data$subcort), c(8, 8, 9, 9))
+  expect_equal(out$meta$cifti$labels[[1]]$Key, c(0, 5, 7, 8, 9))
+  expect_equal(rownames(out$meta$cifti$labels[[1]]), c("None", "A", "B", "S1", "S2"))
+})

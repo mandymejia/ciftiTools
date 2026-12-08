@@ -205,6 +205,10 @@ parc_add_subcortex <- function(parc, parc_sub="MNI"){
       labtab$Key,
       last_cortex_key + labtab_sub$Key
     ),
+    levels = c(
+      labtab$Key,
+      last_cortex_key + labtab_sub$Key
+    ),
     labels = c(
       rownames(labtab),
       rownames(labtab_sub)
@@ -217,9 +221,11 @@ parc_add_subcortex <- function(parc, parc_sub="MNI"){
   )
 
   # Add subcortex to cortex parcellation
+  # (Offset the data before replacing the label table, so that the subcortical
+  #   parcellation remains valid at each step.)
+  parc_sub$data$subcort <- parc_sub$data$subcort + last_cortex_key
   parc_sub$meta$cifti$labels[[1]] <- parc$meta$cifti$labels[[1]]
-  parc_sub <- parc_sub + last_cortex_key
-  parc <- combine_xifti(parc, parc_sub)
+  combine_xifti(parc, parc_sub)
 }
 
 #' Load subcortical parcellation
