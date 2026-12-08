@@ -31,7 +31,7 @@ should be metric or label, not surface.)
 If \code{cortexL_mwall} is not provided, \code{cortexL} should have data for
 all vertices on the left cortical surface (\eqn{V_L \times T} data matrix). There
 will not be a mask for the medial wall. Not providing the medial wall mask
-is appropriate for ".dlabels.nii" files where the medial wall may have its
+is appropriate for ".dlabel.nii" files where the medial wall may have its
 own label and therefore should not be treated as missing data.
 
 If \code{cortexL_mwall} is provided, \code{cortexL} should either have data
@@ -50,9 +50,9 @@ a GIFTI file, \code{"gifti"} object, data matrix or vector. (GIFTI data
 should be metric or label, not surface.)
 
 If \code{cortexR_mwall} is not provided, \code{cortexR} should have data for
-all vertices on the right cortical surface (\eqn{V_R \times T} data mre
+all vertices on the right cortical surface (\eqn{V_R \times T} data matrix). There
 will not be a mask for the medial wall. Not providing the medial wall mask
-is appropriate for ".dlabels.nii" files where the medial wall may have its
+is appropriate for ".dlabel.nii" files where the medial wall may have its
 own label and therefore should not be treated as missing data.
 
 If \code{cortexR_mwall} is provided, \code{cortexR} should either have data
@@ -115,7 +115,7 @@ Can be a surface GIFTI file path or \code{"surf"} object; see
 \code{\link{make_surf}} for a full description of valid inputs.}
 
 \item{idx}{For file paths provided to \code{cortexL}, \code{cortexR}, and
-\code{subcortVol}: a numeric matrix indicating the data indices to read. If\
+\code{subcortVol}: a numeric vector indicating the data indices to read. If
 \code{NULL} (default), read all the data. Must be a subset of the indices
 present in the file, or an error will occur. Note that if these arguments
 are data matrices instead of file paths, they are unaffected.}
@@ -148,7 +148,7 @@ that only works with data objects.
 \details{
 Each data or surface component is optional. Metadata components
 (\code{cortex[L/R]_mwall}, \code{subcortLabs}, and \code{subcortMask}) will
-be ignored if its corresponding data component is not provided. If no data or
+be ignored if their corresponding data component is not provided. If no data or
 surface components are provided, then the \code{\link{template_xifti}} will
 be returned.
 
@@ -169,27 +169,28 @@ the same for each brainstructure.
 \code{xifti$meta$subcort$labels} is a factor with the following levels:
 
 \enumerate{
-\item{Cortex-L}
-\item{Cortex-R}
-\item{Accumbens-L}
-\item{Accumbens-R}
-\item{Amygdala-L}
-\item{Amygdala-R}
-\item{Brain Stem}
-\item{Caudate-L}
-\item{Caudate-R}
-\item{Cerebellum-L}
-\item{Cerebellum-R}
-\item{Diencephalon-L}
-\item{Diencephalon-R}
-\item{Hippocampus-L}
-\item{Hippocampus-R}
-\item{Pallidum-L}
-\item{Pallidum-R}
-\item{Putamen-L}
-\item{Putamen-R}
-\item{Thalamus-L}
-\item{Thalamus-R}
+\item Cortex-L
+\item Cortex-R
+\item Accumbens-L
+\item Accumbens-R
+\item Amygdala-L
+\item Amygdala-R
+\item Brain Stem
+\item Caudate-L
+\item Caudate-R
+\item Cerebellum-L
+\item Cerebellum-R
+\item Diencephalon-L
+\item Diencephalon-R
+\item Hippocampus-L
+\item Hippocampus-R
+\item Pallidum-L
+\item Pallidum-R
+\item Putamen-L
+\item Putamen-R
+\item Thalamus-L
+\item Thalamus-R
+\item Other
 }
 
 These correspond to the same structures as given by

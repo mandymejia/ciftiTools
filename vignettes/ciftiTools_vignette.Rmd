@@ -21,7 +21,7 @@ options(knitr.graphics.rel_path = FALSE)
 
 `ciftiTools` is an R package for working with CIFTI-2 format brain imaging data. Used in conjunction with GIFTI surface geometry files, CIFTI files enable surface-based analysis of gray matter data, which has several advantages over traditional volumetric/voxel-based analysis. Because of this, the CIFTI-2 format is used by recent neuroimaging studies including the Human Connectome Project (HCP). `ciftiTools` supports reading, writing, visualizing, resampling, and other operations for CIFTI files with the `".dscalar.nii"`, `".dtseries.nii"`, and `".dlabel.nii"` intents. Several of these operations are made possible by the [Connectome Workbench](https://www.humanconnectome.org/software/connectome-workbench). 
 
-To get started, the first time you use `ciftiTools`, install it from either CRAN with `install.packages()` or Github with `devtools::install_github()`. Here, we will use the CRAN version.
+To get started, the first time you use `ciftiTools`, install it from either CRAN with `install.packages()` or GitHub with `devtools::install_github()`. Here, we will use the CRAN version.
 
 ```{r}
 # Check if package installed. If not, install it.
@@ -40,7 +40,7 @@ library(ciftiTools)
 Next, we indicate where to find the Connectome Workbench. This can be the full path to the Connectome Workbench executable file, or the path to its containing folder, in which case `ciftiTools` will locate the full path. Here, we will use the latter:
 
 ```{r}
-# Replace '~/Desktop/workbench' with the actual path to 
+# Replace '~/Applications' with the actual path to 
 #   the Connectome Workbench folder on your computer.
 #   If successful, the path to the Workbench executable will be printed.
 ciftiTools.setOption('wb_path', '~/Applications')
@@ -171,7 +171,7 @@ Now let's take a look!
 * `colors` specifies the color palette to use. If it is not provided, a default palette that makes sense for the `color_mode` is used.
 * `idx` controls which column(s) to display.
 * `widget` and `fname` control the output type. If `fname` is not provided, an interactive plot is created: by default, an OpenGL window if the length of `idx` is one, and an embedded HTML widget if the length of `idx` is greater than one. `widget` can be used to override this default. On the other hand, if `fname` is provided, static image files (png) for each `idx` are created, unless `fname` ends in `.html` in which case an interactive html file will be saved. Lastly, although OpenGL windows can be embedded in R Markdown documents for knitting through screenshotting capabilities, the results are unstable. We recommend embedding either widgets or static images (using `fname` to save temporary image files, and then adding them with `:knitr::include_graphics`). Refer to the source code of this vignette to see how this works.
-* `surfL` and `surfR` specify the surface geometry to plot the data on. If not provided, the surfaces in the `"xifti"` object is used, if available; if not, the "inflated" surfaces included in `ciftiTools` are used.
+* `surfL` and `surfR` specify the surface geometry to plot the data on. If not provided, the surfaces in the `"xifti"` object are used, if available; if not, the "inflated" surfaces included in `ciftiTools` are used.
 
 Let's see a couple examples. We'll first look at two indices from the dtseries file. Notice how a slider is added to control which index is being visualized. Also note that the default surfaces are automatically used for visualization. 
 (In our case, the included surfaces _are_ the default surfaces.) Try clicking and dragging around to rotate, and scrolling to zoom in and out. 
@@ -193,17 +193,12 @@ view_xifti_surface(
 
 ### Volume visualization
 
-`view_xifti_volume(xii)` displays the subcortical data in slices. To view interactively in an interactive session, set `interactive=TRUE`. By default, a series of slices is displayed overlaid on the MNI template. The orientation and numbers of slices can be adjusted. A .png or .pdf file can be written with `fname`. The same color arguments from `view_xifti_surface` work too: `colors`, `color_mode` and `zlim`.
+`view_xifti_volume(xii)` displays the subcortical data in slices. By default, a series of slices is displayed overlaid on the MNI template. The orientation and numbers of slices can be adjusted. A .png or .pdf file can be written with `fname`. The same color arguments from `view_xifti_surface` work too: `colors`, `color_mode` and `zlim`.
 
 ```{r, fig.cap="Subcortical data (all ones)", fig.height=6, fig.width=4}
 # cifti_fnames["dscalar_ones"] is the only file with subcortical data
 xii <- read_cifti(cifti_fnames["dscalar_ones"], brainstructures="subcortical")
 view_xifti_volume(xii)
-```
-
-```{r eval=FALSE}
-# For information only, since papaya viewer cannot be embedded in knitted file
-view_xifti_volume(xii, interactive = TRUE)
 ```
 
 The S3 method `plot(xii)` will display all the data present in the `xifti` using `view_xifti_surface`, `view_xifti_volume`, or both. If both plots are made, the color mode and range will be shared between the two plots. 
@@ -533,7 +528,7 @@ dim(pmean) # 52 parcels x 2 data columns
 
 For real timeseries data, `cor(t(pmean))` would give the parcels x parcels functional connectivity matrix.
 
-`apply_parc` also has an argument which converts the result to a `"xifti"` object. Each locations' value will be the value of its corresponding parcel. Below is an example. We'll also take this opportunity to show that palettes from `RColorBrewer` and `viridis` are supported, by using the magma palette from `viridis`. 
+`apply_parc` also has an argument which converts the result to a `"xifti"` object. Each location's value will be the value of its corresponding parcel. Below is an example. We'll also take this opportunity to show that palettes from `RColorBrewer` and `viridisLite` are supported, by using the magma palette from `viridisLite`. 
 
 ```{r, fig.cap="Median values for the 51 components in the Yeo 7 parcellation"}
 
@@ -560,4 +555,4 @@ A citation for the package itself can be printed with:
 citation("ciftiTools")
 ```
 
-Refer to the README for citation information for the surfaces, parcellations, and other data included in `ciftiTools`, as well as the Connectome Workbench. Also check the DESCRIPTION file to get a list of R packages used, including `rgl` and `papayar`. 
+Refer to the README for citation information for the surfaces, parcellations, and other data included in `ciftiTools`, as well as the Connectome Workbench. Also check the DESCRIPTION file to get a list of R packages used, including `rgl`. 

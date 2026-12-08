@@ -1,4 +1,4 @@
-#' Replace \code{NA} values in dlabel \code{"xifti"} with a new label.
+#' Replace \code{NA} values in dlabel \code{"xifti"} with a new label
 #' 
 #' \code{NaN} values will be converted to \code{NA} and also replaced.
 #' 

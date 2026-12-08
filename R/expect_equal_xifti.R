@@ -3,12 +3,14 @@
 #' Raise an error if the \code{"xifti"}s do not match. 
 #' 
 #' \code{cifti$intent} is only compared if it
-#'  exists for both files. \code{cifti$brainstructures} and \code{cifti$misc} are not compared. 
-#' 
+#'  exists for both files. \code{cifti$brainstructures}, \code{cifti$misc},
+#'  the time metadata (dtseries), the subcortical transformation matrix, and
+#'  the surfaces are not compared.
+#'
 #' @param xii1 The first \code{"xifti"}
 #' @param xii2 The second \code{"xifti"}
-#' 
-#' @return \code{TRUE}, invisibly
+#'
+#' @return The value of the last \code{testthat} expectation, invisibly
 #' 
 #' @keywords internal
 #' 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_xifti.R
 \name{nrow_xifti}
 \alias{nrow_xifti}
-\title{Counts the number of rows (vertices + voxels) in a \code{"xifti"}.}
+\title{Counts the number of rows (vertices + voxels) in a \code{"xifti"}}
 \usage{
 nrow_xifti(xifti)
 }

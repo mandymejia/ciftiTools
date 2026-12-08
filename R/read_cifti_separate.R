@@ -1,7 +1,7 @@
 #' Read a CIFTI file with optional resampling
 #'
 #' Read a CIFTI file by writing each component into a GIFTI and NIFTI file
-#'  (\code{\link{separate_cifti}}), optionally resampling the GIFTIs, 
+#'  (\code{\link{separate_cifti}}), optionally resampling the GIFTIs
 #'  (\code{\link{resample_gifti}}), and then reading each separated 
 #'  component into R (\code{\link{make_xifti}}). Surfaces can also be provided; 
 #'  they will be resampled along with the CIFTI for viewing. 

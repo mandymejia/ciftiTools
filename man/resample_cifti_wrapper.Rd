@@ -52,9 +52,40 @@ the same directory.}
 \item{resamp_res}{Target resolution for resampling (number of
 cortical surface vertices per hemisphere).}
 
+\item{resamp_method}{\code{"barycentric"} (default) or \code{"adaptive"}
+resampling for the metric or label data. These options correspond to the
+Workbench command options \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"},
+respectively.
+
+While adaptive resampling is recommended for metric or label
+data, it requires that \code{area[L/R]_original_fname} be provided.
+
+Note that surfaces will be resampled using barycentric resampling regardless of
+\code{resamp_method}, because barycentric resampling rather than adaptive
+resampling is recommended for surface data.}
+
+\item{areaL_original_fname, areaR_original_fname}{File paths to the surfaces
+to use for vertex area correction during adaptive resampling. (Only used if
+resampling with the adaptive method.) \code{area[L/R]_original_fname} should
+match the current resolution of the data.
+
+For resampling: the Workbench command for adaptive resampling requires the
+target surfaces for area correction too. But to make the workflow easier,
+\code{ciftiTools} will resample \code{area[L/R]_original_fname} with the
+barycentric method and use that for the target area.
+
+For remapping: \code{area[L/R]_target_fname} must be directly provided.}
+
+\item{surfL_original_fname}{(Optional) File path to a GIFTI surface geometry
+file representing the left cortex.}
+
+\item{surfR_original_fname}{(Optional) File path to a GIFTI surface geometry
+file representing the right cortex.}
+
 \item{surfL_target_fname, surfR_target_fname}{(Optional) File path for
 the resampled GIFTI surface geometry file representing the left/right
-cortex. If NULL (default),}
+cortex. If \code{NULL} (default), a default file name will be used: see
+\code{\link{resample_cifti_default_fname}}.}
 
 \item{read_dir}{Directory to append to the path of every file being read,
 e.g. \code{cortexL_original_fname}. If \code{NULL} (default), do not append

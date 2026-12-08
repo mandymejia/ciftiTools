@@ -170,9 +170,10 @@ to use a blank image.}
 \item{color_mode}{(Optional) \code{"sequential"}, \code{"qualitative"},
 \code{"diverging"}, or \code{"auto"} (default). Auto mode will use the
 qualitative color mode if the \code{"xifti"} object represents a .dlabel
-CIFTI (intent 3007). Otherwise, it will use the diverging mode if the data
-contains both positive and negative values, and the sequential mode if the
-data contains >90\\% positive or >90\\% negative values. See
+CIFTI (intent 3007). Otherwise, it will use the diverging mode if the 5th
+percentile of the data is negative and the 95th percentile is positive, and
+the sequential mode if not (i.e. if at least 95\\% of the values are
+non-negative, or at least 95\\% are non-positive). See
 \code{\link{make_color_pal}} for more details.}
 
 \item{zlim}{(Optional) Controls the mapping of values to each
@@ -203,12 +204,12 @@ set this argument to \code{gray(0:64/64)}.}
 \item{title}{Optional title(s) for the plot(s). It will be printed at the top.
 
 Default: \code{NULL} will not use any title if \code{length(idx)==1}.
-Otherwise, it will use the time index (".dtseries") or name
-(.dscalar or .dlabel) of each data column.
+Otherwise, it will use the time index (dtseries) or name
+(dscalar or dlabel) of each data column.
 
 To use a custom title(s), use a length 1 character vector (same title for
 each plot) or length \code{length(idx)} character vector (different title
-for each plot). Set to \code{NULL} or an empty character to omit the title.
+for each plot). Set to an empty character (\code{""}) to omit the title.
 
 If the title is non-empty but does not appear, try lowering \code{cex.title}.}
 
@@ -297,8 +298,8 @@ saved too.}
 for each \code{idx} only one legend is written even if \code{length(idx)>1}.
 This argument can be \code{NULL} to not save the legend, an exact file
 path, or a length-one character vector with "[fname]" in it, which will
-name the legend based on \code{fname\[1\]}. For example, if \code{fname\[1\]}
-is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"\[fname\]_legend"}
+name the legend based on \code{fname[1]}. For example, if \code{fname[1]}
+is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"}
 (default), then the legend plot will be saved to \code{"plots/my_cifti_legend.png"}.}
 
 \item{legend_ncol}{Number of columns in color legend. If
@@ -310,8 +311,9 @@ legend is used (qualitative data).}
 viewed. Only applies if the color legend is used (qualitative data).}
 
 \item{legend_embed}{Should the colorbar be embedded in the plot?
-It will be positioned at the bottom. Default: \code{TRUE}.
-If \code{FALSE}, print/save it separately instead.
+It will be positioned at the bottom. Default: \code{NULL}, which is
+treated as \code{TRUE} for the color bar. If \code{FALSE}, print/save it
+separately instead.
 
 Only applies if the color bar is used (sequential or diverging data).
 The color legend (qualitative data) cannot be embedded at the moment.}
@@ -324,7 +326,7 @@ If \code{NULL} (default), let \code{\link{format}} decide.}
 
 \item{cex.title}{Font size multiplier for the title. \code{NULL} (default)
 will use \code{1.2} for titles less than 20 characters long, and smaller
-sizes for increasingly longer titles. If saving a PNG and PDF file, the default
+sizes for increasingly longer titles. If saving a PNG or PDF file, the default
 will also scale with \code{width} relative to the default value of \code{width}.}
 
 \item{ypos.title, xpos.title}{The positioning of the title can be finicky,
@@ -343,7 +345,9 @@ showing the full anatomical image? Default: \code{TRUE}.
 Ignored if \code{widget}.}
 
 \item{text_color}{Color for text in title and colorbar legend. Default:
-\code{"white"}. If \code{"white"}, will use black instead for the color}
+\code{"white"}. If \code{"white"}, will use black instead for the color
+legend and the color bar if printed separately (since those will have
+white backgrounds). To override this behaviour use \code{"#FFFFFF"} instead.}
 
 \item{bg}{Background color. \code{NULL} will use \code{"black"}. Does not affect
 the color legend or color bar if printed separately: those will always have

@@ -25,8 +25,9 @@ If a brain structure is indicated but does not exist, a warning will be
 raised and that brain structure will be skipped.}
 
 \item{ROI_brainstructures}{Character vector indicating which ROIs should be
-obtained. \code{NULL} (default) to not get any ROIs. Otherwise, this should
-be a subset of the \code{brainstructures} argument.
+obtained. \code{"all"} (default) to obtain ROIs for each of the
+\code{brainstructures}, or \code{NULL} to not get any ROIs. Otherwise, this
+should be a subset of the \code{brainstructures} argument.
 
 ROIs are typically the medial wall masks for the left and right cortex, and
 the subcortical mask for the subcortex.}

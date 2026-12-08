@@ -4,9 +4,9 @@
 \alias{surface_plot_Params}
 \title{Surface plot}
 \arguments{
-\item{view}{Which view to display: \code{"lateral"}, \code{"medial"}, or
-\code{"both"}. If \code{NULL} (default), both views will be shown. Each view
-will be plotted in a separate panel row.}
+\item{view}{Which view to display: \code{"both"} (default),
+\code{"lateral"}, or \code{"medial"}. Each view will be plotted in a
+separate panel row.}
 
 \item{widget}{Display the plot in an htmlwidget? Should be logical or
 \code{NULL} (default), in which case a widget will be used only if needed
@@ -17,12 +17,12 @@ will be plotted in a separate panel row.}
 in a separate subplot with 1/4 the height of the brain cortex subplots.
 
 Default: \code{NULL} will not use any title if \code{length(idx)==1}.
-Otherwise, it will use the time index (".dtseries") or name
-(.dscalar or .dlabel) of each data column.
+Otherwise, it will use the time index (dtseries) or name
+(dscalar or dlabel) of each data column.
 
 To use a custom title(s), use a length 1 character vector (same title for
 each plot) or length \code{length(idx)} character vector (different title
-for each plot). Set to \code{NULL} or an empty character to omit the title.
+for each plot). Set to an empty character (\code{""}) to omit the title.
 
 If the title is non-empty but does not appear, try lowering \code{cex.title}.}
 
@@ -55,7 +55,7 @@ the color legend or color bar if printed separately: those will always have
 white backgrounds.}
 
 \item{NA_color}{The color for the medial wall and \code{NA} values. Default:
-\code{"white"}. Also used to color the entire surface for \code{view_surf}.}
+\code{"white"}.}
 
 \item{alpha}{Transparency value for mesh coloring, between 0 and 1. Default:
 \code{1.0} (no transparency).}
@@ -64,7 +64,8 @@ white backgrounds.}
 not outline the edges).}
 
 \item{vertex_color}{Draw each vertex in this color. Default:
-\code{"black"}. Vertices are only drawn if \code{vertex_size > 0}}
+\code{NULL} (will use \code{"black"}). Vertices are only drawn if
+\code{vertex_size > 0}.}
 
 \item{vertex_size}{Draw each vertex with this size. Default: \code{0}
 (do not draw the vertices).}
@@ -75,10 +76,10 @@ from the color scale, rather than adding geometric shading and interpolating
 vertex colors. If \code{NULL}, use defaults.}
 
 \item{width, height}{The dimensions of the RGL window, in pixels. If both are
-\code{NULL} (default), these dimensions depend on type of output (Open GL
+\code{NULL} (default), these dimensions depend on type of output (OpenGL
 window or widget) and subplots (\code{hemisphere}, \code{view}, \code{title},
 and \code{slider_title}) and are chosen to be the largest plot within a
-1500 x 700 area (Open GL window) or 600 x 700 area (widget) that maintains
+1500 x 700 area (OpenGL window) or 600 x 700 area (widget) that maintains
 a brain hemisphere subplot dimensions ratio of 10 x 7. Specifying only one
 will set the other to maintain this aspect ratio. Both can be specified to
 set the dimensions exactly, but note that the dimensions cannot be larger
@@ -93,8 +94,8 @@ arguments refer to a single \code{idx} within the composited plot, and not
 the composited plot itself.}
 
 \item{zoom}{Adjust the sizes of the brain meshes. Default: \code{NULL} (will
-be set to 0.6 or 160\\% for the Open GL window, and 0.67 or 167\\% for the
-widget.)}
+be set to 0.6 for the OpenGL window, 0.67 for the widget, and 0.68 for the
+web render backend.)}
 }
 \description{
 Surface plot

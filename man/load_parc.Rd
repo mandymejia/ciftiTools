@@ -17,10 +17,7 @@ load_parc(
 \item{\code{"Yeo_7"}:}{   (2011) 7 networks based on fcMRI clustering. Networks are further divided into 51 components.}
 \item{\code{"Yeo_17"}:}{   (2011) 17 networks based on fcMRI clustering. Networks are further divided into 114 components.}
 }
-
-\code{NULL} (default) will load the first choice, where applicable. This
-argument will affect the indices, colors, and names of each parcel, but not
-the parcel boundaries.}
+Default: \code{"Schaefer_100"}.}
 }
 \value{
 The parcellation as a dlabel \code{"xifti"} with one column. Each key
@@ -33,12 +30,12 @@ Load a parcellation included in \code{ciftiTools}.
 When using these parcellations, please cite the corresponding paper(s):
 
 \enumerate{
-\item{Yeo, B. T. T. et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. J Neurophysiol 106, 1125-1165 (2011).}
-\item{Schaefer, A. et al. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cereb Cortex 28, 3095-3114 (2018).}
-\item{Kong, R. et al. Individual-Specific Areal-Level Parcellations Improve Functional Connectivity Prediction of Behavior. Cerebral Cortex (2021+) doi:10.1093/cercor/bhab101.}
+\item Yeo, B. T. T. et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. J Neurophysiol 106, 1125-1165 (2011).
+\item Schaefer, A. et al. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cereb Cortex 28, 3095-3114 (2018).
+\item Kong, R. et al. Individual-Specific Areal-Level Parcellations Improve Functional Connectivity Prediction of Behavior. Cereb Cortex 31, 4477-4500 (2021). doi:10.1093/cercor/bhab101.
 }
 
-Note that the Schaefer parcels have been matched to networks from Kong (2021+).
+Note that the Schaefer parcels have been matched to networks from Kong (2021).
 }
 \seealso{
 Other reading:

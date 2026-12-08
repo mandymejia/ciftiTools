@@ -40,7 +40,7 @@ the subcortical plots will not overwrite the cortical plots.
 }
 \seealso{
 Other common:
-\code{\link[=is.cifti]{is.cifti()}},
+\code{\link[=is.xifti]{is.xifti()}},
 \code{\link[=read_cifti]{read_cifti()}},
 \code{\link[=resample_cifti]{resample_cifti()}},
 \code{\link[=smooth_cifti]{smooth_cifti()}},

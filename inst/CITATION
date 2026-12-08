@@ -9,7 +9,7 @@ ciftiTools_citations <- c(
 			as.person("John Muschelli"),
 			as.person("Amanda F Mejia")
 		),
-		year				 = "2021",
+		year				 = "2022",
 		journal      = "NeuroImage",
 		volume       = "250",
 		doi     		 = "10.1016/j.neuroimage.2022.118877"

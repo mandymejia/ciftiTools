@@ -19,8 +19,8 @@ match_input(
 
 \item{fail_action}{If any value in \code{user} could not be
 matched, or repeated matches occurred, what should happen? Possible values
-are \code{"stop"} (default; raises an error), \code{"warning"}, and
-\code{"nothing"}.}
+are \code{"stop"} (default; raises an error), \code{"warning"},
+\code{"message"}, and \code{"nothing"}.}
 
 \item{user_value_label}{How to refer to the user input in a stop or warning
 message. If \code{NULL}, no label is used.}
@@ -32,7 +32,7 @@ The matched user inputs
 Match each user input to an expected/allowed value.
 }
 \details{
-Raise a warning if either
+Raise an error (or warning or message; see \code{fail_action}) if either
 several user inputs match the same expected value, or at least one could not
 be matched to any expected value. \code{ciftiTools} uses this function to
 match keyword arguments for a function call. Another use is to match

@@ -46,7 +46,7 @@ respectively.
 While adaptive resampling is recommended for metric or label
 data, it requires that \code{area[L/R]_original_fname} be provided.
 
-Note that surfaces will resampled using barycentric resampling regardless of
+Note that surfaces will be resampled using barycentric resampling regardless of
 \code{resamp_method}, because barycentric resampling rather than adaptive
 resampling is recommended for surface data.}
 
@@ -80,7 +80,7 @@ path of GIFTI ROI corresponding to \code{cortex[L/R]_original_fname} to
 resample.}
 
 \item{ROIcortexL_target_fname, ROIcortexR_target_fname}{(Optional) File path
-of to save the resampled GIFTI ROI corresponding to
+to save the resampled GIFTI ROI corresponding to
 \code{cortex[L/R]_target_fname} as.
 If NULL (default) and \code{cortex[L/R]_original_fname} was provided, it
 will be named by \code{\link{cifti_component_suffix}}.}
@@ -119,7 +119,8 @@ GIFTI surface geometry files can additionally be included: see
 }
 \details{
 Step 1: Generate spheres in the original and target resolutions
-Step 2: Use -metric-resample to resample surface/cortex files
-Step 3: Use -surface-resample to resample gifti files
+Step 2: Use -metric-resample or -label-resample to resample the cortex
+data and ROI files
+Step 3: Use -surface-resample to resample the surface files
 }
 \keyword{internal}

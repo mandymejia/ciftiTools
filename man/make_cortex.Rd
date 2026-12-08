@@ -63,14 +63,14 @@ do not attempt to infer the medial wall mask from the data values.}
 to print warnings.}
 }
 \value{
-A list with components "data", "mwall", "col_names" and "labels".
+A list with components "data", "mwall", "col_names" and "label_table".
 }
 \description{
 Coerce a path to a GIFTI file, metric or label \code{"gifti"} object,
 data matrix or vector to a data matrix representing cortical data
 (and optionally a corresponding mask).
-That is, entries for \code{xifti$data$cortex_\[left/right\]} and
-\code{xifti$meta$cortex$medial_wall_mask$\[left/right\]}. If \code{cortex} is
+That is, entries for \code{xifti$data$cortex_[left/right]} and
+\code{xifti$meta$cortex$medial_wall_mask$[left/right]}. If \code{cortex} is
 a path to a GIFTI file or a metric \code{"gifti"}, any column names or
 a non-empty label table will also be extracted.
 }

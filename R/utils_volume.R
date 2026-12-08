@@ -21,7 +21,7 @@ unmask_subcortex <- function(xifti, fill=NA) {
 #' Pad a 3D array by a certain amount in each direction, along each dimension.
 #'  This effectively undoes a crop.
 #'
-#' @param x A 3D array, e.g. \code{unmask_subcortex(xifti$data$subcort, xifti$meta$subcort$mask)}.
+#' @param x A 3D array, e.g. \code{unvec_vol(xifti$data$subcort, xifti$meta$subcort$mask)}.
 #' @param padding A \eqn{d \times 2} matrix indicating the number of
 #'  slices to add at the beginning and end of each of the d dimensions, e.g.
 #'  \code{xifti$meta$subcort$mask_padding}.
@@ -63,7 +63,7 @@ uncrop_vol <- function(x, padding, fill=NA){
 #'  If it is absent, the value will be \code{TRUE} or \code{1} if \code{fill}
 #'  is not those values, and \code{FALSE} or \code{0} if \code{fill} is. The
 #'  data type will be the same as that of \code{fill}.
-#'  \code{fill}. The fourth column must be logical or numeric.
+#'  The fourth column must be logical or numeric.
 #' @param fill Fill value for the volume. Must be logical or numeric. Default:
 #'  \code{FALSE}.
 #'

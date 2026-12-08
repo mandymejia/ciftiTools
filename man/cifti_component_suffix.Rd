@@ -10,9 +10,8 @@ cifti_component_suffix(label, GIFTI_type = "func")
 \item{label}{the file type: one of
 \code{"cortexL"}, \code{"cortexR"},
 \code{"subcortVol"}, \code{"subcortLabs"},
-\code{"ROIcortexL"}, \code{"ROIcortexR"},
-\code{"ROIsubcortVol"},
-\code{"validROIcortexL"}, or \code{"validROIcortexR"}.}
+\code{"ROIcortexL"}, \code{"ROIcortexR"}, or
+\code{"ROIsubcortVol"}.}
 
 \item{GIFTI_type}{Used to make the suffix. Default: \code{"func"}.}
 }

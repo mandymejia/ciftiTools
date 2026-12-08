@@ -27,14 +27,14 @@ list with elements "pointset" and "triangle".}
 
 \item{gifti_fname}{Where to write the GIFTI file.}
 
-\item{hemisphere}{"left" (default) or "right". Ignored if \code{data} is already
+\item{hemisphere}{"left" (default) or "right". Ignored if \code{x} is already
 a "gifti" object, or if it is a \code{"surf"} object with the hemisphere metadata
 already specified.}
 
 \item{encoding}{A length-2 vector with elements chosen among "ASCII",
 "Base64Binary", and "GZipBase64Binary". If \code{NULL} (default), will use
-the metadata if \code{data} is a "gifti" object, or "GZipBase64Binary" for the
-"pointset" and "ASCII" for the "triangles" if \code{data} is not already
+the metadata if \code{x} is a "gifti" object, or "GZipBase64Binary" for the
+"pointset" and "ASCII" for the "triangle" if \code{x} is not already
 a GIFTI.}
 
 \item{endian}{"LittleEndian" (default) or "BigEndian".}

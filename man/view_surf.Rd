@@ -31,9 +31,9 @@ of the other's if known; otherwise, it will be set to the left side. If both
 are unknown, the first will be taken as the left and the second as the
 right.}
 
-\item{view}{Which view to display: \code{"lateral"}, \code{"medial"}, or
-\code{"both"}. If \code{NULL} (default), both views will be shown. Each view
-will be plotted in a separate panel row.}
+\item{view}{Which view to display: \code{"both"} (default),
+\code{"lateral"}, or \code{"medial"}. Each view will be plotted in a
+separate panel row.}
 
 \item{widget}{Display the plot in an htmlwidget? Should be logical or
 \code{NULL} (default), in which case a widget will be used only if needed
@@ -44,12 +44,12 @@ will be plotted in a separate panel row.}
 in a separate subplot with 1/4 the height of the brain cortex subplots.
 
 Default: \code{NULL} will not use any title if \code{length(idx)==1}.
-Otherwise, it will use the time index (".dtseries") or name
-(.dscalar or .dlabel) of each data column.
+Otherwise, it will use the time index (dtseries) or name
+(dscalar or dlabel) of each data column.
 
 To use a custom title(s), use a length 1 character vector (same title for
 each plot) or length \code{length(idx)} character vector (different title
-for each plot). Set to \code{NULL} or an empty character to omit the title.
+for each plot). Set to an empty character (\code{""}) to omit the title.
 
 If the title is non-empty but does not appear, try lowering \code{cex.title}.}
 
@@ -85,7 +85,8 @@ white backgrounds.}
 not outline the edges).}
 
 \item{vertex_color}{Draw each vertex in this color. Default:
-\code{"black"}. Vertices are only drawn if \code{vertex_size > 0}}
+\code{NULL} (will use \code{"black"}). Vertices are only drawn if
+\code{vertex_size > 0}.}
 
 \item{vertex_size}{Draw each vertex with this size. Default: \code{0}
 (do not draw the vertices).}
@@ -96,10 +97,10 @@ from the color scale, rather than adding geometric shading and interpolating
 vertex colors. If \code{NULL}, use defaults.}
 
 \item{width, height}{The dimensions of the RGL window, in pixels. If both are
-\code{NULL} (default), these dimensions depend on type of output (Open GL
+\code{NULL} (default), these dimensions depend on type of output (OpenGL
 window or widget) and subplots (\code{hemisphere}, \code{view}, \code{title},
 and \code{slider_title}) and are chosen to be the largest plot within a
-1500 x 700 area (Open GL window) or 600 x 700 area (widget) that maintains
+1500 x 700 area (OpenGL window) or 600 x 700 area (widget) that maintains
 a brain hemisphere subplot dimensions ratio of 10 x 7. Specifying only one
 will set the other to maintain this aspect ratio. Both can be specified to
 set the dimensions exactly, but note that the dimensions cannot be larger
@@ -114,12 +115,15 @@ arguments refer to a single \code{idx} within the composited plot, and not
 the composited plot itself.}
 
 \item{zoom}{Adjust the sizes of the brain meshes. Default: \code{NULL} (will
-be set to 0.6 or 160\\% for the Open GL window, and 0.67 or 167\\% for the
-widget.)}
+be set to 0.6 for the OpenGL window, 0.67 for the widget, and 0.68 for the
+web render backend.)}
+}
+\value{
+The return value of \code{\link{view_xifti_surface}}.
 }
 \description{
-Visualize one or two \code{"surf"} objects(s), or the \code{"surf"}
-component(s) in a \code{"xifti"} using an interactive Open GL window
+Visualize one or two \code{"surf"} object(s), or the \code{"surf"}
+component(s) in a \code{"xifti"} using an interactive OpenGL window
 made with \code{rgl}. The \code{rgl} package is required.
 }
 \details{
@@ -127,16 +131,14 @@ This function works as a wrapper to \code{\link{view_xifti_surface}}, but
 some arguments are not applicable (e.g. color scheme and legend). Also,
 instead of using the \code{hemisphere} argument, name the surface arguments
 \code{surfL} or \code{surfR} (see description for parameter \code{...}).
-Finally, the default value for \code{param} is \code{"surf"}, not
-\code{"xifti"}.
 }
 \section{Navigating and Embedding the Interactive Plots}{
 
 
-To navigate the interactive Open GL window and html widget, left click and
+To navigate the interactive OpenGL window and htmlwidget, left click and
 drag the cursor to rotate the meshes. Use the scroll wheel or right click
 and drag to zoom. Press the scroll wheel and drag to change the field-of-view.
-For Open GL windows, execute
+For OpenGL windows, execute
 \code{\link[rgl]{snapshot3d}} to save the current window as a .png file,
 \code{\link[rgl:open3d]{close3d}} to close the window, and
 \code{\link[rgl:viewpoint]{view3d}} to programmatically control the
@@ -156,8 +158,8 @@ the plot command was executed. See the vignette for an example.
 
 To embed a static plot in an R Markdown document, first execute
 \code{rgl::setupKnitr()} to prepare the document for embedding the snapshot
-of the Open GL window. Then execute the plot command as you normally would
-to create an Open GL window (i.e. without specifying \code{fname}, and by
+of the OpenGL window. Then execute the plot command as you normally would
+to create an OpenGL window (i.e. without specifying \code{fname}, and by
 requesting only one \code{idx}). In the options for the chunk in which the
 plot command is executed, set \code{rgl=TRUE, format="png"}. You can also
 control the image dimensions here e.g. \code{fig.height=3.8, fig.width=5}.

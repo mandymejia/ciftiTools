@@ -14,8 +14,8 @@ format_path(path, dir = NULL, mode = NA)
 unchanged.}
 
 \item{mode}{The mode for \code{\link{file.access}} to verify existence,
-writing permission, or reading permission. Use NA (default) to not perform
-any is.}
+writing permission, or reading permission. Use \code{NA} (default) to not perform
+any check.}
 }
 \value{
 The normalized path, or \code{NULL} if the path was \code{NULL}.

@@ -9,7 +9,7 @@ fix_xifti(xifti, verbose = TRUE)
 \arguments{
 \item{xifti}{A \code{"xifti"} object.}
 
-\item{verbose}{Report each adjustment? Default: \code{TRUE}}
+\item{verbose}{Report each adjustment? Default: \code{TRUE}.}
 }
 \value{
 The fixed \code{"xifti"}

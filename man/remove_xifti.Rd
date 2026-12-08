@@ -34,6 +34,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

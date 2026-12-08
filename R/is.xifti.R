@@ -166,7 +166,7 @@ is.surf <- function(x) {
 
 #' Validate a factor vector of subcortical labels
 #'
-#' Check if object is a factor vector of subcortical structures.This is a helper
+#' Check if object is a factor vector of subcortical structures. This is a helper
 #'  function for \code{\link{is.xifti}}.
 #'
 #' Requirements: see the "Label Levels" section for the expected factor levels.
@@ -198,7 +198,7 @@ is.subcort_labs <- function(x) {
   TRUE
 }
 
-#' Validate a 3d binary mask
+#' Validate a 3D binary mask
 #'
 #' Check if object is a 3D binary mask.
 #'
@@ -413,7 +413,7 @@ is.xifti_meta <- function(x) {
   TRUE
 }
 
-#' Validate a \code{"xifti"} object.
+#' Validate a \code{"xifti"} object
 #'
 #' Check if object is valid for a \code{"xifti"} object.
 #'
@@ -435,6 +435,7 @@ is.xifti_meta <- function(x) {
 #'
 #' @return Logical. Is \code{x} a valid \code{"xifti"} object?
 #'
+#' @family common
 #' @export
 #'
 is.xifti <- function(x, messages=TRUE) {
@@ -627,8 +628,8 @@ is_xifti <- function(x, messages=TRUE){
 #' Validate a \code{"xifti"} object
 #'
 #' Check if object is valid for a \code{"xifti"}. This alias for
-#'  \code{\link{is.xifti}} is offered as a convenience, and a message will warn
-#'  the user. We recommend using \code{\link{is.xifti}} instead.
+#'  \code{\link{is.xifti}} is offered as a convenience, and a warning will be
+#'  raised. We recommend using \code{\link{is.xifti}} instead.
 #'
 #' Requirements: it is a list with the same structure as
 #'  \code{\link{template_xifti}}. The size of each data entry must be
@@ -648,7 +649,6 @@ is_xifti <- function(x, messages=TRUE){
 #'
 #' @return Logical. Is \code{x} a valid \code{"xifti"}?
 #'
-#' @family common
 #' @export
 #'
 is.cifti <- function(x, messages=TRUE){

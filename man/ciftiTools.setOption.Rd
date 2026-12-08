@@ -12,7 +12,7 @@ ciftiTools.setOption(opt, val)
 \item{val}{The value to set the option as.}
 }
 \value{
-The new value, \code{val}
+A named list with the new option value, invisibly
 }
 \description{
 Sets an R option (with prefix "ciftiTools_").

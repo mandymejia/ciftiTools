@@ -9,7 +9,7 @@ radial_order_surf(vertices)
 \arguments{
 \item{vertices}{A \eqn{V \times 3} matrix, where each row contains the Euclidean
 coordinates at which a given vertex in the mesh is located. \eqn{V} is the
-number of vertices in the mesh}
+number of vertices in the mesh.}
 }
 \value{
 Index ordering of \code{vertices}

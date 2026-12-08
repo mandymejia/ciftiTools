@@ -12,7 +12,7 @@ respectively.
 While adaptive resampling is recommended for metric or label
 data, it requires that \code{area[L/R]_original_fname} be provided.
 
-Note that surfaces will resampled using barycentric resampling regardless of
+Note that surfaces will be resampled using barycentric resampling regardless of
 \code{resamp_method}, because barycentric resampling rather than adaptive
 resampling is recommended for surface data.}
 }

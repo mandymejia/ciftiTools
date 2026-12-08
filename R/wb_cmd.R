@@ -24,7 +24,7 @@ wb_path_request <- function() {
 #'  contains it (i.e., "path/to/workbench/bin_linux64/wb_command" or 
 #'  "path/to/workbench".)
 #' 
-#' @param wb_path (Optional) Path to the Connectome Workbench folder or 
+#' @param wb_path Path to the Connectome Workbench folder or 
 #'  executable. 
 #' @return The path to the Connectome Workbench executable
 #'
@@ -123,7 +123,7 @@ get_wb_cmd_path <- function(wb_path) {
 #'  (For example, if the "wb_path" option was relative and the user changed the 
 #'  current working directory, the path is no longer valid.)
 #' 
-#' @param wb_path (Optional) Path to the Connectome Workbench folder or 
+#' @param wb_path Path to the Connectome Workbench folder or 
 #'  executable. 
 #' @return \code{NULL}, invisibly
 #'

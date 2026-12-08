@@ -3,7 +3,7 @@
 \name{is.xifti}
 \alias{is.xifti}
 \alias{is_xifti}
-\title{Validate a \code{"xifti"} object.}
+\title{Validate a \code{"xifti"} object}
 \usage{
 is.xifti(x, messages = TRUE)
 
@@ -37,27 +37,28 @@ See the "Label Levels" section for the requirements of
 \code{xifti$meta$subcort$labels} is a factor with the following levels:
 
 \enumerate{
-\item{Cortex-L}
-\item{Cortex-R}
-\item{Accumbens-L}
-\item{Accumbens-R}
-\item{Amygdala-L}
-\item{Amygdala-R}
-\item{Brain Stem}
-\item{Caudate-L}
-\item{Caudate-R}
-\item{Cerebellum-L}
-\item{Cerebellum-R}
-\item{Diencephalon-L}
-\item{Diencephalon-R}
-\item{Hippocampus-L}
-\item{Hippocampus-R}
-\item{Pallidum-L}
-\item{Pallidum-R}
-\item{Putamen-L}
-\item{Putamen-R}
-\item{Thalamus-L}
-\item{Thalamus-R}
+\item Cortex-L
+\item Cortex-R
+\item Accumbens-L
+\item Accumbens-R
+\item Amygdala-L
+\item Amygdala-R
+\item Brain Stem
+\item Caudate-L
+\item Caudate-R
+\item Cerebellum-L
+\item Cerebellum-R
+\item Diencephalon-L
+\item Diencephalon-R
+\item Hippocampus-L
+\item Hippocampus-R
+\item Pallidum-L
+\item Pallidum-R
+\item Putamen-L
+\item Putamen-R
+\item Thalamus-L
+\item Thalamus-R
+\item Other
 }
 
 These correspond to the same structures as given by
@@ -65,3 +66,12 @@ These correspond to the same structures as given by
 the first two levels (left and right cortex) are not used.
 }
 
+\seealso{
+Other common:
+\code{\link[=read_cifti]{read_cifti()}},
+\code{\link[=resample_cifti]{resample_cifti()}},
+\code{\link[=smooth_cifti]{smooth_cifti()}},
+\code{\link[=view_xifti]{view_xifti()}},
+\code{\link[=write_cifti]{write_cifti()}}
+}
+\concept{common}

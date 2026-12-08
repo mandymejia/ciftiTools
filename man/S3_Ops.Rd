@@ -5,7 +5,7 @@
 \alias{Ops.xifti}
 \title{\code{"xifti"} S3 Ops methods}
 \usage{
-\method{Ops}{xifti}(e1, e2 = NULL)
+\method{Ops}{xifti}(e1, e2)
 }
 \arguments{
 \item{e1, e2}{The arguments to the operation. \code{"xifti"} objects will be converted to matrices temporarily}

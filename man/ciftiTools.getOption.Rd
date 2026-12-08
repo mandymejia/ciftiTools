@@ -10,7 +10,7 @@ ciftiTools.getOption(opt)
 \item{opt}{The option.}
 }
 \value{
-The value, \code{val}
+The value of the option
 }
 \description{
 Gets an R option (with prefix "ciftiTools_") value.

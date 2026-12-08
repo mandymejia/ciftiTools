@@ -2,7 +2,7 @@
 % Please edit documentation in R/scale_xifti.R
 \name{scale_xifti}
 \alias{scale_xifti}
-\title{Scale CIFTI}
+\title{Scale a \code{"xifti"}}
 \usage{
 scale_xifti(xifti, center = TRUE, scale = TRUE)
 }
@@ -12,10 +12,11 @@ scale_xifti(xifti, center = TRUE, scale = TRUE)
 \item{center, scale}{Arguments to \code{\link[base]{scale}}.}
 }
 \value{
-The input \code{"xifti"} with scaled columns.
+The input \code{"xifti"} with scaled columns. A dlabel
+\code{"xifti"} will be converted to dscalar.
 }
 \description{
-Scale CIFTI data. Similar to \code{\link[base]{scale}}.
+Scale the columns of a \code{"xifti"}. Similar to \code{\link[base]{scale}}.
 }
 \seealso{
 Other manipulating xifti:
@@ -26,6 +27,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

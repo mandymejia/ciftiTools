@@ -5,9 +5,9 @@
 #'  subcortical structure labels, and volumetric mask. The input formats of
 #'  \code{subcortVol}, \code{subcortLabs}, and \code{subcortMask}
 #'  correspond to the data structures of \code{xifti$data$subcort},
-#'  \code{xifti$meta$subcort$labels} , and \code{xifti$meta$subcort$mask}
+#'  \code{xifti$meta$subcort$labels}, and \code{xifti$meta$subcort$mask}
 #'  respectively. \code{subcortVol} and \code{subcortLabs} should be vectorized,
-#'  so if they are volumes consider using \code{RNifti::writeNIfTI}.
+#'  so if they are volumes consider using \code{RNifti::writeNifti}.
 #'
 #' All file path arguments are required except \code{ROIsubcortVol_fname}. If
 #'  not provided, the volumetric mask will not be written. (It's redundant with
@@ -22,7 +22,7 @@
 #'  subcortical structure labels. See \code{\link{substructure_table}}.
 #' @param subcortMask Logical volumetric mask. Values of 0 represent out-of-mask
 #'  voxels (not subcortical), and values of 1 represent in-mask voxels
-#'  (subcortical),
+#'  (subcortical).
 #' @param trans_mat The TransformationMatrixIJKtoXYZ, or equivalently the desired
 #'  sform matrix (srow_x, srow_y and srow_z) to write. If \code{NULL}, do not
 #'  write it (all zeroes).
@@ -31,7 +31,7 @@
 #' @param label_table (Optional) \code{data.frame} of labels and their colors.
 #' @param subcortVol_fname,subcortLabs_fname,ROIsubcortVol_fname File path to
 #'  a NIFTI to save the corresponding data. \code{ROIsubcortVol_fname} is
-#'  optional but the rest is required.
+#'  optional but the rest are required.
 #' @param fill Values to use for out-of-mask voxels. Default: \code{0}.
 #'
 #' @return Named character vector with the \code{"subcortVol"},
@@ -43,7 +43,7 @@
 #'
 #' @section Connectome Workbench:
 #' This function interfaces with the \code{"-volume-label-import"} Workbench
-#'  Command.
+#'  command.
 #'
 write_subcort_nifti <- function(
   subcortVol, subcortLabs, subcortMask,

@@ -13,6 +13,6 @@
 \code{NULL}, invisibly
 }
 \description{
-Direct user to indicate Connectome Workbench path and check gifti package version.
+Direct user to indicate Connectome Workbench path.
 }
 \keyword{internal}

@@ -3,8 +3,8 @@
 #' Coerce a path to a GIFTI file, metric or label \code{"gifti"} object,
 #'  data matrix or vector to a data matrix representing cortical data
 #'  (and optionally a corresponding mask).
-#'  That is, entries for \code{xifti$data$cortex_\[left/right\]} and
-#'  \code{xifti$meta$cortex$medial_wall_mask$\[left/right\]}. If \code{cortex} is
+#'  That is, entries for \code{xifti$data$cortex_[left/right]} and
+#'  \code{xifti$meta$cortex$medial_wall_mask$[left/right]}. If \code{cortex} is
 #'  a path to a GIFTI file or a metric \code{"gifti"}, any column names or
 #'  a non-empty label table will also be extracted.
 #'
@@ -45,7 +45,7 @@
 #' @param mwall_source Description of where the mwall came from. Just used
 #'  to print warnings.
 #'
-#' @return A list with components "data", "mwall", "col_names" and "labels".
+#' @return A list with components "data", "mwall", "col_names" and "label_table".
 #'
 #' @importFrom gifti readgii is.gifti
 #'
@@ -316,7 +316,7 @@ make_trans_mat <- function(nii_fname) {
 #' @param mask is a NIFTI file path or logical 3D data array (\eqn{i \times j \times k}) where \code{TRUE}
 #'  values indicate subcortical voxels (in-mask). If it is not provided, the
 #'  mask will be inferred from voxels with labels \code{0} or \code{NA} in
-#'  \code{subcortLabs}. If \code{subcortLabs} are vectorized and \code{subcortMask}
+#'  \code{labs}. If \code{labs} are vectorized and \code{mask}
 #'  is not provided, the mask cannot be inferred so an error will occur.
 #' @param idx Only applies if \code{vol} is a NIFTI file path. This is a numeric
 #'  vector indicating the data indices to read. If \code{NULL} (default), read

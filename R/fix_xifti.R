@@ -7,7 +7,7 @@
 #'  "Other" level to the subcortex labels.
 #' 
 #' @inheritParams xifti_Param
-#' @param verbose Report each adjustment? Default: \code{TRUE}
+#' @param verbose Report each adjustment? Default: \code{TRUE}.
 #' @return The fixed \code{"xifti"}
 #' 
 #' @export

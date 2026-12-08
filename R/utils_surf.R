@@ -134,9 +134,9 @@ boundary_mask_surf <- function(faces, mask, boundary_width=10){
 #'
 #' @inheritParams faces_Param
 #' @param v1,v2 The first and second set of vertices. These are logical vectors
-#'  the same length as \code{vertices} indicating the vertices in each set.
+#'  with one entry per vertex indicating the vertices in each set.
 #'  If \code{v2} is \code{NULL} (default), set \code{v2} to \code{v1}. Can
-#'  alternatively be a vector if integers corresponding to vertex indices.
+#'  alternatively be a vector of integers corresponding to vertex indices.
 #'
 #' @return Adjacency matrix
 #'

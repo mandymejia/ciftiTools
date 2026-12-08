@@ -44,7 +44,8 @@ or \code{"dlabel"}}
 
 \item{cifti_target_fname}{File name for the converted CIFTI. Only used if
 \code{x} is a CIFTI file name. If \code{NULL} (default), will use the same
-name as \code{x} but with the extension updated.}
+file name as \code{x} but with the extension updated, in the current working
+directory.}
 
 \item{...}{Only used if \code{x} is a \code{"xifti"} object. Additional
 options specific to the target type and intent, e.g. for
@@ -57,21 +58,21 @@ occur in \code{levels_old}. If \code{levels_old} is not provided it will be set 
 the vector of all unique values in the data, in ascending order.
 
 If \code{levels} is not provided, the original values will be re-mapped
-to integers from $0$ to $N-1$ (the "Keys" of a "dlabel" CIFTI), with $N$
+to integers from \eqn{0} to \eqn{N-1} (the "Keys" of a "dlabel" CIFTI), with \eqn{N}
 being the length of \code{levels_old}. Otherwise, \code{levels} can be a
 vector the same length as \code{levels_old} specifying the corresponding new
-integers to use (rather than $0$ to $N-1$). If \code{x} is already "dlabel",
+integers to use (rather than \eqn{0} to \eqn{N-1}). If \code{x} is already "dlabel",
 then by setting \code{levels_old} to the current label table values and
 \code{levels} to the desired new values, the data can be re-leveled
 (see examples in function documentation). Note that duplicates in
-\code{levels_old} are allowed, to map multiple existing levels to the same
+\code{levels} are allowed, to map multiple existing levels to the same
 new level.
 
 New label names can be set with \code{labels}. If provided, it must be a
 character vector with the same length as \code{levels}. If there are
 duplicates in \code{levels}, the first label for a given level will be used.
 If \code{labels} is not provided and if \code{x} is already "dlabel", old
-labels will be used if they are the same for each column; otherwise, if
+labels will be used if they are the same for each column; otherwise,
 the new label names will be set to \code{levels} if it was provided, and
 \code{levels_old} if it was not.
 
@@ -90,9 +91,9 @@ a viridisLite palette, or a character vector of colors. Default:
 \item{add_white}{Append white to the beginning of the colors? Default: \code{TRUE}.}
 
 \item{return_conversion_table}{Return the conversion table along with the
-converted \code{"xifti"}? Default: \code{FALSE}. It will give the original
-\code{values}, the \code{values_new} (i.e. the "Keys"), and the new
-\code{label} names.}
+converted \code{"xifti"}? Default: \code{FALSE}. It has columns
+\code{levels_old} (the original values), \code{levels} (the new values, i.e.
+the "Keys"), and \code{labels} (the new label names).}
 
 \item{names}{The column names. If \code{NULL} (default) and \code{x} does not
 already have names, the names will be set to "Column 1", "Column 2", ... .}
@@ -100,11 +101,12 @@ already have names, the names will be set to "Column 1", "Column 2", ... .}
 \item{time_start, time_step, time_unit}{(Optional) metadata for the new dtseries}
 }
 \value{
-If \code{x} is a CIFTI, the target is a \code{"dlabel"} and
-\code{return_conversion_table}, a length-2 list with the first entry being
-the ".dlabel" \code{"xifti"} and the second being the conversion table.
-Otherwise, the \code{"xifti"} or the output CIFTI file name is directly
-returned.
+If \code{to} is \code{"dlabel"} and \code{return_conversion_table}
+is \code{TRUE}, a length-2 list: \code{xifti} (the converted \code{"xifti"},
+or the written CIFTI file name if \code{x} was a CIFTI file) and
+\code{conversion_table}. Otherwise, the converted \code{"xifti"} if \code{x}
+was a \code{"xifti"}, or the output CIFTI file name if \code{x} was a CIFTI
+file.
 }
 \description{
 Convert the intent of a CIFTI file or \code{"xifti"} object
@@ -136,6 +138,8 @@ Other manipulating xifti:
 \code{\link[=combine_xifti]{combine_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

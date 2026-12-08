@@ -2,13 +2,11 @@
 % Please edit documentation in R/platform.R
 \name{apply_platform_overrides}
 \alias{apply_platform_overrides}
-\title{Run every override whose \code{when} matches the host.
-Errors inside \code{apply} become warnings so a bad override can't block attach.}
+\title{Run every override whose \code{when} matches the host}
 \usage{
 apply_platform_overrides()
 }
 \description{
-Run every override whose \code{when} matches the host.
 Errors inside \code{apply} become warnings so a bad override can't block attach.
 }
 \keyword{internal}

@@ -10,8 +10,8 @@ surf_area(surf, by = c("vertex", "face"))
 \item{surf}{The \code{"surf"} object.}
 
 \item{by}{\code{"vertex"} or \code{"face"}. For \code{"vertex"}, the result
-is the area associated with each vertex: the sum the area of each triangular
-face it is a part of, divided by three. For \code{"face"}, the result is
+is the area associated with each vertex: the sum of the areas of the triangular
+faces it is a part of, divided by three. For \code{"face"}, the result is
 the surface area of each face.}
 }
 \value{

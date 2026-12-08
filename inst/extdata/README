@@ -1,17 +1,17 @@
-# `Conte69.*` and `ones.dscalar.nii` ------------------------------------
+# `Conte69.*` and `ones*.dscalar.nii` -----------------------------------
 
   Example CIFTI files.
   Source: https://www.nitrc.org/frs/download.php/8541/cifti-2_test_data-1.2.zip
   Some have been resampled to reduce the package size.
 
 
-# `subcort_label_list` --------------------------------------------------
+# `subcort_label_list.txt` ----------------------------------------------
 
   Subcortical color table used for writing CIFTIs. 
   Source: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/AnatomicalROI/FreeSurferColorLUT
 
 
-# `MNI152_T1_2mm.nii` ---------------------------------------------------
+# `MNI152_T1_2mm*.nii.gz` -----------------------------------------------
 
   MNI Template used for viewing the subcortical data.
   Publication: https://www.sciencedirect.com/science/article/abs/pii/S1053811912000419

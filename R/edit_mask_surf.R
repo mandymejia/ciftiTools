@@ -4,11 +4,12 @@
 #' 
 #' The depth of the edit is determined by the number of edges between the
 #'  vertices. To erode or dilate based on spatial distance (mm), see
-#'  \code{-cifti-dilate} and \code{-cifti-erode}.
+#'  the Connectome Workbench commands \code{-cifti-dilate} and
+#'  \code{-cifti-erode}.
 #' 
 #' @param x,mwall Vector of the data mask to edit, and the medial wall mask.
 #'  These can be specified in two ways. First, \code{mwall} can be a logical vector
-#'  with each entry corresponding to a vertex as the cortical surface, and
+#'  with each entry corresponding to a vertex on the cortical surface, and
 #'  using \code{FALSE} values to indicate medial wall vertices. In this first case,
 #'  \code{x} should then be a logical vector with each entry corresponding to a 
 #'  \code{TRUE} value in \code{mwall}. \code{TRUE} values in \code{x} should 
@@ -32,7 +33,8 @@
 #' @param depth How many iterations of the edit? Default: \code{1}. Does not
 #'  apply to \code{"borders"}.
 #' 
-#' @return \code{x} after erosion or dilation.
+#' @return \code{x} after erosion or dilation, or the mask of border vertices
+#'  if \code{do} is \code{"borders"}.
 #' 
 #' @family surface-related
 #' @export

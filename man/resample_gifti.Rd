@@ -27,7 +27,7 @@ resample_gifti(
 resampleGIfTI(
   original_fname,
   target_fname,
-  hemisphere,
+  hemisphere = c("left", "right"),
   file_type = NULL,
   original_res = NULL,
   resamp_res,
@@ -40,7 +40,7 @@ resampleGIfTI(
 resamplegii(
   original_fname,
   target_fname,
-  hemisphere,
+  hemisphere = c("left", "right"),
   file_type = NULL,
   original_res = NULL,
   resamp_res,

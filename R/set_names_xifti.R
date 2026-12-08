@@ -5,7 +5,7 @@
 #' 
 #' @param xifti A \code{"dscalar"} or \code{"dlabel"} \code{"xifti"} object.
 #' @param names The new column names, as a character vector with length
-#'  equal to the same number of columns in \code{xifti}.
+#'  equal to the number of columns in \code{xifti}.
 #' 
 #' @return \code{xifti} with the new column names.
 #' 

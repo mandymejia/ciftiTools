@@ -7,7 +7,7 @@
 confirm_wb_cmd_path(wb_path)
 }
 \arguments{
-\item{wb_path}{(Optional) Path to the Connectome Workbench folder or
+\item{wb_path}{Path to the Connectome Workbench folder or
 executable.}
 }
 \value{

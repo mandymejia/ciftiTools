@@ -45,7 +45,7 @@ write_xifti(
 \item{cifti_fname}{File path to a CIFTI file (ending in ".d*.nii").}
 
 \item{surfL_fname, surfR_fname}{If the [left/right] surface is present, it
-will be a written to a GIFTI file at this file path. If \code{NULL}
+will be written to a GIFTI file at this file path. If \code{NULL}
 (default), do not write out the surface.}
 
 \item{verbose}{Should occasional updates be printed? Default: \code{TRUE}.}
@@ -65,12 +65,12 @@ separate GIFTI and/or NIFTI files instead.
 
 This function interfaces with the \code{"-cifti-create-dense-timeseries"},
 \code{"-cifti-create-dense-scalar"}, or \code{"-cifti-create-label"} Workbench
-Command, depending on the input.
+command, depending on the input.
 }
 
 \seealso{
 Other common:
-\code{\link[=is.cifti]{is.cifti()}},
+\code{\link[=is.xifti]{is.xifti()}},
 \code{\link[=read_cifti]{read_cifti()}},
 \code{\link[=resample_cifti]{resample_cifti()}},
 \code{\link[=smooth_cifti]{smooth_cifti()}},

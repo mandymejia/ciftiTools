@@ -21,7 +21,7 @@ and then reading it in. Should the GIFTI file be kept? If \code{FALSE}
 
 \item{gifti_fname}{File path of GIFTI-format data to save the CIFTI as.
 Should end with ".func.gii" for dscalar and dtseries CIFTI, and ".label.gii"
-for dlabel CIFTI. Default: the CIFTI_fname but with the CIFTI extension
+for dlabel CIFTI. Default: \code{cifti_fname} but with the CIFTI extension
 replaced with the appropriate GIFTI extension.}
 
 \item{idx}{Numeric vector indicating the data indices (columns) to read. If

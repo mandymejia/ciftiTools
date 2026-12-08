@@ -9,8 +9,10 @@
 \arguments{
 \item{x}{A \code{"xifti"} object.}
 
-\item{...}{Additional arguments to \code{\link{view_xifti}}, except
-\code{what}, which will be set to \code{NULL}.}
+\item{...}{Additional arguments to \code{\link{view_xifti}}.}
+}
+\value{
+The return value of \code{\link{view_xifti}}.
 }
 \description{
 S3 method: use \code{view_xifti} to plot a \code{"xifti"} object

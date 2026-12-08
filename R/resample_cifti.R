@@ -27,11 +27,14 @@
 #'  the same directory.
 #' @param original_res The original resolution(s) of the CIFTI cortical surface(s).
 #' @inheritParams resamp_res_Param_required
-#' @inheritParams surfL_fname_Param
-#' @inheritParams surfR_fname_Param
+#' @inheritParams resamp_method_Param
+#' @inheritParams area_original_Param
+#' @inheritParams surfL_original_fname_Param
+#' @inheritParams surfR_original_fname_Param
 #' @param surfL_target_fname,surfR_target_fname (Optional) File path for
 #'  the resampled GIFTI surface geometry file representing the left/right
-#'  cortex. If NULL (default),
+#'  cortex. If \code{NULL} (default), a default file name will be used: see
+#'  \code{\link{resample_cifti_default_fname}}.
 #' @inheritParams read_dir_Param_separated
 #' @inheritParams write_dir_Param_generic
 #'
@@ -90,7 +93,7 @@ resample_cifti_wrapper <- function(
 #'  by separating it into GIFTI and NIFTI files, resampling the GIFTIs, and then
 #'  putting them together. (The subcortex is not resampled.)
 #'
-#'  Can accept a \code{"xifti"} object as well as a path to a CIFTI-file.
+#'  Can accept a \code{"xifti"} object as well as a path to a CIFTI file.
 #' 
 #'  If surface data is included, it will be resampled with the barycentric
 #'  method even if \code{resamp_method=="adaptive"} because the barycentric
@@ -129,9 +132,11 @@ resample_cifti_wrapper <- function(
 #'  calculations.
 #' @inheritParams verbose_Param_TRUE
 #'
-#' @return A named character vector of written files: \code{"cifti"} and
-#'  potentially \code{"surfL"} (if \code{surfL_original_fname} was provided)
-#'  and/or \code{"surfR"} (if \code{surfR_original_fname} was provided).
+#' @return If \code{x} was a \code{"xifti"} object, the resampled
+#'  \code{"xifti"}. If \code{x} was a CIFTI file name, a named character vector
+#'  of written files: \code{"cifti"} and potentially \code{"surfL"} (if
+#'  \code{surfL_original_fname} was provided) and/or \code{"surfR"} (if
+#'  \code{surfR_original_fname} was provided).
 #'
 #' @family manipulating xifti
 #' @family common

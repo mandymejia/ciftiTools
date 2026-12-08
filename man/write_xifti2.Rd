@@ -32,7 +32,7 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*[L/R].\[func/label\].gii"}, where * is the file name component of
+\code{"*[L/R].[func/label].gii"}, where * is the file name component of
 \code{cifti_fname}.}
 
 \item{subcortVol_fname, subcortLabs_fname}{(Optional) NIFTI file names to save
@@ -52,7 +52,7 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*ROI_[L/R].\[func/label\].gii"}, where * is the file name component of
+\code{"*ROI_[L/R].[func/label].gii"}, where * is the file name component of
 \code{cifti_fname}.
 
 The cortical ROIs typically represent the medial wall

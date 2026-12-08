@@ -110,7 +110,7 @@ respectively.
 While adaptive resampling is recommended for metric or label
 data, it requires that \code{area[L/R]_original_fname} be provided.
 
-Note that surfaces will resampled using barycentric resampling regardless of
+Note that surfaces will be resampled using barycentric resampling regardless of
 \code{resamp_method}, because barycentric resampling rather than adaptive
 resampling is recommended for surface data.}
 
@@ -163,9 +163,9 @@ Read in a CIFTI file as a \code{"xifti"} object.
 \details{
 First, metadata is obtained with \code{\link{info_cifti}}. Then, if no
 resampling is requested, the \code{-cifti-convert -to-gifti-ext} Workbench
-Command is used to "flatten" the data and save it as a metric or label GIFTI
+command is used to "flatten" the data and save it as a metric or label GIFTI
 file, which is read in and separated by brainstructure according to the metadata
-(\code{\link{read_cifti_convert}}). Otherwise, if sampling is requested,
+(\code{\link{read_cifti_convert}}). Otherwise, if resampling is requested,
 then the CIFTI is separated into its GIFTI and NIFTI components, resampled,
 and then re-assembled (\code{\link{read_cifti_separate}}). The former is
 much faster for large CIFTI files, so the latter is only used when necessary
@@ -185,27 +185,28 @@ if resampling is needed.
 \code{xifti$meta$subcort$labels} is a factor with the following levels:
 
 \enumerate{
-\item{Cortex-L}
-\item{Cortex-R}
-\item{Accumbens-L}
-\item{Accumbens-R}
-\item{Amygdala-L}
-\item{Amygdala-R}
-\item{Brain Stem}
-\item{Caudate-L}
-\item{Caudate-R}
-\item{Cerebellum-L}
-\item{Cerebellum-R}
-\item{Diencephalon-L}
-\item{Diencephalon-R}
-\item{Hippocampus-L}
-\item{Hippocampus-R}
-\item{Pallidum-L}
-\item{Pallidum-R}
-\item{Putamen-L}
-\item{Putamen-R}
-\item{Thalamus-L}
-\item{Thalamus-R}
+\item Cortex-L
+\item Cortex-R
+\item Accumbens-L
+\item Accumbens-R
+\item Amygdala-L
+\item Amygdala-R
+\item Brain Stem
+\item Caudate-L
+\item Caudate-R
+\item Cerebellum-L
+\item Cerebellum-R
+\item Diencephalon-L
+\item Diencephalon-R
+\item Hippocampus-L
+\item Hippocampus-R
+\item Pallidum-L
+\item Pallidum-R
+\item Putamen-L
+\item Putamen-R
+\item Thalamus-L
+\item Thalamus-R
+\item Other
 }
 
 These correspond to the same structures as given by
@@ -215,7 +216,7 @@ the first two levels (left and right cortex) are not used.
 
 \seealso{
 Other common:
-\code{\link[=is.cifti]{is.cifti()}},
+\code{\link[=is.xifti]{is.xifti()}},
 \code{\link[=resample_cifti]{resample_cifti()}},
 \code{\link[=smooth_cifti]{smooth_cifti()}},
 \code{\link[=view_xifti]{view_xifti()}},

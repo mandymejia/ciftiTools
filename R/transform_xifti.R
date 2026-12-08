@@ -1,4 +1,4 @@
-#' Apply a univariate transformation to a \code{"xifti"} or pair of \code{"xifti"}s.
+#' Apply a univariate transformation to a \code{"xifti"} or pair of \code{"xifti"}s
 #'
 #' Apply a univariate transformation to each value in a \code{"xifti"} or pair of
 #'  \code{"xifti"}s. If a pair, they must share the same dimensions (brainstructures)
@@ -19,9 +19,10 @@
 #'  a univariate function like \code{log} or \code{sqrt}. If
 #'  \code{xifti2} is provided, it should take in two arguments, like \code{`+`}
 #'  or \code{pmax}.
-#' @param xifti2 The second xifti, if applicable. Otherwise, \code{NULL} (default)
+#' @param xifti2 The second \code{"xifti"}, if applicable. Otherwise,
+#'  \code{NULL} (default).
 #' @param idx The column indices for which to apply the transformation.
-#'  If \code{NULL} (default), apply to all columns. If two \code{"xifti"} objects,
+#'  If \code{NULL} (default), apply to all columns. If two \code{"xifti"} objects
 #'  were provided, the values in the first (\code{xifti}) will be retained for columns
 #'  that are not transformed.
 #' @param ... Additional arguments to \code{FUN}

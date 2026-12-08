@@ -34,7 +34,7 @@ dilate_mask_surf(
 \arguments{
 \item{x, mwall}{Vector of the data mask to edit, and the medial wall mask.
 These can be specified in two ways. First, \code{mwall} can be a logical vector
-with each entry corresponding to a vertex as the cortical surface, and
+with each entry corresponding to a vertex on the cortical surface, and
 using \code{FALSE} values to indicate medial wall vertices. In this first case,
 \code{x} should then be a logical vector with each entry corresponding to a
 \code{TRUE} value in \code{mwall}. \code{TRUE} values in \code{x} should
@@ -62,7 +62,8 @@ with at least one vertex not inside the mask.}
 apply to \code{"borders"}.}
 }
 \value{
-\code{x} after erosion or dilation.
+\code{x} after erosion or dilation, or the mask of border vertices
+if \code{do} is \code{"borders"}.
 }
 \description{
 Erode, dilate, or get the borders of a mask along the cortical surface
@@ -70,7 +71,8 @@ Erode, dilate, or get the borders of a mask along the cortical surface
 \details{
 The depth of the edit is determined by the number of edges between the
 vertices. To erode or dilate based on spatial distance (mm), see
-\code{-cifti-dilate} and \code{-cifti-erode}.
+the Connectome Workbench commands \code{-cifti-dilate} and
+\code{-cifti-erode}.
 }
 \seealso{
 Other surface-related:

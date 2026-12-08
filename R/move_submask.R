@@ -17,7 +17,7 @@
 #'
 #' @export
 #'
-#' @seealso move_from_submask
+#' @seealso \code{\link{move_from_submask}}
 move_to_submask <- function(xifti, values=c(NA, NaN), drop=FALSE){
   stopifnot(is.xifti(xifti))
   values <- as.numeric(values)
@@ -81,15 +81,16 @@ move_to_submask <- function(xifti, values=c(NA, NaN), drop=FALSE){
 #'  across all data columns in the \code{"xifti"}. An error will occur if the 
 #'  Key already exists for some columns but not others.
 #'
-#'  Defaults: \code{"Other"} for \code{"name"} and white with 0 alpha for
+#'  Defaults: \code{"Other"} for \code{name} and white with 0 alpha for
 #'  \code{RGBA}.
 #'
 #' @return The \code{"xifti"} with re-organized data and subcortex masks
 #'
+#' @family manipulating xifti
+#'
 #' @export
 #'
-#' @seealso move_to_submask
-#' @seealso unmask_cortex
+#' @seealso \code{\link{move_to_submask}}
 move_from_submask <- function(xifti, new_mask, value=NA, label_value="Other", name="Other", RGBA=c(1,1,1,0)){
   stopifnot(is.xifti(xifti))
   value <- as.numeric(value)

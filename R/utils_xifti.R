@@ -216,9 +216,8 @@ get_cifti_extn <- function(cifti_fname) {
 #' @param label the file type: one of
 #'  \code{"cortexL"}, \code{"cortexR"},
 #'  \code{"subcortVol"}, \code{"subcortLabs"},
-#'  \code{"ROIcortexL"}, \code{"ROIcortexR"},
-#'  \code{"ROIsubcortVol"},
-#'  \code{"validROIcortexL"}, or \code{"validROIcortexR"}.
+#'  \code{"ROIcortexL"}, \code{"ROIcortexR"}, or
+#'  \code{"ROIsubcortVol"}.
 #' @param GIFTI_type Used to make the suffix. Default: \code{"func"}.
 #'
 #' @return The default file name suffix
@@ -264,7 +263,7 @@ resample_cifti_default_fname <- function(original_fname, resamp_res) {
 #' Get cortex data with medial wall vertices
 #'
 #' @param cortex V vertices x T measurements matrix
-#' @param mwall Logical vector with T \code{TRUE} values.
+#' @param mwall Logical vector with V \code{TRUE} values.
 #' @param mwall_fill The fill value to use for medial wall vertices.
 #' @return The unmasked cortex data
 #'
@@ -278,7 +277,7 @@ unmask_cortex <- function(cortex, mwall, mwall_fill=NA) {
   cdat
 }
 
-#' Counts the number of rows (vertices + voxels) in a \code{"xifti"}.
+#' Counts the number of rows (vertices + voxels) in a \code{"xifti"}
 #'
 #' Counts the number of data locations in the \code{"xifti"} data. Doesn't bother
 #'  to validate the input.
@@ -299,12 +298,12 @@ nrow_xifti <- function(xifti) {
   }
 }
 
-#' Counts the number of columns in a \code{"xifti"}.
+#' Counts the number of columns in a \code{"xifti"}
 #'
 #' Counts the number of columns in the \code{"xifti"} data. Doesn't bother
 #'  to validate the input.
 #'
-#' @inheritParams x_Param_xifti
+#' @inheritParams xifti_Param
 #' @return The number of columns in the \code{"xifti"} data.
 #'
 #' @keywords internal

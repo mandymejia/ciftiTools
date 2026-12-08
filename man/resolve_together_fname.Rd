@@ -2,7 +2,7 @@
 % Please edit documentation in R/view_xifti.R
 \name{resolve_together_fname}
 \alias{resolve_together_fname}
-\title{Ensure \code{together} has a file to write to.}
+\title{Ensure \code{together} has a file to write to}
 \usage{
 resolve_together_fname(together, fname)
 }

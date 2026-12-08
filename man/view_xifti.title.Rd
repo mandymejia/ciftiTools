@@ -12,7 +12,7 @@ view_xifti.title(xifti_meta, idx)
 \item{idx}{The index}
 }
 \value{
-The RGL object ID for the title
+The title text
 }
 \description{
 Determine the title(s) for the cortical surface or subcortical volume plot,

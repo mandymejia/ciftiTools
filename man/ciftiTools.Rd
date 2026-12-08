@@ -4,7 +4,7 @@
 \name{ciftiTools}
 \alias{ciftiTools-package}
 \alias{ciftiTools}
-\title{ciftiTools: Tools for Reading and Visualizing CIFTI Brain Files}
+\title{ciftiTools: Tools for Reading, Writing, Viewing and Manipulating CIFTI Files}
 \description{
 Here are groups of commonly-used functions in \code{ciftiTools}:
 }

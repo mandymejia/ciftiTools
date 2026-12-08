@@ -61,7 +61,7 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*[L/R].\[func/label\].gii"}, where * is the file name component of
+\code{"*[L/R].[func/label].gii"}, where * is the file name component of
 \code{cifti_fname}.}
 
 \item{subcortVol_fname, subcortLabs_fname}{(Optional) NIFTI file names to save
@@ -81,7 +81,7 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*ROI_[L/R].\[func/label\].gii"}, where * is the file name component of
+\code{"*ROI_[L/R].[func/label].gii"}, where * is the file name component of
 \code{cifti_fname}.
 
 The cortical ROIs typically represent the medial wall
@@ -119,7 +119,7 @@ Connectome Workbench command \code{-cifti-separate}.
 \details{
 Time unit, start, and step (dtseries files) will not be written to the GIFTI/NIFTIs.
 Column names (dscalar files) will not be written to the GIFTIs, as well as label
-names and colors (dlabel files). (Haven't checked the NIFTIs yet.)
+names and colors (dlabel files).
 
 ROI/medial wall behavior: If there are 32k vertices in the left cortex with
 3k representing the medial wall, then both \code{cortexL_fname} and

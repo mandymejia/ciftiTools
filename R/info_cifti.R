@@ -30,9 +30,9 @@ supported_intents <- function(){
 #' The names used by \code{ciftiTools} are based on those in
 #'  \code{FT_READ_CIFTI} from the FieldTrip MATLAB toolbox.
 #'
-#' @return A data.frame with each substructure along the rows. The first
-#'  column gives the CIFTI format name and the second column gives the
-#'  \code{ciftiTools} name.
+#' @return A data.frame with each substructure along the rows. The columns
+#'  are \code{Original_Name} (the CIFTI format name), \code{ciftiTools_Name},
+#'  and \code{Index}.
 #'
 #' @export
 #'
@@ -405,10 +405,10 @@ xml_cifti <- function(cifti_fname){
 #'        \item{names:}{   Name of each data column}
 #'      }
 #'    }
-#'    \item{"dlabels"}{
+#'    \item{"dlabel"}{
 #'      \describe{
-#'        \item{names:}{(   Names of each data column.)}
-#'        \item{labels:}{(   List of \eqn{L \times 5} data.frames. Row names are the label names. Column names are Key, Red, Green, Blue, and Alpha. List entry names are the names of each data column.)}
+#'        \item{names:}{   Names of each data column.}
+#'        \item{labels:}{   List of \eqn{L \times 5} data.frames. Row names are the label names. Column names are Key, Red, Green, Blue, and Alpha. List entry names are the names of each data column.}
 #'      }
 #'    }
 #'  }

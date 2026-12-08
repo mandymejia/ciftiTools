@@ -14,7 +14,7 @@
 #'  metadata field.
 #' @param intent The NIFTI intent, with prefix "NIFTI_INTENT_*". Default: 
 #'  \code{"NONE"}. For a list of intents see 
-#'  https://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/group__NIFTI1__INTENT__CODES.html/document_view
+#'  https://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/group__NIFTI1__INTENT__CODES.html
 #' @param data_type The NIFTI type of \code{data}: \code{"NIFTI_TYPE_INT32"} 
 #'  or \code{"NIFTI_TYPE_FLOAT32"}. Can also be \code{NULL} (default), in which
 #'  case the NIFTI type will be inferred from \code{data}.

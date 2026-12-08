@@ -2,9 +2,12 @@
 % Please edit documentation in R/utils_xifti.R
 \name{ncol_xifti}
 \alias{ncol_xifti}
-\title{Counts the number of columns in a \code{"xifti"}.}
+\title{Counts the number of columns in a \code{"xifti"}}
 \usage{
 ncol_xifti(xifti)
+}
+\arguments{
+\item{xifti}{A \code{"xifti"} object.}
 }
 \value{
 The number of columns in the \code{"xifti"} data.

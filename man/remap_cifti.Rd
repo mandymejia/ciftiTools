@@ -76,10 +76,10 @@ remap_xifti(
 )
 }
 \arguments{
-\item{x}{The CIFTI file name or \code{"xifti"} object to resample.}
+\item{x}{The CIFTI file name or \code{"xifti"} object to remap.}
 
-\item{cifti_target_fname}{File name for the resampled CIFTI. Will be placed
-in \code{write_dir}. If \code{NULL}, will be written to "resampled.d*.nii".
+\item{cifti_target_fname}{File name for the remapped CIFTI. Will be placed
+in \code{write_dir}. If \code{NULL}, will be written to "remapped.d*.nii".
 \code{write_dir} will be appended to the beginning of the path.}
 
 \item{remap_method}{\code{"adaptive"} (default) or \code{"barycentric"}
@@ -99,14 +99,13 @@ Required if \code{remap_method} is \code{"adaptive"}.}
 \item{sphereL_original_fname, sphereL_target_fname}{File paths to the sphere
 surfaces in the original and target spaces, for the left cortex.}
 
-\item{write_dir}{Where to write the resampled CIFTI (and surfaces if present.)
+\item{write_dir}{Where to write the remapped CIFTI.
 If \code{NULL} (default), will use the current working directory if \code{x}
 was a CIFTI file, and a temporary directory if \code{x} was a \code{"xifti"}
 object.}
 
 \item{mwall_values}{If the medial wall locations are not indicated in the
-CIFTI, and if \code{ROIcortexL/R_original_fname} is not provided, then use
-these values to infer the medial wall mask. Default: \code{c(NA, NaN)}. If
+CIFTI, then use these values to infer the medial wall mask. Default: \code{c(NA, NaN)}. If
 \code{NULL}, do not attempt to infer the medial wall.
 
 Correctly indicating the medial wall locations is important for remapping,
@@ -115,17 +114,28 @@ calculations.}
 
 \item{verbose}{Should occasional updates be printed? Default: \code{TRUE}.}
 }
+\value{
+If \code{x} was a CIFTI file, a named character vector with the path
+to the written CIFTI file (\code{"cifti"}). If \code{x} was a \code{"xifti"}
+object, the remapped \code{"xifti"}.
+}
 \description{
 Remap CIFTI data between two different spaces, such as between FreeSurfer
 fsaverage group data and fs_LR group data.
 }
 \details{
-Can accept a \code{"xifti"} object as well as a path to a CIFTI-file. If
+Can accept a \code{"xifti"} object as well as a path to a CIFTI file. If
 the input \code{"xifti"} object has surface geometry, it will be removed.
 
 This function is in active development: its arguments and behavior may
 change greatly in future versions of the package.
 }
+\section{Connectome Workbench}{
+
+This function interfaces with the \code{"-metric-resample"} and
+\code{"-label-resample"} Workbench commands, depending on the input.
+}
+
 \seealso{
 Other manipulating xifti:
 \code{\link[=add_surf]{add_surf()}},
@@ -135,6 +145,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

@@ -4,17 +4,21 @@
 \alias{plot.surf}
 \title{S3 method: plot surface}
 \usage{
-\method{plot}{surf}(x, ...)
+\method{plot}{surf}(x, hemisphere = NULL, ...)
 }
 \arguments{
 \item{x}{A \code{"surf"} object}
 
-\item{...}{Additional arguments to \code{\link{view_xifti_surface}}. But, the
-\code{hemisphere} argument behaves differently: it can be either
-\code{left} or \code{right} to indicate which hemisphere \code{x}
-represents. It is only used if the \code{"hemisphere"} metadata entry in
-\code{x} is \code{NULL}. If both the argument and the metadata entry are
-\code{NULL}, the surface will be treated as the left hemisphere.}
+\item{hemisphere}{\code{"left"} or \code{"right"}, to indicate which
+hemisphere \code{x} represents. It is only used if the \code{"hemisphere"}
+metadata entry in \code{x} is \code{NULL}. If both the argument and the
+metadata entry are \code{NULL} (default), the surface will be treated as the
+left hemisphere.}
+
+\item{...}{Additional arguments to \code{\link{view_surf}}.}
+}
+\value{
+The return value of \code{\link{view_surf}}.
 }
 \description{
 Visualize a single surface

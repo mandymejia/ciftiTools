@@ -37,7 +37,7 @@ the out-of-mask subcortex locations will have the same Key, name, and color
 across all data columns in the \code{"xifti"}. An error will occur if the
 Key already exists for some columns but not others.
 
-Defaults: \code{"Other"} for \code{"name"} and white with 0 alpha for
+Defaults: \code{"Other"} for \code{name} and white with 0 alpha for
 \code{RGBA}.}
 }
 \value{
@@ -48,7 +48,28 @@ Move subcortex mask locations into the subcortex data matrix by assigning
 them a specific value (e.g. NA).
 }
 \seealso{
-move_to_submask
+\code{\link{move_to_submask}}
 
-unmask_cortex
+Other manipulating xifti:
+\code{\link[=add_surf]{add_surf()}},
+\code{\link[=apply_parc]{apply_parc()}},
+\code{\link[=apply_xifti]{apply_xifti()}},
+\code{\link[=combine_xifti]{combine_xifti()}},
+\code{\link[=convert_xifti]{convert_xifti()}},
+\code{\link[=impute_xifti]{impute_xifti()}},
+\code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_to_mwall]{move_to_mwall()}},
+\code{\link[=move_to_submask]{move_to_submask()}},
+\code{\link[=newdata_xifti]{newdata_xifti()}},
+\code{\link[=remap_cifti]{remap_cifti()}},
+\code{\link[=remove_xifti]{remove_xifti()}},
+\code{\link[=resample_cifti]{resample_cifti()}},
+\code{\link[=resample_cifti_from_template]{resample_cifti_from_template()}},
+\code{\link[=scale_xifti]{scale_xifti()}},
+\code{\link[=select_xifti]{select_xifti()}},
+\code{\link[=set_names_xifti]{set_names_xifti()}},
+\code{\link[=smooth_cifti]{smooth_cifti()}},
+\code{\link[=transform_xifti]{transform_xifti()}}
 }
+\concept{manipulating xifti}

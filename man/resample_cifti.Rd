@@ -104,7 +104,7 @@ respectively.
 While adaptive resampling is recommended for metric or label
 data, it requires that \code{area[L/R]_original_fname} be provided.
 
-Note that surfaces will resampled using barycentric resampling regardless of
+Note that surfaces will be resampled using barycentric resampling regardless of
 \code{resamp_method}, because barycentric resampling rather than adaptive
 resampling is recommended for surface data.}
 
@@ -136,9 +136,11 @@ calculations.}
 \item{verbose}{Should occasional updates be printed? Default: \code{TRUE}.}
 }
 \value{
-A named character vector of written files: \code{"cifti"} and
-potentially \code{"surfL"} (if \code{surfL_original_fname} was provided)
-and/or \code{"surfR"} (if \code{surfR_original_fname} was provided).
+If \code{x} was a \code{"xifti"} object, the resampled
+\code{"xifti"}. If \code{x} was a CIFTI file name, a named character vector
+of written files: \code{"cifti"} and potentially \code{"surfL"} (if
+\code{surfL_original_fname} was provided) and/or \code{"surfR"} (if
+\code{surfR_original_fname} was provided).
 }
 \description{
 Performs spatial resampling of CIFTI data on the cortical surface
@@ -146,7 +148,7 @@ by separating it into GIFTI and NIFTI files, resampling the GIFTIs, and then
 putting them together. (The subcortex is not resampled.)
 }
 \details{
-Can accept a \code{"xifti"} object as well as a path to a CIFTI-file.
+Can accept a \code{"xifti"} object as well as a path to a CIFTI file.
 
 If surface data is included, it will be resampled with the barycentric
 method even if \code{resamp_method=="adaptive"} because the barycentric
@@ -167,6 +169,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},
@@ -180,7 +184,7 @@ Other manipulating xifti:
 \code{\link[=transform_xifti]{transform_xifti()}}
 
 Other common:
-\code{\link[=is.cifti]{is.cifti()}},
+\code{\link[=is.xifti]{is.xifti()}},
 \code{\link[=read_cifti]{read_cifti()}},
 \code{\link[=smooth_cifti]{smooth_cifti()}},
 \code{\link[=view_xifti]{view_xifti()}},

@@ -4,7 +4,7 @@
 \alias{apply_xifti}
 \title{Apply a function along the rows or columns of a \code{"xifti"}}
 \usage{
-apply_xifti(xifti, margin = c(1, 2), FUN, ...)
+apply_xifti(xifti, margin = 1, FUN, ...)
 }
 \arguments{
 \item{xifti}{A \code{"xifti"} object.}
@@ -24,8 +24,8 @@ A \code{"xifti"} if \code{margin == 1}, or a numeric matrix if
 \description{
 Apply a many-to-N function (e.g. mean) to the rows or columns of a
 \code{"xifti"}. If applied row-wise, a \code{"xifti"} with N data column(s)
-is returned. (If the \code{"xifti"} had the dlabel intent, and values that
-are not labels are created, then it is converted to dscalar.) If applied
+is returned. (It will have the dscalar intent, regardless of the intent of
+the input.) If applied
 column-wise, a numeric matrix with N rows is returned.
 
 For univariate functions, use \code{\link{transform_xifti}} instead.
@@ -38,6 +38,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

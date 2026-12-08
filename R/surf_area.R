@@ -6,8 +6,8 @@
 #' 
 #' @param surf The \code{"surf"} object.
 #' @param by \code{"vertex"} or \code{"face"}. For \code{"vertex"}, the result
-#'  is the area associated with each vertex: the sum the area of each triangular
-#'  face it is a part of, divided by three. For \code{"face"}, the result is
+#'  is the area associated with each vertex: the sum of the areas of the triangular
+#'  faces it is a part of, divided by three. For \code{"face"}, the result is
 #'  the surface area of each face. 
 #' 
 #' @return Vector of surface areas \code{by} vertex or face, in the same order

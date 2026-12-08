@@ -9,12 +9,12 @@ remap_gifti(
   target_fname,
   hemisphere = c("left", "right"),
   remap_method = c("adaptive", "barycentric"),
-  area_original_fname,
-  area_target_fname,
-  ROIcortex_original_fname,
-  ROIcortex_target_fname,
-  sphere_original_fname,
-  sphere_target_fname
+  area_original_fname = NULL,
+  area_target_fname = NULL,
+  ROIcortex_original_fname = NULL,
+  ROIcortex_target_fname = NULL,
+  sphere_original_fname = NULL,
+  sphere_target_fname = NULL
 )
 }
 \arguments{
@@ -25,9 +25,9 @@ remap_gifti(
 \item{hemisphere}{\code{"left"} (default) or \code{"right"}. An error will
 occur if the hemisphere indicated in the GIFTI metadata does not match.}
 
-\item{remap_method}{\code{"adaptive"} (default) or \code{"adaptive"}
+\item{remap_method}{\code{"adaptive"} (default) or \code{"barycentric"}
 resampling. These options correspond to the Workbench command options
-\code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"}, respectively.
+\code{"ADAP_BARY_AREA"} and \code{"BARYCENTRIC"}, respectively.
 
 For remapping between fs_LR group data and FreeSurfer fsaverage group data,
 adaptive resampling should be used.}

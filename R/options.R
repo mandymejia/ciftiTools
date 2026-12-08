@@ -1,5 +1,7 @@
 #' List \code{ciftiTools} options
 #' 
+#' List the \code{ciftiTools} options, their current values, and descriptions.
+#' 
 #' @return \code{data.frame} describing the options
 #' 
 #' @export 
@@ -65,7 +67,7 @@ ciftiTools.checkOption <- function(opt, val=NULL){
 #' @param opt The option. 
 #' @param val The value to set the option as.
 #'
-#' @return The new value, \code{val}
+#' @return A named list with the new option value, invisibly
 #' 
 #' @export
 #'
@@ -85,7 +87,7 @@ ciftiTools.setOption <- function(opt, val) {
 #'
 #' @param opt The option.
 #'
-#' @return The value, \code{val}
+#' @return The value of the option
 #' 
 #' @export
 #'

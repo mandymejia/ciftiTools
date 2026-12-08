@@ -7,26 +7,26 @@
 #'  \eqn{V} vectors.
 #' @param gifti_fname Where to write the GIFTI file.
 #' @param hemisphere \code{"left"} (default) or \code{"right"}. Ignored if
-#'  \code{data} is already a \code{"gifti"} object.
+#'  \code{x} is already a \code{"gifti"} object.
 #' @param intent "NIFTI_INTENT_*". \code{NULL} (default) will use
-#'  metadata if \code{data} is a \code{"gifti"} object, or "NONE" if it cannot be
-#'  inferred. If not \code{NULL} and \code{data} is a \code{"gifti"} object, it will
+#'  metadata if \code{x} is a \code{"gifti"} object, or "NONE" if it cannot be
+#'  inferred. If not \code{NULL} and \code{x} is a \code{"gifti"} object, it will
 #'  overwrite the existing intent. See
-#'  https://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/group__NIFTI1__INTENT__CODES.html/document_view .
-#' @param data_type the type of \code{data}:
+#'  https://nifti.nimh.nih.gov/nifti-1/documentation/nifti1fields/nifti1fields_pages/group__NIFTI1__INTENT__CODES.html.
+#' @param data_type the type of \code{x}:
 #'  "NIFTI_TYPE_*" where * is "INT32" or "FLOAT32". If \code{NULL} (default), the
-#'  data type will be inferred. If not \code{NULL} and \code{data} is a
+#'  data type will be inferred. If not \code{NULL} and \code{x} is a
 #'  \code{"gifti"} object, it will overwrite the existing data type.
 #' @param encoding One of "ASCII", "Base64Binary", or "GZipBase64Binary". If
-#'  \code{NULL} (default), will use the metadata if \code{data} is a GIFTI object,
+#'  \code{NULL} (default), will use the metadata if \code{x} is a GIFTI object,
 #'  or "ASCII" if the \code{data_type} is "NIFTI_TYPE_INT32" and
 #'  "GZipBase64Binary" if the \code{data_type} is "NIFTI_TYPE_FLOAT32". If not
-#'  \code{NULL} and \code{data} is a \code{"gifti"} object, it will overwrite the
-#'  existing data type.
-#' @param endian "LittleEndian" (default) or "BigEndian". If \code{data} is a
+#'  \code{NULL} and \code{x} is a \code{"gifti"} object, it will overwrite the
+#'  existing encoding.
+#' @param endian "LittleEndian" (default) or "BigEndian". If \code{x} is a
 #'  \code{"gifti"} object, it will overwrite the existing endian.
-#' @param col_names The names of each data column in \code{gii} (or entries in
-#'  \code{gii$data}).
+#' @param col_names The names of each data column in \code{x} (or entries in
+#'  \code{x$data}).
 #' @param label_table A data.frame with labels along rows. The row names should
 #'  be the label names. The column names should be among: "Key", "Red", "Green",
 #'  "Blue", and "Alpha". The "Key" column is required whereas the others are
@@ -156,13 +156,13 @@ write_metric_gifti <- function(
 #' @param x A \code{"surf"} object, an object from \code{gifti::readgii}, or a
 #'  list with elements "pointset" and "triangle".
 #' @param gifti_fname Where to write the GIFTI file.
-#' @param hemisphere "left" (default) or "right". Ignored if \code{data} is already
+#' @param hemisphere "left" (default) or "right". Ignored if \code{x} is already
 #'  a "gifti" object, or if it is a \code{"surf"} object with the hemisphere metadata
 #'  already specified.
 #' @param encoding A length-2 vector with elements chosen among "ASCII",
 #'  "Base64Binary", and "GZipBase64Binary". If \code{NULL} (default), will use
-#'  the metadata if \code{data} is a "gifti" object, or "GZipBase64Binary" for the
-#'  "pointset" and "ASCII" for the "triangles" if \code{data} is not already
+#'  the metadata if \code{x} is a "gifti" object, or "GZipBase64Binary" for the
+#'  "pointset" and "ASCII" for the "triangle" if \code{x} is not already
 #'  a GIFTI.
 #' @param endian "LittleEndian" (default) or "BigEndian".
 #'

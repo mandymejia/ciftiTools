@@ -12,13 +12,15 @@ expect_equal_xifti(xii1, xii2)
 \item{xii2}{The second \code{"xifti"}}
 }
 \value{
-\code{TRUE}, invisibly
+The value of the last \code{testthat} expectation, invisibly
 }
 \description{
 Raise an error if the \code{"xifti"}s do not match.
 }
 \details{
 \code{cifti$intent} is only compared if it
-exists for both files. \code{cifti$brainstructures} and \code{cifti$misc} are not compared.
+exists for both files. \code{cifti$brainstructures}, \code{cifti$misc},
+the time metadata (dtseries), the subcortical transformation matrix, and
+the surfaces are not compared.
 }
 \keyword{internal}

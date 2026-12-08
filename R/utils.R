@@ -7,8 +7,8 @@
 #'  \code{NULL} (default) to not append any directory, leaving \code{path}
 #'  unchanged.
 #' @param mode The mode for \code{\link{file.access}} to verify existence,
-#'  writing permission, or reading permission. Use NA (default) to not perform
-#'  any is.
+#'  writing permission, or reading permission. Use \code{NA} (default) to not perform
+#'  any check.
 #'
 #' @return The normalized path, or \code{NULL} if the path was \code{NULL}.
 #'
@@ -151,7 +151,7 @@ merge_kwargs <- function(kwargsA, kwargsB,
 #'
 #' Match each user input to an expected/allowed value. 
 #' 
-#' Raise a warning if either
+#' Raise an error (or warning or message; see \code{fail_action}) if either
 #'  several user inputs match the same expected value, or at least one could not
 #'  be matched to any expected value. \code{ciftiTools} uses this function to
 #'  match keyword arguments for a function call. Another use is to match
@@ -162,8 +162,8 @@ merge_kwargs <- function(kwargsA, kwargsB,
 #' @param expected Character vector of expected/allowed values.
 #' @param fail_action If any value in \code{user} could not be
 #'  matched, or repeated matches occurred, what should happen? Possible values
-#'  are \code{"stop"} (default; raises an error), \code{"warning"}, and
-#'  \code{"nothing"}.
+#'  are \code{"stop"} (default; raises an error), \code{"warning"},
+#'  \code{"message"}, and \code{"nothing"}.
 #' @param user_value_label How to refer to the user input in a stop or warning
 #'  message. If \code{NULL}, no label is used.
 #'

@@ -72,7 +72,7 @@ separate_cifti_wrapper <- function(
 #'
 #' @param bs_present The brain structures actually present in the CIFTI or
 #'  \code{"xifti"} object.
-#' @param intent 3002 (default), 3006, or 3007
+#' @param intent 3002, 3006 (default), or 3007
 #' @param brainstructures What brain structure(s) to write: \code{"left"} cortex, 
 #'  \code{"right"} cortex, and/or \code{"subcortical"} structures. Can also be 
 #'  \code{"existing"} (default) to write out all existing brain structures.
@@ -85,7 +85,7 @@ separate_cifti_wrapper <- function(
 #'  use "label".
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
-#'  \code{"*[L/R].\[func/label\].gii"}, where * is the file name component of
+#'  \code{"*[L/R].[func/label].gii"}, where * is the file name component of
 #'  \code{cifti_fname}.
 #' @param ROIcortexL_fname,ROIcortexR_fname (Optional) GIFTI file names
 #'  (*.\[func/label\].gii) to save the \[left/right\] cortex ROI to.
@@ -93,7 +93,7 @@ separate_cifti_wrapper <- function(
 #'  use "label".
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
-#'  \code{"*ROI_[L/R].\[func/label\].gii"}, where * is the file name component of
+#'  \code{"*ROI_[L/R].[func/label].gii"}, where * is the file name component of
 #'  \code{cifti_fname}.
 #'
 #'  The cortical ROIs typically represent the medial wall
@@ -288,7 +288,7 @@ separate_cifti_files <- function(
 #'
 #' Time unit, start, and step (dtseries files) will not be written to the GIFTI/NIFTIs.
 #'  Column names (dscalar files) will not be written to the GIFTIs, as well as label
-#'  names and colors (dlabel files). (Haven't checked the NIFTIs yet.)
+#'  names and colors (dlabel files).
 #'
 #'  ROI/medial wall behavior: If there are 32k vertices in the left cortex with
 #'  3k representing the medial wall, then both \code{cortexL_fname} and

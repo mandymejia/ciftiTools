@@ -7,9 +7,9 @@
 substructure_table()
 }
 \value{
-A data.frame with each substructure along the rows. The first
-column gives the CIFTI format name and the second column gives the
-\code{ciftiTools} name.
+A data.frame with each substructure along the rows. The columns
+are \code{Original_Name} (the CIFTI format name), \code{ciftiTools_Name},
+and \code{Index}.
 }
 \description{
 Table of labels for cortex hemispheres (left and right) and subcortical

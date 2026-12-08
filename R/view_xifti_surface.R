@@ -211,8 +211,8 @@ view_xifti_surface.mesh_val <- function(xifti, surfL, surfR, hemisphere, idx, ma
 #'
 #' See \code{\link{view_xifti_surface}} for details.
 #'
-#' @param hemisphere,values,idx idx see \code{\link{view_xifti_surface}}
-#' @param colors,color_mode,zlim, digits see
+#' @param hemisphere,values,idx see \code{\link{view_xifti_surface}}
+#' @param colors,color_mode,zlim,digits see
 #'  \code{\link{view_xifti_surface}}
 #' @param xifti_meta \code{xifti$meta}
 #' @param surfL,surfR see \code{\link{view_xifti_surface}}
@@ -457,7 +457,7 @@ view_xifti_surface.draw_mesh <- function(
 
 #' View cortical surface data in a \code{"xifti"}
 #'
-#' Visualize \code{"xifti"} cortical data using an interactive Open GL window
+#' Visualize \code{"xifti"} cortical data using an interactive OpenGL window
 #'  or htmlwidget made with \code{rgl}. The \code{rmarkdown} package is
 #'  required for the htmlwidget functionality.
 #'
@@ -466,7 +466,7 @@ view_xifti_surface.draw_mesh <- function(
 #'
 #' @inheritParams xifti_Param
 #' @param surfL,surfR (Optional) The brain surface model to use. Each can be a
-#'  \code{"surf"} object, any valid argument to \code{\link{read_surf}} , or one
+#'  \code{"surf"} object, any valid argument to \code{\link{read_surf}}, or one
 #'  of \code{"very inflated"}, \code{"inflated"}, or \code{"midthickness"}. If
 #'  provided, it will override \code{xifti$surf$cortex_left} or
 #'  \code{xifti$surf$cortex_right} if it exists. Leave as \code{NULL} (default)
@@ -476,9 +476,10 @@ view_xifti_surface.draw_mesh <- function(
 #' @param color_mode (Optional) \code{"sequential"}, \code{"qualitative"},
 #'  \code{"diverging"}, or \code{"auto"} (default). Auto mode will use the
 #'  qualitative color mode if the \code{"xifti"} object represents a .dlabel
-#'  CIFTI (intent 3007). Otherwise, it will use the diverging mode if the data
-#'  contains both positive and negative values, and the sequential mode if the
-#'  data contains >90\% positive or >90\% negative values. See
+#'  CIFTI (intent 3007). Otherwise, it will use the diverging mode if the 5th
+#'  percentile of the data is negative and the 95th percentile is positive, and
+#'  the sequential mode if not (i.e. if at least 95\% of the values are
+#'  non-negative, or at least 95\% are non-positive). See
 #'  \code{\link{make_color_pal}} for more details.
 #' @param zlim (Optional) Controls the mapping of values to each
 #'  color in \code{colors}. If the length is longer than
@@ -502,16 +503,19 @@ view_xifti_surface.draw_mesh <- function(
 #'  a widget must be used since a single OpenGL window cannot show multiple
 #'  indexes. A slider will be added to the widget to control what time/column
 #'  is being displayed.
-#' @param hemisphere Which brain cortex to display: "both" (default), "left",
-#'  or "right". Each will be plotted in a separate panel column.
+#' @param hemisphere Which brain cortex to display: \code{"both"},
+#'  \code{"left"}, or \code{"right"}. Each will be plotted in a separate panel
+#'  column.
 #'
 #'  If a brain cortex is requested but no surface is available, a default
 #'  inflated surface will be used.
 #'
-#'  This argument can also be \code{NULL} (default). In this case, the default
-#'  inflated surface included with \code{ciftiTools} will be used for each
-#'  cortex with data (i.e. if \code{xifti$data$cortex_left} and/or
-#'  \code{xifti$data$cortex_right} exist).
+#'  This argument can also be \code{NULL} (default). In this case, each cortex
+#'  with a surface (from \code{surfL}/\code{surfR} or \code{xifti$surf}) or with
+#'  data (i.e. if \code{xifti$data$cortex_left} and/or
+#'  \code{xifti$data$cortex_right} exist) will be displayed; the default
+#'  inflated surface included with \code{ciftiTools} will be used for a cortex
+#'  with data but no surface.
 #'
 #'  Surfaces without data will be colored white.
 #' @param together Only applies if saving image files (\code{!isFALSE(fname)}).
@@ -547,8 +551,8 @@ view_xifti_surface.draw_mesh <- function(
 #'  for each \code{idx} only one legend is written even if \code{length(idx)>1}.
 #'  This argument can be \code{NULL} to not save the legend, an exact file
 #'  path, or a length-one character vector with "\[fname\]" in it, which will
-#'  name the legend based on \code{fname\[1\]}. For example, if \code{fname\[1\]}
-#'  is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"\[fname\]_legend"}
+#'  name the legend based on \code{fname[1]}. For example, if \code{fname[1]}
+#'  is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"}
 #'  (default), then the legend plot will be saved to \code{"plots/my_cifti_legend.png"}.
 #' @param legend_ncol Number of columns in color legend. If
 #'  \code{NULL} (default), use 10 entries per row. Only applies if the color
@@ -558,8 +562,9 @@ view_xifti_surface.draw_mesh <- function(
 #'  viewed. Only applies if the color legend is used (qualitative data).
 #' @param legend_embed Should the colorbar be embedded in the plot?
 #'  It will be positioned in the bottom-left corner, in a separate subplot
-#'  with 1/4 the height of the brain cortex subplots. Default: \code{TRUE}.
-#'  If \code{FALSE}, print/save it separately instead.
+#'  with 1/4 the height of the brain cortex subplots. Default: \code{NULL},
+#'  which is treated as \code{TRUE} for the color bar. If \code{FALSE},
+#'  print/save it separately instead.
 #'
 #'  Only applies if the color bar is used (sequential or diverging data)
 #'  or if \code{"leg" \%in\% together}. Otherwise the color legend
@@ -582,8 +587,8 @@ view_xifti_surface.draw_mesh <- function(
 #' @return If a png or html file(s) were written, the names of the files for
 #'  each index (and color legend if applicable) will be returned. Otherwise,
 #'  the widget itself is returned if a widget was used, and the rgl object IDs
-#'  are returned if an Open GL window was used. The rgl object IDs are useful
-#'  for further programmatic manipulation of the Open GL window.
+#'  are returned if an OpenGL window was used. The rgl object IDs are useful
+#'  for further programmatic manipulation of the OpenGL window.
 #'
 #' @importFrom grDevices dev.list dev.off png rgb
 #' @importFrom stats quantile

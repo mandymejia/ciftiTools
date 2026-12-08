@@ -10,5 +10,5 @@ ciftiTools.listOptions()
 \code{data.frame} describing the options
 }
 \description{
-List \code{ciftiTools} options
+List the \code{ciftiTools} options, their current values, and descriptions.
 }

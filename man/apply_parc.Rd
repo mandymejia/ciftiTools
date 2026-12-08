@@ -20,16 +20,17 @@ parcel.}
 \item{parc}{The \code{"xifti"} "dlabel" parcellation. Each parcel is defined
 by a unique key in the label table. If there are multiple columns, only the
 first column will be used. Alternatively, \code{parc} can just be a vector
-of keys whose length is the number of data locations in \code{"xii"}.}
+of keys whose length is the number of data locations in \code{xii}.}
 
 \item{FUN}{A function that takes as input an \eqn{M \times N} matrix (\eqn{M}
 locations in a given parcel, and \eqn{N} measurements/columns in \code{xii})
 and outputs a constant-sized (\eqn{Q}) numeric vector. Default:
 \code{colMeans}, which will give the average timeseries of each parcel.
-If \code{xii} has time-series data, using \code{cor} on the result of
-\code{apply_parc} with \code{FUN=mean} will yield functional connectivity.}
+If \code{xii} has time-series data, using \code{cor} on the transpose of
+the result of \code{apply_parc} with \code{FUN=colMeans} will yield
+functional connectivity.}
 
-\item{mwall_value}{If there is a medial wall in \code{xii}, what should value
+\item{mwall_value}{If there is a medial wall in \code{xii}, what value
 should medial wall locations be replaced with prior to calculation?
 Default: \code{NA}.}
 
@@ -37,13 +38,14 @@ Default: \code{NA}.}
 parcel, or a \code{"xifti"} object where each location's value is the value
 of its corresponding parcel?}
 
-\item{...}{Additional arguments to \code{FUN}, e.g. \code{na.rm=TRUE}.
-Ignored if \code{FUN=="quick_mean"}.}
+\item{...}{Additional arguments to \code{FUN}, e.g. \code{na.rm=TRUE}.}
 }
 \value{
-A \eqn{P \times Q} matrix, where \eqn{P} is the number of parcels and
-\eqn{Q} is the length of the output of \code{FUN}. (For \code{mean},
-\eqn{Q = 1}).
+If \code{return_as} is \code{"matrix"}, a \eqn{P \times Q} matrix,
+where \eqn{P} is the number of parcels and \eqn{Q} is the length of the
+output of \code{FUN}. (For \code{colMeans}, \eqn{Q} is the number of columns
+in \code{xii}.) If \code{return_as} is \code{"xifti"}, a \code{"xifti"}
+object where each location's value is the value of its parcel.
 }
 \description{
 Apply a function across all locations in each parcel, for a pair of data and
@@ -65,6 +67,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

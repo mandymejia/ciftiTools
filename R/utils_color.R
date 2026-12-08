@@ -8,7 +8,7 @@
 #'
 #' @param min The minimum value for the color mapping. As in the original
 #'  palette, the last color (aqua) is actually placed at the bottom .5\% between
-#'  the minimum and maximum. Default: \code{0}
+#'  the minimum and maximum. Default: \code{0}.
 #' @param max The maximum value for the color mapping. If this value is lower
 #'  than the minimum, the color mapping will be reversed. If this is equal to
 #'  the minimum, a palette with only the color black will be returned.
@@ -109,12 +109,12 @@ ROY_BIG_BL <- function(min=0, max=1, mid=NULL, half=NULL, pos_half=FALSE) {
   RBB[order(value),]
 }
 
-#' Make a color palette.
+#' Make a color palette
 #'
 #' Control the mapping of values to colors with \code{colors},
 #'  \code{color_mode}, and \code{zlim}.
 #'
-#' There are three kinds of arguments for \code{colors}: \code{"ROY_BIG_BL"},
+#' There are four kinds of arguments for \code{colors}: \code{"ROY_BIG_BL"},
 #'  the name of a ColorBrewer palette (see \code{RColorBrewer::brewer.pal.info}
 #'  and colorbrewer2.org), the name of a viridisLite palette, or a character
 #'  vector of color names.
@@ -135,7 +135,7 @@ ROY_BIG_BL <- function(min=0, max=1, mid=NULL, half=NULL, pos_half=FALSE) {
 #'    reverse the color scale. (Note that the second half, black --> red -->
 #'    yellow, is used by default. To use the negative half specify
 #'    \code{colors=="ROY_BIG_BL_neg"} instead. It will also be used automatically
-#'    by \code{xifti_read_surface} when the data range is negative.)
+#'    by \code{view_xifti_surface} when the data range is negative.)
 #'    \code{zlim} can also be length 10, in which case each value corresponds to
 #'    the position of an individual color in the half palette.
 #'  }
@@ -408,6 +408,8 @@ make_color_pal <- function(
   pal
 }
 
+#' Expand a color palette
+#'
 #' Interpolates between entries in the input palette to make a larger palette
 #'  with COLOR_RES entries.
 #'

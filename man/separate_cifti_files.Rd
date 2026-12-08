@@ -23,7 +23,7 @@ separate_cifti_files(
 \item{bs_present}{The brain structures actually present in the CIFTI or
 \code{"xifti"} object.}
 
-\item{intent}{3002 (default), 3006, or 3007}
+\item{intent}{3002, 3006 (default), or 3007}
 
 \item{brainstructures}{What brain structure(s) to write: \code{"left"} cortex,
 \code{"right"} cortex, and/or \code{"subcortical"} structures. Can also be
@@ -35,7 +35,7 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*[L/R].\[func/label\].gii"}, where * is the file name component of
+\code{"*[L/R].[func/label].gii"}, where * is the file name component of
 \code{cifti_fname}.}
 
 \item{subcortVol_fname, subcortLabs_fname}{(Optional) NIFTI file names to save
@@ -55,7 +55,7 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*ROI_[L/R].\[func/label\].gii"}, where * is the file name component of
+\code{"*ROI_[L/R].[func/label].gii"}, where * is the file name component of
 \code{cifti_fname}.
 
 The cortical ROIs typically represent the medial wall

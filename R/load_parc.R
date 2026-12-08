@@ -5,12 +5,12 @@
 #' When using these parcellations, please cite the corresponding paper(s):
 #'
 #'  \enumerate{
-#'    \item{Yeo, B. T. T. et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. J Neurophysiol 106, 1125-1165 (2011).}
-#'    \item{Schaefer, A. et al. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cereb Cortex 28, 3095-3114 (2018).}
-#'    \item{Kong, R. et al. Individual-Specific Areal-Level Parcellations Improve Functional Connectivity Prediction of Behavior. Cerebral Cortex (2021+) doi:10.1093/cercor/bhab101.}
+#'    \item Yeo, B. T. T. et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. J Neurophysiol 106, 1125-1165 (2011).
+#'    \item Schaefer, A. et al. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cereb Cortex 28, 3095-3114 (2018).
+#'    \item Kong, R. et al. Individual-Specific Areal-Level Parcellations Improve Functional Connectivity Prediction of Behavior. Cereb Cortex 31, 4477-4500 (2021). doi:10.1093/cercor/bhab101.
 #'  }
 #'
-#'  Note that the Schaefer parcels have been matched to networks from Kong (2021+).
+#'  Note that the Schaefer parcels have been matched to networks from Kong (2021).
 #' 
 #' @param name The name of the parcellation to load:
 #'  \describe{
@@ -20,16 +20,17 @@
 #'    \item{\code{"Yeo_7"}:}{   (2011) 7 networks based on fcMRI clustering. Networks are further divided into 51 components.}
 #'    \item{\code{"Yeo_17"}:}{   (2011) 17 networks based on fcMRI clustering. Networks are further divided into 114 components.}
 #'  }
-#' 
+#'  Default: \code{"Schaefer_100"}.
+#'
 # @param map Schaefer parcels have been matched to networks from Yeo (2011) and
 #  Kong (2022). Available choices depend on the parcellation:
 #  \describe{
 #    \item{\code{"Schaefer_*"}:}{   \code{"Yeo_7"}, \code{"Yeo_17",} or \code{"Kong_17"}}
 #    \item{\code{"Yeo_*"}:}{   None available (this argument must be \code{NULL})}
 #  }
-#'  \code{NULL} (default) will load the first choice, where applicable. This
-#'  argument will affect the indices, colors, and names of each parcel, but not
-#'  the parcel boundaries.
+#  \code{NULL} (default) will load the first choice, where applicable. This
+#  argument will affect the indices, colors, and names of each parcel, but not
+#  the parcel boundaries.
 #'
 #' @return The parcellation as a dlabel \code{"xifti"} with one column. Each key
 #'  represents one unique parcel.

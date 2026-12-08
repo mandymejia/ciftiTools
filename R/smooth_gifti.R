@@ -5,10 +5,11 @@
 #'
 #' @param original_fname The GIFTI file to smooth.
 #' @param target_fname Where to save the smoothed file.
-#' @param surf_fname Surface GIFTI files cortical surface along which to smooth. 
-#'  If not provided, the midthickness surfaces will be used.
+#' @param surf_fname Surface GIFTI file for the cortical surface along which
+#'  to smooth. If not provided, the midthickness surface for \code{hemisphere}
+#'  will be used.
 #' @param surf_FWHM The full width at half maximum (FWHM) parameter
-#'  for the gaussian surface smoothing kernel, in mm. Default: \code{5}
+#'  for the Gaussian surface smoothing kernel, in mm. Default: \code{5}.
 #' @param hemisphere The cortex hemisphere: \code{"left"} or \code{"right"}.
 #'  Only used if \code{surf_fname} is \code{NULL}.
 #' @param ROI_fname The ROI to limit smoothing to, as a metric file. This is

@@ -1,16 +1,16 @@
 # 22.0
 
-* `write_nifti` patch for 4D inputs
+* `write_subcort_nifti` patch for 4D inputs
 * `view_xifti_surface` patch for `isTRUE(together)`
 * README updated with new XQuartz / Tahoe info
 * Continuous Integration fix
 
 # 21.0
 
-* Use widgets and Chromium on Tahoe, to work around broken Open GL windows.
+* Use widgets and Chromium on Tahoe, to work around broken OpenGL windows.
 * Use midthickness surfaces for smoothing as default! Rather than inflated.
 
-# 20.0 
+# 20.0
 
 * `load_surf`: Note that the surfaces are fs_LR
 * `add_surf`: Document ability to accept fs_LR surface names
@@ -75,7 +75,7 @@ Changes to existing functions:
 * `convert_xifti`, `convert_to_dlabel`: arguments related to levels & labels have been renamed to match `factor` more closely.
 * `separate_cifti` and `write_xifti2`: now require users to provide either the `write_dir` argument, or file names for each desired output file. This gives users more flexibility to control which files are written. 
 * `view_xifti` qualitative color legend: add black outline.
-* `view_xifti`, `view_volume`: print out indices of the selected subcortical slices.
+* `view_xifti`, `view_xifti_volume`: print out indices of the selected subcortical slices.
 * `unmask_subcortex`: now expects `xifti` input. If necessary, use the internal function `ciftiTools:::unvec_vol` to unmask a numeric matrix directly.
 
 Bug fixes:

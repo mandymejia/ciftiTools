@@ -23,7 +23,7 @@ cortex, respectively), with 0 representing out-of-mask voxels if a NIFTI or
 \item{mask}{is a NIFTI file path or logical 3D data array (\eqn{i \times j \times k}) where \code{TRUE}
 values indicate subcortical voxels (in-mask). If it is not provided, the
 mask will be inferred from voxels with labels \code{0} or \code{NA} in
-\code{subcortLabs}. If \code{subcortLabs} are vectorized and \code{subcortMask}
+\code{labs}. If \code{labs} are vectorized and \code{mask}
 is not provided, the mask cannot be inferred so an error will occur.}
 
 \item{idx}{Only applies if \code{vol} is a NIFTI file path. This is a numeric
@@ -58,27 +58,28 @@ To read in the labels as the primary data, use the labels NIFTI for both
 \code{xifti$meta$subcort$labels} is a factor with the following levels:
 
 \enumerate{
-\item{Cortex-L}
-\item{Cortex-R}
-\item{Accumbens-L}
-\item{Accumbens-R}
-\item{Amygdala-L}
-\item{Amygdala-R}
-\item{Brain Stem}
-\item{Caudate-L}
-\item{Caudate-R}
-\item{Cerebellum-L}
-\item{Cerebellum-R}
-\item{Diencephalon-L}
-\item{Diencephalon-R}
-\item{Hippocampus-L}
-\item{Hippocampus-R}
-\item{Pallidum-L}
-\item{Pallidum-R}
-\item{Putamen-L}
-\item{Putamen-R}
-\item{Thalamus-L}
-\item{Thalamus-R}
+\item Cortex-L
+\item Cortex-R
+\item Accumbens-L
+\item Accumbens-R
+\item Amygdala-L
+\item Amygdala-R
+\item Brain Stem
+\item Caudate-L
+\item Caudate-R
+\item Cerebellum-L
+\item Cerebellum-R
+\item Diencephalon-L
+\item Diencephalon-R
+\item Hippocampus-L
+\item Hippocampus-R
+\item Pallidum-L
+\item Pallidum-R
+\item Putamen-L
+\item Putamen-R
+\item Thalamus-L
+\item Thalamus-R
+\item Other
 }
 
 These correspond to the same structures as given by

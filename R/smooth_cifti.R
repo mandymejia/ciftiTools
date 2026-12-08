@@ -7,12 +7,13 @@
 #'  Unless the label values were ordinal, this is probably not desired so a
 #'  warning will be printed.
 #'
-#'  Can accept a \code{"xifti"} object as well as a path to a CIFTI-file.
+#'  Can accept a \code{"xifti"} object as well as a path to a CIFTI file.
 #'
-#'  Surfaces are required for each hemisphere in the CIFTI. If they are not
-#'  provided, the midthickness surfaces will be used.
+#'  A surface is needed for each hemisphere in the CIFTI. If they are not
+#'  provided in \code{surf[L/R]_fname} or in \code{x}, the midthickness surfaces
+#'  will be used.
 #'
-#'  Conversion for sigma: \eqn{\sigma \times 2 \times \sqrt(2 \times \log(2)) = FWHM}
+#'  Conversion for sigma: \eqn{\sigma \times 2 \times \sqrt{2 \times \log(2)} = FWHM}
 #'
 #' @param x The CIFTI file name or \code{"xifti"} object to smooth.
 #' @param cifti_target_fname File name for the smoothed CIFTI. If
@@ -20,10 +21,10 @@
 #'  directory if \code{x} was a CIFTI file, and in a temporary directory if
 #'  \code{x} was a \code{"xifti"} object.
 #' @param surf_FWHM,vol_FWHM The full width at half maximum (FWHM) parameter
-#'  for the gaussian surface or volume smoothing kernel, in mm. Default: \code{5}
+#'  for the Gaussian surface or volume smoothing kernel, in mm. Default: \code{5}
 #'  for cortex (surface) and \code{3} for subcortex (volume).
-#' @param surfL_fname,surfR_fname (Required if the corresponding cortex is
-#'  present) Surface GIFTI files for the left and right cortical surfaces. If
+#' @param surfL_fname,surfR_fname (Optional) Surface GIFTI files for the left
+#'  and right cortical surfaces. If
 #'  not provided, the surfaces in \code{x} are used, but if those are also not
 #'  present, the midthickness surfaces will be used.
 #' @param cerebellum_fname (Optional) Surface GIFTI file for the cerebellar surface

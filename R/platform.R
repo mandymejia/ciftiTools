@@ -75,7 +75,8 @@ web_render_notice <- function() {
   )
 )
 
-#' Run every override whose `when` matches the host.
+#' Run every override whose `when` matches the host
+#'
 #' Errors inside `apply` become warnings so a bad override can't block attach.
 #' @keywords internal
 apply_platform_overrides <- function() {

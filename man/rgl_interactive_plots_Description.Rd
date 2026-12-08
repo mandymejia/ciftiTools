@@ -9,10 +9,10 @@ Navigating and Embedding the Interactive Plots
 \section{Navigating and Embedding the Interactive Plots}{
 
 
-To navigate the interactive Open GL window and html widget, left click and
+To navigate the interactive OpenGL window and htmlwidget, left click and
 drag the cursor to rotate the meshes. Use the scroll wheel or right click
 and drag to zoom. Press the scroll wheel and drag to change the field-of-view.
-For Open GL windows, execute
+For OpenGL windows, execute
 \code{\link[rgl]{snapshot3d}} to save the current window as a .png file,
 \code{\link[rgl:open3d]{close3d}} to close the window, and
 \code{\link[rgl:viewpoint]{view3d}} to programmatically control the

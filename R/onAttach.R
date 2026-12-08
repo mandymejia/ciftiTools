@@ -1,6 +1,6 @@
 #' Message on attach
 #' 
-#' Direct user to indicate Connectome Workbench path and check gifti package version.
+#' Direct user to indicate Connectome Workbench path.
 #'
 #' @param ... Not used
 #' 

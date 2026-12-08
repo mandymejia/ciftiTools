@@ -29,7 +29,7 @@ Additional metadata depends on the type of CIFTI file:
 \item{names:}{   Name of each data column}
 }
 }
-\item{"dlabels"}{
+\item{"dlabel"}{
 \describe{
 \item{names:}{   Name of each data column}
 \item{labels:}{

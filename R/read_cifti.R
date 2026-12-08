@@ -3,10 +3,10 @@
 #' Read in a CIFTI file as a \code{"xifti"} object.
 #' 
 #' First, metadata is obtained with \code{\link{info_cifti}}. Then, if no 
-#'  resampling is requested, the \code{-cifti-convert -to-gifti-ext} Workbench 
-#'  Command is used to "flatten" the data and save it as a metric or label GIFTI 
+#'  resampling is requested, the \code{-cifti-convert -to-gifti-ext} Workbench
+#'  command is used to "flatten" the data and save it as a metric or label GIFTI 
 #'  file, which is read in and separated by brainstructure according to the metadata 
-#'  (\code{\link{read_cifti_convert}}). Otherwise, if sampling is requested, 
+#'  (\code{\link{read_cifti_convert}}). Otherwise, if resampling is requested, 
 #'  then the CIFTI is separated into its GIFTI and NIFTI components, resampled,
 #'  and then re-assembled (\code{\link{read_cifti_separate}}). The former is
 #'  much faster for large CIFTI files, so the latter is only used when necessary

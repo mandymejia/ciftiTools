@@ -24,7 +24,7 @@ smoothCIfTI(
   x,
   cifti_target_fname = NULL,
   surf_FWHM = 5,
-  vol_FWHM = 5,
+  vol_FWHM = 3,
   surfL_fname = NULL,
   surfR_fname = NULL,
   cerebellum_fname = NULL,
@@ -37,7 +37,7 @@ smoothcii(
   x,
   cifti_target_fname = NULL,
   surf_FWHM = 5,
-  vol_FWHM = 5,
+  vol_FWHM = 3,
   surfL_fname = NULL,
   surfR_fname = NULL,
   cerebellum_fname = NULL,
@@ -50,7 +50,7 @@ smooth_xifti(
   x,
   cifti_target_fname = NULL,
   surf_FWHM = 5,
-  vol_FWHM = 5,
+  vol_FWHM = 3,
   surfL_fname = NULL,
   surfR_fname = NULL,
   cerebellum_fname = NULL,
@@ -68,11 +68,11 @@ directory if \code{x} was a CIFTI file, and in a temporary directory if
 \code{x} was a \code{"xifti"} object.}
 
 \item{surf_FWHM, vol_FWHM}{The full width at half maximum (FWHM) parameter
-for the gaussian surface or volume smoothing kernel, in mm. Default: \code{5}
+for the Gaussian surface or volume smoothing kernel, in mm. Default: \code{5}
 for cortex (surface) and \code{3} for subcortex (volume).}
 
-\item{surfL_fname, surfR_fname}{(Required if the corresponding cortex is
-present) Surface GIFTI files for the left and right cortical surfaces. If
+\item{surfL_fname, surfR_fname}{(Optional) Surface GIFTI files for the left
+and right cortical surfaces. If
 not provided, the surfaces in \code{x} are used, but if those are also not
 present, the midthickness surfaces will be used.}
 
@@ -97,12 +97,13 @@ to a ".dscalar" file because the values will no longer be integer indices.
 Unless the label values were ordinal, this is probably not desired so a
 warning will be printed.
 
-Can accept a \code{"xifti"} object as well as a path to a CIFTI-file.
+Can accept a \code{"xifti"} object as well as a path to a CIFTI file.
 
-Surfaces are required for each hemisphere in the CIFTI. If they are not
-provided, the midthickness surfaces will be used.
+A surface is needed for each hemisphere in the CIFTI. If they are not
+provided in \code{surf[L/R]_fname} or in \code{x}, the midthickness surfaces
+will be used.
 
-Conversion for sigma: \eqn{\sigma \times 2 \times \sqrt(2 \times \log(2)) = FWHM}
+Conversion for sigma: \eqn{\sigma \times 2 \times \sqrt{2 \times \log(2)} = FWHM}
 }
 \section{Connectome Workbench}{
 
@@ -118,6 +119,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},
@@ -131,7 +134,7 @@ Other manipulating xifti:
 \code{\link[=transform_xifti]{transform_xifti()}}
 
 Other common:
-\code{\link[=is.cifti]{is.cifti()}},
+\code{\link[=is.xifti]{is.xifti()}},
 \code{\link[=read_cifti]{read_cifti()}},
 \code{\link[=resample_cifti]{resample_cifti()}},
 \code{\link[=view_xifti]{view_xifti()}},

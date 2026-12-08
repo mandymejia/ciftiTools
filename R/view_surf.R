@@ -1,15 +1,13 @@
 #' View \code{"surf"} object(s)
 #' 
-#' Visualize one or two \code{"surf"} objects(s), or the \code{"surf"} 
-#'  component(s) in a \code{"xifti"} using an interactive Open GL window
+#' Visualize one or two \code{"surf"} object(s), or the \code{"surf"} 
+#'  component(s) in a \code{"xifti"} using an interactive OpenGL window
 #'  made with \code{rgl}. The \code{rgl} package is required.
 #' 
 #' This function works as a wrapper to \code{\link{view_xifti_surface}}, but 
 #'  some arguments are not applicable (e.g. color scheme and legend). Also, 
 #'  instead of using the \code{hemisphere} argument, name the surface arguments
 #'  \code{surfL} or \code{surfR} (see description for parameter \code{...}).
-#'  Finally, the default value for \code{param} is \code{"surf"}, not 
-#'  \code{"xifti"}.
 #' 
 #' @inheritSection rgl_interactive_plots_Description Navigating and Embedding the Interactive Plots
 #' @inheritSection rgl_static_plots_Description Embedding the Static Plots
@@ -21,7 +19,9 @@
 #'  are unknown, the first will be taken as the left and the second as the
 #'  right. 
 #' @inheritParams surface_plot_Params
-#' 
+#'
+#' @return The return value of \code{\link{view_xifti_surface}}.
+#'
 #' @family visualizing
 #' @family surface-related
 #' @export
@@ -125,12 +125,14 @@ view_surf <- function(
 #' Visualize a single surface
 #' 
 #' @param x A \code{"surf"} object
-#' @param ... Additional arguments to \code{\link{view_xifti_surface}}. But, the
-#'  \code{hemisphere} argument behaves differently: it can be either
-#'  \code{left} or \code{right} to indicate which hemisphere \code{x} 
-#'  represents. It is only used if the \code{"hemisphere"} metadata entry in 
-#'  \code{x} is \code{NULL}. If both the argument and the metadata entry are
-#'  \code{NULL}, the surface will be treated as the left hemisphere.
+#' @param hemisphere \code{"left"} or \code{"right"}, to indicate which
+#'  hemisphere \code{x} represents. It is only used if the \code{"hemisphere"}
+#'  metadata entry in \code{x} is \code{NULL}. If both the argument and the
+#'  metadata entry are \code{NULL} (default), the surface will be treated as the
+#'  left hemisphere.
+#' @param ... Additional arguments to \code{\link{view_surf}}.
+#'
+#' @return The return value of \code{\link{view_surf}}.
 #'
 #' @method plot surf
 #' 

@@ -89,17 +89,17 @@ remap_cifti_wrapper <- function(
 #' Remap CIFTI data between two different spaces, such as between FreeSurfer
 #'  fsaverage group data and fs_LR group data.
 #'
-#'  Can accept a \code{"xifti"} object as well as a path to a CIFTI-file. If
+#'  Can accept a \code{"xifti"} object as well as a path to a CIFTI file. If
 #'  the input \code{"xifti"} object has surface geometry, it will be removed.
 #' 
 #'  This function is in active development: its arguments and behavior may
 #'  change greatly in future versions of the package. 
 #'
-#' @param x The CIFTI file name or \code{"xifti"} object to resample.
-#' @param cifti_target_fname File name for the resampled CIFTI. Will be placed
-#'  in \code{write_dir}. If \code{NULL}, will be written to "resampled.d*.nii".
+#' @param x The CIFTI file name or \code{"xifti"} object to remap.
+#' @param cifti_target_fname File name for the remapped CIFTI. Will be placed
+#'  in \code{write_dir}. If \code{NULL}, will be written to "remapped.d*.nii".
 #'  \code{write_dir} will be appended to the beginning of the path.
-#' @param write_dir Where to write the resampled CIFTI (and surfaces if present.)
+#' @param write_dir Where to write the remapped CIFTI.
 #'  If \code{NULL} (default), will use the current working directory if \code{x}
 #'  was a CIFTI file, and a temporary directory if \code{x} was a \code{"xifti"}
 #'  object.
@@ -118,17 +118,25 @@ remap_cifti_wrapper <- function(
 #' @param areaR_original_fname,areaR_target_fname,sphereR_original_fname,sphereR_target_fname
 #'  See the corresponding arguments for the left cortex.
 #' @param mwall_values If the medial wall locations are not indicated in the
-#'  CIFTI, and if \code{ROIcortexL/R_original_fname} is not provided, then use
-#'  these values to infer the medial wall mask. Default: \code{c(NA, NaN)}. If
+#'  CIFTI, then use these values to infer the medial wall mask. Default: \code{c(NA, NaN)}. If
 #'  \code{NULL}, do not attempt to infer the medial wall.
 #'
 #'  Correctly indicating the medial wall locations is important for remapping,
 #'  because the medial wall mask is taken into account during remapping
 #'  calculations.
 #' @inheritParams verbose_Param_TRUE
-#' 
+#'
+#' @return If \code{x} was a CIFTI file, a named character vector with the path
+#'  to the written CIFTI file (\code{"cifti"}). If \code{x} was a \code{"xifti"}
+#'  object, the remapped \code{"xifti"}.
+#'
 #' @family manipulating xifti
 #' @export
+#'
+#' @section Connectome Workbench:
+#' This function interfaces with the \code{"-metric-resample"} and
+#'  \code{"-label-resample"} Workbench commands, depending on the input.
+#'
 remap_cifti <- function(
   x, cifti_target_fname=NULL,
   remap_method=c("adaptive", "barycentric"),

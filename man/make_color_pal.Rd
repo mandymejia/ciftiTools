@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_color.R
 \name{make_color_pal}
 \alias{make_color_pal}
-\title{Make a color palette.}
+\title{Make a color palette}
 \usage{
 make_color_pal(
   colors = NULL,
@@ -35,7 +35,7 @@ Control the mapping of values to colors with \code{colors},
 \code{color_mode}, and \code{zlim}.
 }
 \details{
-There are three kinds of arguments for \code{colors}: \code{"ROY_BIG_BL"},
+There are four kinds of arguments for \code{colors}: \code{"ROY_BIG_BL"},
 the name of a ColorBrewer palette (see \code{RColorBrewer::brewer.pal.info}
 and colorbrewer2.org), the name of a viridisLite palette, or a character
 vector of color names.
@@ -56,7 +56,7 @@ the lower value will be the minimum. Set \code{zlim[1] > zlim[2]} to
 reverse the color scale. (Note that the second half, black --> red -->
 yellow, is used by default. To use the negative half specify
 \code{colors=="ROY_BIG_BL_neg"} instead. It will also be used automatically
-by \code{xifti_read_surface} when the data range is negative.)
+by \code{view_xifti_surface} when the data range is negative.)
 \code{zlim} can also be length 10, in which case each value corresponds to
 the position of an individual color in the half palette.
 }

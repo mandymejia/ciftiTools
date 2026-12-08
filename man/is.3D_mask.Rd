@@ -2,7 +2,7 @@
 % Please edit documentation in R/is.xifti.R
 \name{is.3D_mask}
 \alias{is.3D_mask}
-\title{Validate a 3d binary mask}
+\title{Validate a 3D binary mask}
 \usage{
 is.3D_mask(x)
 }

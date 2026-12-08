@@ -19,16 +19,20 @@ smooth_gifti(
 smoothGIfTI(
   original_fname,
   target_fname,
-  surf_fname,
+  surf_fname = NULL,
   surf_FWHM = 5,
+  hemisphere = c("left", "right"),
+  ROI_fname = NULL,
   zeroes_as_NA = FALSE
 )
 
 smoothgii(
   original_fname,
   target_fname,
-  surf_fname,
+  surf_fname = NULL,
   surf_FWHM = 5,
+  hemisphere = c("left", "right"),
+  ROI_fname = NULL,
   zeroes_as_NA = FALSE
 )
 }
@@ -37,11 +41,12 @@ smoothgii(
 
 \item{target_fname}{Where to save the smoothed file.}
 
-\item{surf_fname}{Surface GIFTI files cortical surface along which to smooth.
-If not provided, the midthickness surfaces will be used.}
+\item{surf_fname}{Surface GIFTI file for the cortical surface along which
+to smooth. If not provided, the midthickness surface for \code{hemisphere}
+will be used.}
 
 \item{surf_FWHM}{The full width at half maximum (FWHM) parameter
-for the gaussian surface smoothing kernel, in mm. Default: \code{5}}
+for the Gaussian surface smoothing kernel, in mm. Default: \code{5}.}
 
 \item{hemisphere}{The cortex hemisphere: \code{"left"} or \code{"right"}.
 Only used if \code{surf_fname} is \code{NULL}.}

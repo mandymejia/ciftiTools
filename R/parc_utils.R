@@ -9,25 +9,27 @@
 #' @param parc The \code{"xifti"} "dlabel" parcellation. Each parcel is defined
 #'  by a unique key in the label table. If there are multiple columns, only the
 #'  first column will be used. Alternatively, \code{parc} can just be a vector
-#'  of keys whose length is the number of data locations in \code{"xii"}.
+#'  of keys whose length is the number of data locations in \code{xii}.
 #' @param FUN A function that takes as input an \eqn{M \times N} matrix (\eqn{M}
 #'  locations in a given parcel, and \eqn{N} measurements/columns in \code{xii})
 #'  and outputs a constant-sized (\eqn{Q}) numeric vector. Default: 
 #'  \code{colMeans}, which will give the average timeseries of each parcel.
-#'  If \code{xii} has time-series data, using \code{cor} on the result of
-#'  \code{apply_parc} with \code{FUN=mean} will yield functional connectivity.
-#' @param mwall_value If there is a medial wall in \code{xii}, what should value
+#'  If \code{xii} has time-series data, using \code{cor} on the transpose of
+#'  the result of \code{apply_parc} with \code{FUN=colMeans} will yield
+#'  functional connectivity.
+#' @param mwall_value If there is a medial wall in \code{xii}, what value
 #'  should medial wall locations be replaced with prior to calculation?
 #'  Default: \code{NA}.
 #' @param return_as \code{"matrix"} (default) where each row corresponds to a
 #'  parcel, or a \code{"xifti"} object where each location's value is the value
 #'  of its corresponding parcel?
 #' @param ... Additional arguments to \code{FUN}, e.g. \code{na.rm=TRUE}.
-#'  Ignored if \code{FUN=="quick_mean"}.
 #'
-#' @return A \eqn{P \times Q} matrix, where \eqn{P} is the number of parcels and
-#'  \eqn{Q} is the length of the output of \code{FUN}. (For \code{mean},
-#'  \eqn{Q = 1}).
+#' @return If \code{return_as} is \code{"matrix"}, a \eqn{P \times Q} matrix,
+#'  where \eqn{P} is the number of parcels and \eqn{Q} is the length of the
+#'  output of \code{FUN}. (For \code{colMeans}, \eqn{Q} is the number of columns
+#'  in \code{xii}.) If \code{return_as} is \code{"xifti"}, a \code{"xifti"}
+#'  object where each location's value is the value of its parcel.
 #'
 #' @family parcellation-related
 #' @family manipulating xifti
@@ -128,7 +130,7 @@ parc_vals_to_xifti <- function(parc, vals){
 
 #' Make parcellation mean matrix
 #'
-#' Create a matrix that compute the average value for each parcel.
+#' Create a matrix that computes the average value for each parcel.
 #'
 #' From a single-column "dlabel" \code{"xifti"} object, make a \eqn{K \times V}
 #'  matrix where row \eqn{k} is a vector corresponding to the kth Key value,

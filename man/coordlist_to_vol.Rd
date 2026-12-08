@@ -14,7 +14,7 @@ If the fourth column is present, it will be the value used for that voxel.
 If it is absent, the value will be \code{TRUE} or \code{1} if \code{fill}
 is not those values, and \code{FALSE} or \code{0} if \code{fill} is. The
 data type will be the same as that of \code{fill}.
-\code{fill}. The fourth column must be logical or numeric.}
+The fourth column must be logical or numeric.}
 
 \item{fill}{Fill value for the volume. Must be logical or numeric. Default:
 \code{FALSE}.}

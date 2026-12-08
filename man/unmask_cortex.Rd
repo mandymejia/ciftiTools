@@ -9,7 +9,7 @@ unmask_cortex(cortex, mwall, mwall_fill = NA)
 \arguments{
 \item{cortex}{V vertices x T measurements matrix}
 
-\item{mwall}{Logical vector with T \code{TRUE} values.}
+\item{mwall}{Logical vector with V \code{TRUE} values.}
 
 \item{mwall_fill}{The fill value to use for medial wall vertices.}
 }

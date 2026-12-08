@@ -2,8 +2,7 @@
 % Please edit documentation in R/utils_color.R
 \name{expand_color_pal}
 \alias{expand_color_pal}
-\title{Interpolates between entries in the input palette to make a larger palette
-with COLOR_RES entries.}
+\title{Expand a color palette}
 \usage{
 expand_color_pal(pal, COLOR_RES = 255)
 }

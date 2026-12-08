@@ -2,7 +2,7 @@
 % Please edit documentation in R/replace_NA_with_label.R
 \name{replace_NA_with_label}
 \alias{replace_NA_with_label}
-\title{Replace \code{NA} values in dlabel \code{"xifti"} with a new label.}
+\title{Replace \code{NA} values in dlabel \code{"xifti"} with a new label}
 \usage{
 replace_NA_with_label(
   xifti,

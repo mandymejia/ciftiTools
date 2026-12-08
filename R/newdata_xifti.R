@@ -2,7 +2,7 @@
 #'
 #' Replace the data in a \code{"xifti"} with new data from a data matrix.
 #'
-#' If the \code{"xifti"} has \eqn{V} grayordinates and \eqn{T} measurements\,
+#' If the \code{"xifti"} has \eqn{V} grayordinates and \eqn{T} measurements,
 #'  \code{newdata} should be a \eqn{V \times Q} matrix. If \eqn{Q}
 #'  is not equal to \eqn{T}, then any column names or label tables will be
 #'  removed. (A "dlabel" will be converted to a "dscalar".)

@@ -46,10 +46,10 @@ Additional metadata depends on the type of CIFTI file:
 \item{names:}{   Name of each data column}
 }
 }
-\item{"dlabels"}{
+\item{"dlabel"}{
 \describe{
-\item{names:}{(   Names of each data column.)}
-\item{labels:}{(   List of \eqn{L \times 5} data.frames. Row names are the label names. Column names are Key, Red, Green, Blue, and Alpha. List entry names are the names of each data column.)}
+\item{names:}{   Names of each data column.}
+\item{labels:}{   List of \eqn{L \times 5} data.frames. Row names are the label names. Column names are Key, Red, Green, Blue, and Alpha. List entry names are the names of each data column.}
 }
 }
 }
@@ -64,27 +64,28 @@ This function interfaces with the \code{"-nifti-information"} Workbench command.
 \code{xifti$meta$subcort$labels} is a factor with the following levels:
 
 \enumerate{
-\item{Cortex-L}
-\item{Cortex-R}
-\item{Accumbens-L}
-\item{Accumbens-R}
-\item{Amygdala-L}
-\item{Amygdala-R}
-\item{Brain Stem}
-\item{Caudate-L}
-\item{Caudate-R}
-\item{Cerebellum-L}
-\item{Cerebellum-R}
-\item{Diencephalon-L}
-\item{Diencephalon-R}
-\item{Hippocampus-L}
-\item{Hippocampus-R}
-\item{Pallidum-L}
-\item{Pallidum-R}
-\item{Putamen-L}
-\item{Putamen-R}
-\item{Thalamus-L}
-\item{Thalamus-R}
+\item Cortex-L
+\item Cortex-R
+\item Accumbens-L
+\item Accumbens-R
+\item Amygdala-L
+\item Amygdala-R
+\item Brain Stem
+\item Caudate-L
+\item Caudate-R
+\item Cerebellum-L
+\item Cerebellum-R
+\item Diencephalon-L
+\item Diencephalon-R
+\item Hippocampus-L
+\item Hippocampus-R
+\item Pallidum-L
+\item Pallidum-R
+\item Putamen-L
+\item Putamen-R
+\item Thalamus-L
+\item Thalamus-R
+\item Other
 }
 
 These correspond to the same structures as given by

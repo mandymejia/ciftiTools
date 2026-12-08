@@ -10,7 +10,7 @@ set_names_xifti(xifti, names)
 \item{xifti}{A \code{"dscalar"} or \code{"dlabel"} \code{"xifti"} object.}
 
 \item{names}{The new column names, as a character vector with length
-equal to the same number of columns in \code{xifti}.}
+equal to the number of columns in \code{xifti}.}
 }
 \value{
 \code{xifti} with the new column names.
@@ -28,6 +28,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

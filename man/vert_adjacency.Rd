@@ -12,9 +12,9 @@ indices for a given triangular face in the mesh. \eqn{F} is the number of
 faces in the mesh.}
 
 \item{v1, v2}{The first and second set of vertices. These are logical vectors
-the same length as \code{vertices} indicating the vertices in each set.
+with one entry per vertex indicating the vertices in each set.
 If \code{v2} is \code{NULL} (default), set \code{v2} to \code{v1}. Can
-alternatively be a vector if integers corresponding to vertex indices.}
+alternatively be a vector of integers corresponding to vertex indices.}
 }
 \value{
 Adjacency matrix

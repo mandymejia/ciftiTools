@@ -2,7 +2,7 @@
 % Please edit documentation in R/transform_xifti.R
 \name{transform_xifti}
 \alias{transform_xifti}
-\title{Apply a univariate transformation to a \code{"xifti"} or pair of \code{"xifti"}s.}
+\title{Apply a univariate transformation to a \code{"xifti"} or pair of \code{"xifti"}s}
 \usage{
 transform_xifti(xifti, FUN, xifti2 = NULL, idx = NULL, ...)
 }
@@ -14,10 +14,11 @@ a univariate function like \code{log} or \code{sqrt}. If
 \code{xifti2} is provided, it should take in two arguments, like \code{`+`}
 or \code{pmax}.}
 
-\item{xifti2}{The second xifti, if applicable. Otherwise, \code{NULL} (default)}
+\item{xifti2}{The second \code{"xifti"}, if applicable. Otherwise,
+\code{NULL} (default).}
 
 \item{idx}{The column indices for which to apply the transformation.
-If \code{NULL} (default), apply to all columns. If two \code{"xifti"} objects,
+If \code{NULL} (default), apply to all columns. If two \code{"xifti"} objects
 were provided, the values in the first (\code{xifti}) will be retained for columns
 that are not transformed.}
 
@@ -53,6 +54,8 @@ Other manipulating xifti:
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=impute_xifti]{impute_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

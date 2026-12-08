@@ -8,9 +8,9 @@
 #' @param target_fname Where to save the remapped file.
 #' @param hemisphere \code{"left"} (default) or \code{"right"}. An error will
 #'  occur if the hemisphere indicated in the GIFTI metadata does not match.
-#' @param remap_method \code{"adaptive"} (default) or \code{"adaptive"}
+#' @param remap_method \code{"adaptive"} (default) or \code{"barycentric"}
 #'  resampling. These options correspond to the Workbench command options
-#'  \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"}, respectively.
+#'  \code{"ADAP_BARY_AREA"} and \code{"BARYCENTRIC"}, respectively.
 #' 
 #'  For remapping between fs_LR group data and FreeSurfer fsaverage group data, 
 #'  adaptive resampling should be used.

@@ -56,7 +56,7 @@ respectively.
 While adaptive resampling is recommended for metric or label
 data, it requires that \code{area[L/R]_original_fname} be provided.
 
-Note that surfaces will resampled using barycentric resampling regardless of
+Note that surfaces will be resampled using barycentric resampling regardless of
 \code{resamp_method}, because barycentric resampling rather than adaptive
 resampling is recommended for surface data.}
 
@@ -83,7 +83,7 @@ A \code{"xifti"} object. See \code{\link{is.xifti}}.
 }
 \description{
 Read a CIFTI file by writing each component into a GIFTI and NIFTI file
-(\code{\link{separate_cifti}}), optionally resampling the GIFTIs,
+(\code{\link{separate_cifti}}), optionally resampling the GIFTIs
 (\code{\link{resample_gifti}}), and then reading each separated
 component into R (\code{\link{make_xifti}}). Surfaces can also be provided;
 they will be resampled along with the CIFTI for viewing.

@@ -18,7 +18,7 @@
 #'        \item{names:}{   Name of each data column}
 #'      }
 #'    }
-#'    \item{"dlabels"}{
+#'    \item{"dlabel"}{
 #'      \describe{
 #'        \item{names:}{   Name of each data column}
 #'        \item{labels:}{

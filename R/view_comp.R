@@ -53,13 +53,14 @@ crop_image <- function(x, dims=seq(2)){
 #' Requires the following packages: \code{png}, \code{grid}, \code{gridExtra}
 #' 
 #'  How it works: the non-legend images (plots) are composited in a call to 
-#'  \code{grid::arrangeGrob}. If a title or legend exists, it's added to the top and
-#'  bottom, respectively, of the plots after with another call to \code{grid::arangeGrob}.
+#'  \code{gridExtra::arrangeGrob}. If a title or legend exists, it's added to the top and
+#'  bottom, respectively, of the plots afterwards with another call to
+#'  \code{gridExtra::arrangeGrob}.
 #' 
 #' @param img Character vector of paths to images to include. They will be
 #'  arranged by row.  
 #' @param ncol,nrow Control the layout of the composite image. \code{NULL} (default) 
-#'  will use approximately same numbers of rows and columns.
+#'  will use approximately the same number of rows and columns.
 #' @param legend File path to a legend image to add, or \code{NULL} (default)
 #'  to not add a legend.
 #' @param title A length-one character vector to use as the title, or \code{NULL}
@@ -68,14 +69,14 @@ crop_image <- function(x, dims=seq(2)){
 #'  applicable. Specified relative to all the plots, so \code{.1} would
 #'  mean the height is a tenth of the height of all the plots. Default:
 #'  \code{.1} for the title and \code{.3} for the legend.
-#' @param title_fsize Multiplier for font size. Default: \code{5}
+#' @param title_fsize Multiplier for font size. Default: \code{5}.
 #' @param newpage Call \code{grid::grid.newpage} before rendering? 
 #'  Default: \code{is.null(fname)}.
 #' @param fname If \code{NULL} (default), print the result. Otherwise, save to
 #'  a PNG file at this location. Will override \code{newpage} to \code{FALSE}.
 #' @param ... Additional arguments to \code{gridExtra::arrangeGrob}. The
 #'  arguments \code{grobs} and \code{layout_matrix} should be avoided because 
-#'  they are determined based on \code{img}. adjusting \code{widths} may be useful, 
+#'  they are determined based on \code{img}. Adjusting \code{widths} may be useful, 
 #'  e.g. to make the subcortex subplot be less wide than the cortex subplot.
 #'  
 #' @family visualizing

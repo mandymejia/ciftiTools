@@ -15,7 +15,7 @@
 #'  (default), write it in a temporary directory regardless of \code{write_dir}.
 #' @param gifti_fname File path of GIFTI-format data to save the CIFTI as. 
 #'  Should end with ".func.gii" for dscalar and dtseries CIFTI, and ".label.gii"
-#'  for dlabel CIFTI. Default: the CIFTI_fname but with the CIFTI extension
+#'  for dlabel CIFTI. Default: \code{cifti_fname} but with the CIFTI extension
 #'  replaced with the appropriate GIFTI extension.
 #' @inheritParams idx_Param
 #' @param write_dir The directory in which to save the GIFTI, if it is being 

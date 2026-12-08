@@ -2,8 +2,8 @@
 #' 
 #' Apply a many-to-N function (e.g. mean) to the rows or columns of a
 #'  \code{"xifti"}. If applied row-wise, a \code{"xifti"} with N data column(s)
-#'  is returned. (If the \code{"xifti"} had the dlabel intent, and values that 
-#'  are not labels are created, then it is converted to dscalar.) If applied 
+#'  is returned. (It will have the dscalar intent, regardless of the intent of
+#'  the input.) If applied
 #'  column-wise, a numeric matrix with N rows is returned. 
 #'  
 #' For univariate functions, use \code{\link{transform_xifti}} instead. 

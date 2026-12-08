@@ -19,7 +19,7 @@ An integer vector giving the indices of the vertices in the subset.
 }
 \description{
 Get a subset of the mesh vertices that are spatially evenly-sampled, by
-resampling the mesh and choosing the original vertices closest (Euclidian
+resampling the mesh and choosing the original vertices closest (Euclidean
 distance) to the new vertices.
 }
 \seealso{

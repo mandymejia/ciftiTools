@@ -26,7 +26,7 @@ add HCP fs_LR surfaces.}
 (Locations that are \code{TRUE} will be imputed.)
 
 If \code{NULL} (default), will use the mask of locations with at least one
-\code{NA} and \code{NaN} value across the columns of \code{xifti}. The
+\code{NA} or \code{NaN} value across the columns of \code{xifti}. The
 \code{NA} and \code{NaN} locations will be replaced with numeric values
 (except in the case of any voxels with no immediate neighbors).
 
@@ -59,7 +59,7 @@ which already produces very smooth results.}
 
 \item{smooth_args}{List of arguments to \code{\link{smooth_cifti}}. Ignored
 if \code{!smooth}. \code{x} and \code{cifti_target_fname} should not be
-provided: \code{x} will be set to \code{xifti}, and \code{cifti_taget_fname}
+provided: \code{x} will be set to \code{xifti}, and \code{cifti_target_fname}
 will remain \code{NULL}.}
 
 \item{...}{Additional arguments to \code{layerwise_FUN}.}
@@ -80,8 +80,8 @@ any out-of-mask location): above, below, left, right, forward, and back.
 Note that during imputation, locations in \code{mask}, as well as the medial
 wall for the cortex, are temporarily set to \code{NA}.
 
-Note that handling of \code{NA} values and the mask slightly differs from
-the cortex and subcortex. \code{layerwise_FUN} like \code{mean} will behave
+Note that handling of \code{NA} values and the mask differs slightly
+between the cortex and subcortex. \code{layerwise_FUN} like \code{mean} will behave
 similarly, but functions which change depending on the amount of neighbor
 locations with \code{NA} values may differ.
 \code{layerwise_FUN} should handle \code{NA} values accordingly.
@@ -96,6 +96,8 @@ Other manipulating xifti:
 \code{\link[=combine_xifti]{combine_xifti()}},
 \code{\link[=convert_xifti]{convert_xifti()}},
 \code{\link[=merge_xifti]{merge_xifti()}},
+\code{\link[=move_from_mwall]{move_from_mwall()}},
+\code{\link[=move_from_submask]{move_from_submask()}},
 \code{\link[=move_to_mwall]{move_to_mwall()}},
 \code{\link[=move_to_submask]{move_to_submask()}},
 \code{\link[=newdata_xifti]{newdata_xifti()}},

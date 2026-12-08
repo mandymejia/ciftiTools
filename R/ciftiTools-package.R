@@ -1,6 +1,6 @@
 ## usethis namespace: start
 ## usethis namespace: end
-#' ciftiTools: Tools for Reading and Visualizing CIFTI Brain Files
+#' ciftiTools: Tools for Reading, Writing, Viewing and Manipulating CIFTI Files
 #' 
 #' Here are groups of commonly-used functions in \code{ciftiTools}:
 #'

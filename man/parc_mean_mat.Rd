@@ -13,7 +13,7 @@ parc_mean_mat(parc)
 The parcellation matrix
 }
 \description{
-Create a matrix that compute the average value for each parcel.
+Create a matrix that computes the average value for each parcel.
 }
 \details{
 From a single-column "dlabel" \code{"xifti"} object, make a \eqn{K \times V}

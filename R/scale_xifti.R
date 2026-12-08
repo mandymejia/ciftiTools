@@ -1,11 +1,12 @@
-#' Scale CIFTI
+#' Scale a \code{"xifti"}
 #' 
-#' Scale CIFTI data. Similar to \code{\link[base]{scale}}.
+#' Scale the columns of a \code{"xifti"}. Similar to \code{\link[base]{scale}}.
 #' 
 #' @inheritParams xifti_Param
 #' @param center,scale Arguments to \code{\link[base]{scale}}.
 #' 
-#' @return The input \code{"xifti"} with scaled columns.
+#' @return The input \code{"xifti"} with scaled columns. A dlabel
+#'  \code{"xifti"} will be converted to dscalar.
 #' 
 #' @family manipulating xifti
 #' 

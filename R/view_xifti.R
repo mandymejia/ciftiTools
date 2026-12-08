@@ -1,4 +1,4 @@
-#' Ensure `together` has a file to write to.
+#' Ensure `together` has a file to write to
 #'
 #' `together` composites per-idx snapshots into one image, so it requires
 #'  `saving_file = TRUE` (widget = FALSE downstream). When the caller didn't
@@ -32,7 +32,7 @@ resolve_together_fname <- function(together, fname) {
 #' @param xifti_meta \code{xifti$meta}
 #' @param idx The index
 #'
-#' @return The RGL object ID for the title
+#' @return The title text
 #'
 #' @keywords internal
 #'
@@ -465,8 +465,9 @@ view_xifti <- function(xifti, what=NULL, ...) {
 #' S3 method: use \code{view_xifti} to plot a \code{"xifti"} object
 #'
 #' @inheritParams x_Param_xifti
-#' @param ... Additional arguments to \code{\link{view_xifti}}, except
-#'  \code{what}, which will be set to \code{NULL}.
+#' @param ... Additional arguments to \code{\link{view_xifti}}.
+#'
+#' @return The return value of \code{\link{view_xifti}}.
 #'
 #' @method plot xifti
 #'

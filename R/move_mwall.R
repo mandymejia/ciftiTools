@@ -20,7 +20,7 @@
 #' 
 #' @export
 #' 
-#' @seealso move_from_mwall
+#' @seealso \code{\link{move_from_mwall}}
 move_to_mwall <- function(xifti, values=c(NA, NaN), drop=FALSE){
   stopifnot(is.xifti(xifti))
   values <- as.numeric(values)
@@ -90,15 +90,16 @@ move_to_mwall <- function(xifti, values=c(NA, NaN), drop=FALSE){
 #'  all data columns in the \code{"xifti"}. An error will occur if the Key
 #'  already exists for some columns but not others.
 #' 
-#'  Defaults: \code{"Medial_Wall"} for \code{"name"} and white with 0 alpha for
+#'  Defaults: \code{"Medial_Wall"} for \code{name} and white with 0 alpha for
 #'  \code{RGBA}.
 #' 
 #' @return The \code{"xifti"} with re-organized data and medial wall masks
-#' 
+#'
+#' @family manipulating xifti
+#'
 #' @export
-#' 
-#' @seealso move_to_mwall
-#' @seealso unmask_cortex
+#'
+#' @seealso \code{\link{move_to_mwall}}
 move_from_mwall <- function(xifti, value=NA, name="Medial_Wall", RGBA=c(1,1,1,0)){
   stopifnot(is.xifti(xifti))
   value <- as.numeric(value)

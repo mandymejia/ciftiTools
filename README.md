@@ -74,9 +74,9 @@ view_xifti_surface(xii) # or plot(xii)
 
 # Access CIFTI data ---------------------------------------------
 cortexL <- xii$data$cortex_left
-cortexL_mwall <- xii$meta$medial_wall_mask$left
+cortexL_mwall <- xii$meta$cortex$medial_wall_mask$left
 cortexR <- xii$data$cortex_right
-cortexR_mwall <- xii$meta$medial_wall_mask$right
+cortexR_mwall <- xii$meta$cortex$medial_wall_mask$right
 # subcortVol <- xii$data$subcort
 # subcortLabs <- xii$meta$subcort$labels
 # subcortMask <- xii$meta$subcort$mask
@@ -109,7 +109,7 @@ Basics: reading, plotting, writing
 - `ciftiTools.setOption`: Necessary to point to the Connectome Workbench
   each time `ciftiTools` is loaded.
 - `read_cifti`: Read in a CIFTI file as a `"xifti"` object.
-- `view_xifti` Plot the cortex and/or subcortex. Has many options for
+- `view_xifti`: Plot the cortex and/or subcortex. Has many options for
   controlling the visualization.
 - `write_cifti`: Write a `"xifti"` object to a CIFTI file.
 
@@ -308,5 +308,5 @@ Imaging Group
     Cortex from Intrinsic Functional Connectivity MRI. Cereb Cortex 28,
     3095–3114 (2018).
 3.  Kong, R. et al. Individual-Specific Areal-Level Parcellations
-    Improve Functional Connectivity Prediction of Behavior. Cerebral
-    Cortex (2021).
+    Improve Functional Connectivity Prediction of Behavior. Cereb Cortex
+    31, 4477-4500 (2021).

@@ -69,7 +69,7 @@ matrix or vector.
 If \code{cortexL_mwall} is not provided, \code{cortexL} should have data for
 all vertices on the left cortical surface (\eqn{V_L \times T} data matrix). There
 will not be a mask for the medial wall. Not providing the medial wall mask
-is appropriate for ".dlabels.nii" files where the medial wall may have its
+is appropriate for ".dlabel.nii" files where the medial wall may have its
 own label and therefore should not be treated as missing data.
 
 If \code{cortexL_mwall} is provided, \code{cortexL} should either have data
@@ -87,9 +87,9 @@ Since the unmasked cortices must have the same number of vertices,
 matrix or vector.
 
 If \code{cortexR_mwall} is not provided, \code{cortexR} should have data for
-all vertices on the right cortical surface (\eqn{V_R \times T} data mre
+all vertices on the right cortical surface (\eqn{V_R \times T} data matrix). There
 will not be a mask for the medial wall. Not providing the medial wall mask
-is appropriate for ".dlabels.nii" files where the medial wall may have its
+is appropriate for ".dlabel.nii" files where the medial wall may have its
 own label and therefore should not be treated as missing data.
 
 If \code{cortexR_mwall} is provided, \code{cortexR} should either have data
@@ -158,7 +158,7 @@ arrays, depending on the argument).
 \details{
 Each data or surface component is optional. Metadata components
 (\code{cortex[L/R]_mwall}, \code{subcortLabs}, and \code{subcortMask}) will
-be ignored if its corresponding data component is not provided. If no data or
+be ignored if their corresponding data component is not provided. If no data or
 surface components are provided, then the \code{\link{template_xifti}} will
 be returned.
 
