@@ -94,3 +94,19 @@ test_that("read_cifti reads a CIFTI with the 'Other' subcortical structure", {
   expect_identical(y$meta$subcort$labels, x$meta$subcort$labels)
   expect_equal(as.matrix(y), as.matrix(x))
 })
+
+test_that("read_cifti rejects `idx` beyond the last column", {
+  check_wb()
+  fnames <- ciftiTools.files()$cifti
+  for (f in fnames[c("dtseries", "dscalar")]) {
+    expect_equal(ncol(read_cifti(f, idx = 2)), 1)
+    expect_error(read_cifti(f, idx = 3), "There are 2 columns")
+    expect_error(read_cifti(f, idx = c(1, NA)), "idx")
+    expect_error(read_cifti(f, idx = 3, flat = TRUE), "idx")
+    expect_error(read_cifti(f, idx = 0, flat = TRUE), "positive integer")
+    expect_error(
+      read_cifti(f, idx = 3, resamp_res = 1000, brainstructures = "left"),
+      "There are 2 columns"
+    )
+  }
+})

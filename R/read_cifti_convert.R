@@ -61,13 +61,13 @@ read_cifti_convert <- function(
 
   # Select metadata columns if only some data columns will be read in.
   if (!is.null(idx)) {
+    if (!is.numeric(idx) || length(idx) < 1 || !all(idx %in% seq_len(cifti_info$ncol))) {
+      stop(
+        "`idx` is invalid: must be positive integer(s) indicating column(s) of ",
+        "the CIFTI. There are ", cifti_info$ncol, " columns."
+      )
+    }
     if (!is.null(xifti$meta$cifti$names)) {
-      if (!all(idx %in% seq(length(xifti$meta$cifti$names)))) {
-        stop(
-          "`idx` is invalid: must be positive integer(s) indicating column(s) of ",
-          "the `xifti`. There are ", length(xifti$meta$cifti$names), " columns."
-        )
-      }
       xifti$meta$cifti$names <- xifti$meta$cifti$names[idx]
     }
     if (!is.null(xifti$meta$cifti$labels)) {

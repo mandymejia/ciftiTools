@@ -53,7 +53,16 @@ read_cifti_separate <- function(
 
   # info_cifti() ---------------------------------------------------------------  
   
-  cifti_info <- info_cifti(cifti_fname)
+  cifti_info <- info_cifti_and_rows(cifti_fname)
+  if (!is.null(idx)) {
+    if (!is.numeric(idx) || length(idx) < 1 || !all(idx %in% seq_len(cifti_info$ncol))) {
+      stop(
+        "`idx` is invalid: must be positive integer(s) indicating column(s) of ",
+        "the CIFTI. There are ", cifti_info$ncol, " columns."
+      )
+    }
+  }
+  cifti_info <- cifti_info$meta
   if ("existing" %in% brainstructures) { 
     brainstructures <- cifti_info$cifti$brainstructures
   }

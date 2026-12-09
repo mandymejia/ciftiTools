@@ -75,7 +75,9 @@ read_cifti_flat <- function(
 
   # Create new GIFTI with selected columns, if specified.
   if (!is.null(idx)) {
-    stopifnot(all(idx > 0) && all(idx == round(idx)))
+    if (!is.numeric(idx) || length(idx) < 1 || anyNA(idx) || !all(idx > 0 & idx == round(idx))) {
+      stop("`idx` must be positive integer(s) indicating column(s) of the CIFTI.")
+    }
     idx_is_seq <- (length(idx) > 2 && all(diff(idx) == 1))
     if (idx_is_seq) {
       idx_string <- paste("-column", idx[1], "-up-to", idx[length(idx)])
@@ -91,10 +93,18 @@ read_cifti_flat <- function(
       )
     )
 
-    run_wb_cmd(paste(
-      "-metric-merge", sys_path(gifti_fname), 
-      "-metric", sys_path(gifti_fname_original), idx_string
-    ))
+    tryCatch(
+      run_wb_cmd(paste(
+        "-metric-merge", sys_path(gifti_fname),
+        "-metric", sys_path(gifti_fname_original), idx_string
+      )),
+      error = function(e) {
+        stop(
+          "Could not select the columns `idx` of the CIFTI. Is every `idx` ",
+          "no greater than the number of columns?\n", conditionMessage(e)
+        )
+      }
+    )
   }
 
   result <- readgii(gifti_fname)
