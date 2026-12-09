@@ -551,6 +551,13 @@ view_xifti_volume <- function(
     DATA_MIN <- signif(min(values, na.rm=TRUE), signif_digits)
     DATA_MAX <- signif(max(values, na.rm=TRUE), signif_digits)
 
+    # A palette `data.frame` provides the color limits itself.
+    if (color_mode != "qualitative" && is.data.frame(colors)) {
+      stopifnot(ncol(colors)==2 && all(colnames(colors)==c("color", "value")))
+      colors <- colors[order(colors$value),]
+      zlim <- range(colors$value)
+    }
+
     if (is.null(zlim)) {
       if (color_mode=="qualitative") {
         if (!is.null(zlim)) { warning("`zlim` not supported for qualitative data. Ignoring.") }

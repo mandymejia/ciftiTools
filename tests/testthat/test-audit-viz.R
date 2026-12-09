@@ -205,3 +205,33 @@ test_that("an embedded color bar is drawn for qualitative data", {
   n_px <- viz_png_colors(fname, rows = c(.9, .96), cols = c(.4, .6))
   expect_true(all(n_px > 50))
 })
+
+test_that("the values of a `colors` data.frame set the color limits", {
+  pal <- data.frame(color = c("blue", "white", "red"), value = c(-100, 0, 100))
+
+  # Surface. Also, the values do not need to be sorted.
+  vals <- list(left = matrix(c(-100, -50, 0, 100), ncol = 1), right = NULL)
+  for (pal_ii in list(pal, pal[c(3, 1, 2), ])) {
+    x <- view_xifti_surface.color(
+      "left", vals, 1, pal_ii, "diverging", NULL, NULL, list(), NULL, NULL
+    )
+    cols <- as.character(x$pal$color)[x$color_vals$left[, 1]]
+    expect_equal(
+      unname(grDevices::col2rgb(cols[c(1, 3, 4)])),
+      unname(grDevices::col2rgb(c("blue", "white", "red")))
+    )
+  }
+
+  # Volume: data between -1 and 1 should be nearly white, not saturated.
+  skip_if_not_installed("png")
+  xii <- viz_sub_xifti()
+  fname <- tempfile(fileext = ".png")
+  on.exit(unlink(fname))
+  suppressMessages(view_xifti_volume(
+    xii, colors = pal, fname = fname, structural_img = NULL, legend_embed = FALSE,
+    legend_fname = FALSE
+  ))
+  n_px <- viz_png_colors(fname)
+  expect_equal(n_px[["red"]], 0)
+  expect_equal(n_px[["blue"]], 0)
+})
