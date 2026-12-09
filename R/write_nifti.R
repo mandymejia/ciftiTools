@@ -117,6 +117,7 @@ write_subcort_nifti <- function(
   if (!is.null(label_table)) {
     # Prepare Workbench command.
     label_table_tfile <- paste0(tempfile(), ".txt")
+    on.exit(unlink(label_table_tfile), add=TRUE)
     cmd <- paste(
       "-volume-label-import",
       sys_path(subcortVol_fname),

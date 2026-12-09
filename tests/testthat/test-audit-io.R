@@ -110,3 +110,17 @@ test_that("read_cifti rejects `idx` beyond the last column", {
     )
   }
 })
+
+test_that("reading and writing a CIFTI leaves no intermediate files behind", {
+  check_wb()
+  fnames <- ciftiTools.files()$cifti
+  before <- list.files(tempdir())
+  x <- read_cifti(fnames["dscalar_ones"])
+  x_flat <- read_cifti(fnames["dscalar"], flat = TRUE, idx = 2)
+  x_sep <- ciftiTools:::read_cifti_separate(fnames["dscalar"], verbose = FALSE)
+  out_fname <- tempfile(fileext = ".dscalar.nii")
+  write_cifti(x, out_fname, verbose = FALSE)
+  expect_equal(as.matrix(read_cifti(out_fname)), as.matrix(x))
+  unlink(out_fname)
+  expect_identical(setdiff(list.files(tempdir()), before), character(0))
+})

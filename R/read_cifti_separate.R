@@ -36,8 +36,13 @@ read_cifti_separate <- function(
 
   # Setup ----------------------------------------------------------------------
 
-  # Write separated and resampled intermediate/helper files to a temp. dir.
-  write_dir_sep <- write_dir_resamp <- tempdir()
+  # Write separated and resampled intermediate/helper files to a temporary
+  #   directory for this call only, so that concurrent or earlier calls cannot
+  #   interfere. Delete it afterward.
+  tdir <- tempfile("ciftiTools_")
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
+  write_dir_sep <- write_dir_resamp <- tdir
 
   brainstructures <- match_input(
     brainstructures, c("left","right","subcortical","all","existing"),

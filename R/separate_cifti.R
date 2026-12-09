@@ -398,7 +398,8 @@ separate_cifti <- function(cifti_fname,
     #   indices (they're renumberd 1-N) and colors.
     if (!do['subVol']) {
       subVol_tfname <- tempfile(fileext=".subVol.nii")
-      cmd <- paste(cmd, '-volume-all', subVol_tfname)
+      on.exit(unlink(subVol_tfname), add=TRUE)
+      cmd <- paste(cmd, '-volume-all', sys_path(subVol_tfname))
     }
     cmd <- paste(cmd, '-label', sys_path(sep_fnames["subcortLabs"]))
   }

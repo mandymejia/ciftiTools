@@ -90,7 +90,10 @@ read_xifti2 <- function(
 
   # Resample each input file, if requested.
   if (!is.null(resamp_res)) {
-    tdir <- tempdir()
+    # Write the resampled files to a temporary directory for this call only.
+    tdir <- tempfile("ciftiTools_")
+    dir.create(tdir)
+    on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
 
   if (!is.null(cortexL)) {
     if (!(endsWith(cortexL, "label.gii") || endsWith(cortexL, "func.gii"))) {

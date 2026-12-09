@@ -74,6 +74,7 @@ write_cifti <- function(
   #   label table at a time, even for multi-column data.
   if (extn_cifti=="dlabel.nii" && length(unique(xifti$meta$cifti$labels)) > 1) {
     ccol_fnames <- tempfile(paste0("col",seq(ncol(xifti))), fileext=".dlabel.nii")
+    on.exit(unlink(ccol_fnames), add=TRUE)
     for (cc in seq(ncol(xifti))) {
       write_cifti(select_xifti(xifti, cc), ccol_fnames[cc], verbose=FALSE)
     }
@@ -82,10 +83,14 @@ write_cifti <- function(
       paste("-cifti", sys_path(ccol_fnames), collapse=" ")
     )
     run_wb_cmd(cmd, ignore.stderr=TRUE)
-    file.remove(ccol_fnames)
 
   } else {
-    sep_fnames <- write_xifti2(xifti=xifti, write_dir=tempdir(), verbose=verbose)
+    # Write the components to a temporary directory for this call only, so
+    #   that concurrent calls cannot interfere. Delete it afterward.
+    tdir <- tempfile("ciftiTools_")
+    dir.create(tdir)
+    on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
+    sep_fnames <- write_xifti2(xifti=xifti, write_dir=tdir, verbose=verbose)
     if (verbose) { cat("Creating CIFTI file from separated components.\n") }
     wcfs_kwargs <- list(
       cifti_fname=cifti_fname,
@@ -112,7 +117,6 @@ write_cifti <- function(
       }
     }
     do.call(write_cifti_from_separate, wcfs_kwargs)
-    file.remove(sep_fnames)
   }
 
   # Surfaces

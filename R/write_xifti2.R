@@ -145,9 +145,11 @@ write_xifti2 <- function(
     sep_fnames2 <- sep_fnames
     if (is.na(sep_fnames2["subcortVol"])) {
       sep_fnames2["subcortVol"] <- tempfile(fileext=".subVol.nii")
+      on.exit(unlink(sep_fnames2["subcortVol"]), add=TRUE)
     }
     if (is.na(sep_fnames2["subcortLabs"])) {
       sep_fnames2["subcortLabs"] <- tempfile(fileext=".subLab.nii")
+      on.exit(unlink(sep_fnames2["subcortLabs"]), add=TRUE)
     }
 
     write_subcort_nifti(

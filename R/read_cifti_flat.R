@@ -59,7 +59,12 @@ read_cifti_flat <- function(
       gifti_fname <- paste0(bname_cifti, extn_gii)
     }
   }
-  if (!keep) { write_dir <- tempdir() }
+  # Write intermediate files to a temporary directory for this call only, so
+  #   that concurrent or earlier calls cannot interfere. Delete it afterward.
+  tdir <- tempfile("ciftiTools_")
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
+  if (!keep) { write_dir <- tdir }
   gifti_fname <- format_path(gifti_fname, write_dir, mode=2)
   
   # ----------------------------------------------------------------------------
@@ -86,7 +91,7 @@ read_cifti_flat <- function(
     }
     gifti_fname_original <- gifti_fname
     gifti_fname <- file.path(
-      tempdir(), 
+      tdir,
       gsub(
         paste0(extn_gii2, "$"), paste0("\\.sel_idx", extn_gii2), 
         basename(gifti_fname_original)

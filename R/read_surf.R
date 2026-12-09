@@ -37,7 +37,8 @@ read_surf <- function(surf, expected_hemisphere=NULL, resamp_res=NULL) {
   if (is.fname(surf)){
     # Resample before reading in, if necessary & possible.
     if (need_to_resample && !is.null(expected_hemisphere)) {
-      surf2 <- format_path("to_read.surf.gii", tempdir(), 2)
+      surf2 <- tempfile("ciftiTools_", fileext=".surf.gii")
+      on.exit(unlink(surf2), add=TRUE)
       resample_gifti(
         surf, surf2, hemisphere=expected_hemisphere, resamp_res=resamp_res
       )
