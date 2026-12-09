@@ -248,6 +248,7 @@ view_xifti_surface(
 )
 
 knitr::include_graphics(xii_plts, dpi=250)
+knitr::include_graphics(xii_plts, dpi=250, rel_path = FALSE)
 ```
 
 # Resampling and smoothing
@@ -407,6 +408,7 @@ xii <- as.xifti(
 xii_fname <- tempfile(fileext=".png")
 plot(xii, title = "Left very inflated | Right midthickness", fname=xii_fname)
 knitr::include_graphics(xii_fname, dpi=180)
+knitr::include_graphics(xii_fname, dpi=180, rel_path = FALSE)
 ```
 
 Lastly, let's demonstrate the ability to plot vertices and edges. (This can also be done when plotting `"xifti"` objects with data, using the same arguments.)
@@ -455,6 +457,7 @@ plot(xii, title="Original", idx=1, fname=fnames[1], legend_fname=fnames[3])
 plot(xii, title="Dilated", idx=2, fname=fnames[2], legend_fname=fnames[3])
 view_comp(fnames[seq(2)], legend=fnames[3], fname=fnames[4], nrow=1)
 knitr::include_graphics(fnames[4], dpi=180)
+knitr::include_graphics(fnames[4], dpi=180, rel_path = FALSE)
 ```
 
 `even_vert_samp` obtains a subset of vertices sampled evenly across the mesh. It works by downsampling the mesh and then identifying the original vertices closest to the vertices on the downsampled mesh. 
@@ -477,6 +480,7 @@ xii <- resample_cifti(xii, resamp_res=50000) # for viz.
 xii_plt <- tempfile(fileext=".png")
 plot(xii, fname=xii_plt)
 knitr::include_graphics(xii_plt, dpi=180)
+knitr::include_graphics(xii_plt, dpi=180, rel_path = FALSE)
 ```
 
 # Working with parcellations
@@ -549,6 +553,7 @@ plt_fname <- tempfile(fileext=".png")
 plot(psumm, idx=3, title=psumm$meta$cifti$names[3], 
      colors="magma", zlim=c(1, 3), fname=plt_fname)
 knitr::include_graphics(plt_fname, dpi=180)
+knitr::include_graphics(plt_fname, dpi=180, rel_path = FALSE)
 ```
 
 # Citing `ciftiTools`
