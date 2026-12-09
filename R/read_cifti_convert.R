@@ -45,7 +45,8 @@ read_cifti_convert <- function(
   if (verbose) { cat("Reading CIFTI file.\n") }
 
   # Read the CIFTI info.
-  xifti$meta <- info_cifti(cifti_fname)
+  cifti_info <- info_cifti_and_rows(cifti_fname)
+  xifti$meta <- cifti_info$meta
   if ("existing" %in% brainstructures) { 
     brainstructures <- xifti$meta$cifti$brainstructures
   }
@@ -86,12 +87,12 @@ read_cifti_convert <- function(
     }
   }
 
-  # Place cortex data into the \code{"xifti"} object.
-  last_left <- sum(xifti$meta$cortex$medial_wall_mask$left)
-  last_right <- last_left + sum(xifti$meta$cortex$medial_wall_mask$right)
+  # Place cortex data into the \code{"xifti"} object. Use the rows of the CIFTI
+  #   recorded for each brain model, rather than assuming their order.
+  cifti_rows <- cifti_info$rows
   if ("left" %in% brainstructures) {
     cortex <- make_cortex(
-      xifti_data[1:last_left,, drop=FALSE],
+      xifti_data[cifti_rows$left,, drop=FALSE],
       side = "left", 
       mwall = xifti$meta$cortex$medial_wall_mask$left,
       mwall_values=mwall_values,
@@ -104,7 +105,7 @@ read_cifti_convert <- function(
   }
   if ("right" %in% brainstructures) {
     cortex <- make_cortex(
-      xifti_data[(1+last_left):last_right,, drop=FALSE],
+      xifti_data[cifti_rows$right,, drop=FALSE],
       side = "right",
       mwall = xifti$meta$cortex$medial_wall_mask$right,
       mwall_values=mwall_values,
@@ -118,9 +119,7 @@ read_cifti_convert <- function(
 
   # Place subcortical data into the \code{"xifti"} object.
   if ("subcortical" %in% brainstructures) {
-    alpha_to_spatial <- order(order(xifti$meta$subcort$labels))
-    subcort_order <- c((1+last_right):nrow(xifti_data))[alpha_to_spatial]
-    xifti$data$subcort <- xifti_data[subcort_order,, drop=FALSE]
+    xifti$data$subcort <- xifti_data[cifti_rows$subcort,, drop=FALSE]
   } else {
     xifti$meta$subcort <- template_xifti()$meta$subcort
   }

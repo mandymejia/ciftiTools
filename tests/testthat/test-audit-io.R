@@ -56,3 +56,41 @@ test_that("run_wb_cmd raises an error when the Workbench command fails", {
   expect_true(run_wb_cmd("-version", intern = FALSE, ignore.stdout = TRUE))
   expect_identical(run_wb_cmd("-version", ignore.stdout = TRUE), character(0))
 })
+
+test_that("CIFTI rows are matched to brain models by their offsets", {
+  bm <- function(body, structure, offset, ...) {
+    do.call("structure", c(
+      list(body), list(
+        IndexOffset = as.character(offset),
+        BrainStructure = paste0("CIFTI_STRUCTURE_", structure), ...
+      )
+    ))
+  }
+  # Brain models not in the usual order, with unsorted indices.
+  xml <- list(
+    BrainModel = bm(list(VoxelIndicesIJK = list("0 0 0\n1 0 0\n")), "OTHER", 0),
+    BrainModel = bm(
+      list(VertexIndices = list("3 0  1")), "CORTEX_LEFT", 2,
+      SurfaceNumberOfVertices = "5"
+    ),
+    BrainModel = bm(list(VoxelIndicesIJK = list("1 1 0\n0 1 0\n")), "ACCUMBENS_LEFT", 5)
+  )
+  out <- get_data_meta_from_cifti_xml(xml)
+  expect_equal(out$cortex_left_mwall, c(TRUE, TRUE, FALSE, TRUE, FALSE))
+  expect_equal(out$cortex_left_rows, c(4, 5, 3))
+  expect_equal(c(out$subcort_labs), c(22, 22, 3, 3))
+  expect_equal(out$subcort_rows, c(1, 2, 7, 6))
+})
+
+test_that("read_cifti reads a CIFTI with the 'Other' subcortical structure", {
+  check_wb()
+  x <- read_cifti(ciftiTools.files()$cifti["dscalar_ones"])
+  x <- newdata_xifti(x, cbind(seq_len(nrow(x)) + 0.5))
+  # "Other" is not the last brain model in the CIFTI file.
+  x$meta$subcort$labels[x$meta$subcort$labels == "Hippocampus-L"] <- "Other"
+  fname <- tempfile(fileext = ".dscalar.nii"); on.exit(unlink(fname))
+  write_cifti(x, fname, verbose = FALSE)
+  y <- read_cifti(fname)
+  expect_identical(y$meta$subcort$labels, x$meta$subcort$labels)
+  expect_equal(as.matrix(y), as.matrix(x))
+})

@@ -218,11 +218,33 @@ get_data_meta_from_cifti_xml <- function(xml, intent=3000) {
 
   bs_names <- as.character(lapply(xml, function(x){attr(x, "BrainStructure")}))
   bs_names <- gsub("CIFTI_STRUCTURE_", "", bs_names)
+  # The row of the CIFTI at which each brain model begins, minus one. The
+  #   brain models can be in any order, so do not assume one.
+  bs_offset <- lapply(xml, function(x){as.numeric(attr(x, "IndexOffset"))})
+  bs_offset[lengths(bs_offset) != 1] <- NA
+  bs_offset <- as.numeric(bs_offset)
+  is_bm <- bs_names != "NULL"
+  if (anyNA(bs_offset[is_bm])) {
+    # `IndexOffset` is required, but if it's missing assume the brain models
+    #   are in order.
+    bs_count <- as.numeric(lapply(xml[is_bm], function(x){
+      q <- as.numeric(attr(x, "IndexCount")); if (length(q) == 1) { q } else { NA }
+    }))
+    if (anyNA(bs_count)) { stop("The CIFTI brain models lack `IndexOffset` and `IndexCount`.") }
+    bs_offset[is_bm] <- cumsum(c(0, bs_count))[seq_along(bs_count)]
+  }
+  xml_numbers <- function(x) {
+    if (length(x) < 1) { return(numeric(0)) }
+    scan(text=x[[1]], quiet=TRUE)
+  }
 
   meta <- list(
     brainstructures=NULL,
     cortex_left_mwall=NULL,
     cortex_right_mwall=NULL,
+    cortex_left_rows=NULL,
+    cortex_right_rows=NULL,
+    subcort_rows=NULL,
     subcort_trans_mat=NULL,
     subcort_trans_units=NULL,
     subcort_labs=NULL,
@@ -232,24 +254,26 @@ get_data_meta_from_cifti_xml <- function(xml, intent=3000) {
   # Left Cortex
   if ("CORTEX_LEFT" %in% bs_names) {
     meta$brainstructures <- c(meta$brainstructures, "left")
-    c_idx <- xml[[which(bs_names=="CORTEX_LEFT")]]
+    c_idx <- xml[[which(bs_names=="CORTEX_LEFT")[1]]]
     # MSC data uses "NodeIndices" instead of the standard "VertexIndices"
     ind <- ifelse("VertexIndices" %in% names(c_idx), "VertexIndices", "NodeIndices")
     snum <- paste0("SurfaceNumberOf", ifelse(ind=="VertexIndices", "Vertices", "Nodes"))
-    v <- strsplit(gsub("\n", "", c_idx[[ind]][[1]]), " ")[[1]]
-    v <- 1 + as.numeric(v[v != ""])
+    v <- 1 + xml_numbers(c_idx[[ind]])
     meta$cortex_left_mwall <- seq_len(attr(c_idx, snum)) %in% v
+    # The rows of the CIFTI for the vertices, in order of the vertices.
+    meta$cortex_left_rows <- (bs_offset[bs_names=="CORTEX_LEFT"][1] + seq_along(v))[order(v)]
   }
 
   # Right Cortex
   if ("CORTEX_RIGHT" %in% bs_names) {
     meta$brainstructures <- c(meta$brainstructures, "right")
-    c_idx <- xml[[which(bs_names=="CORTEX_RIGHT")]]
+    c_idx <- xml[[which(bs_names=="CORTEX_RIGHT")[1]]]
     ind <- ifelse("VertexIndices" %in% names(c_idx), "VertexIndices", "NodeIndices")
     snum <- paste0("SurfaceNumberOf", ifelse(ind=="VertexIndices", "Vertices", "Nodes"))
-    v <- strsplit(gsub("\n", "", c_idx[[ind]][[1]]), " ")[[1]]
-    v <- 1 + as.numeric(v[v != ""])
+    v <- 1 + xml_numbers(c_idx[[ind]])
     meta$cortex_right_mwall <- seq_len(attr(c_idx, snum)) %in% v
+    # The rows of the CIFTI for the vertices, in order of the vertices.
+    meta$cortex_right_rows <- (bs_offset[bs_names=="CORTEX_RIGHT"][1] + seq_along(v))[order(v)]
   }
 
   # Subcortex metadata
@@ -289,24 +313,26 @@ get_data_meta_from_cifti_xml <- function(xml, intent=3000) {
   sub_names <- substructure_table()$Original_Name[3:nrow(substructure_table())]
   bs_subcort <- bs_names %in% sub_names
   if (any(bs_subcort)) {
-    subcort_dat <- vector("list", length(sub_names))
-    for (ii in seq_len(length(sub_names))) {
-      sub_name <- sub_names[ii]
-      xml_idx <- which(bs_names == sub_name)
-      # stopifnot(length(xml_idx) > 1) # By CIFTI definition, only one match should be present.
-      if (length(xml_idx) > 0) {
-        subcort_dat[[ii]] <- cbind(do.call(
-          rbind,
-          lapply(strsplit(
-            strsplit(xml[[xml_idx]]$VoxelIndicesIJK[[1]], "\n")[[1]], " "
-          ), as.numeric)
-          # Add two to skip cortex L/R. Line after already adds the other 1.
-        ), ii+1)
-      }
+    subcort_dat <- vector("list", length(xml))
+    for (xml_idx in which(bs_subcort)) {
+      ijk <- xml_numbers(xml[[xml_idx]]$VoxelIndicesIJK)
+      if (length(ijk) < 1) { next }
+      ijk <- matrix(ijk, ncol=3, byrow=TRUE)
+      subcort_dat[[xml_idx]] <- cbind(
+        ijk,
+        # The index of the structure in `substructure_table()`, minus one.
+        match(bs_names[xml_idx], sub_names) + 1,
+        # The row of the CIFTI for each voxel, minus one.
+        bs_offset[xml_idx] + seq_len(nrow(ijk)) - 1
+      )
     }
     # Add one to start indexing at 1 instead of zero
     subcort_dat <- do.call(rbind, subcort_dat) + 1
-    meta$subcort_labs <- coordlist_to_vol(subcort_dat, fill=0)
+    meta$subcort_labs <- coordlist_to_vol(subcort_dat[,seq(4),drop=FALSE], fill=0)
+    # The rows of the CIFTI for the voxels, in spatial order.
+    meta$subcort_rows <- subcort_dat[order(
+      subcort_dat[,3], subcort_dat[,2], subcort_dat[,1]
+    ), 5]
   }
 
   # Unsupported
@@ -314,7 +340,7 @@ get_data_meta_from_cifti_xml <- function(xml, intent=3000) {
     "ALL_WHITE_MATTER", "ALL_GREY_MATTER",
     "CEREBELLAR_WHITE_MATTER_LEFT", "CEREBELLAR_WHITE_MATTER_RIGHT",
     "CEREBELLUM", "CORTEX",
-    "OTHER", "OTHER_GREY_MATTER", "OTHER_WHITE_MATTER"
+    "OTHER_GREY_MATTER", "OTHER_WHITE_MATTER"
   )
   if (any(bs_names %in% unsupported_bs)) {
     ciftiTools_warn(paste(
@@ -436,6 +462,26 @@ xml_cifti <- function(cifti_fname){
 #' This function interfaces with the \code{"-nifti-information"} Workbench command.
 #' 
 info_cifti <- function(cifti_fname){
+  info_cifti_and_rows(cifti_fname)$meta
+}
+
+#' Get CIFTI metadata and row indices
+#'
+#' Get the metadata of a CIFTI file, as well as the information needed to
+#'  arrange its data matrix into a \code{"xifti"} object.
+#'
+#' @inheritParams cifti_fname_Param
+#'
+#' @return A list with entries \code{meta}, the result of
+#'  \code{\link{info_cifti}}; \code{rows}, a list with entries \code{left},
+#'  \code{right} and \code{subcort} which give the rows of the CIFTI data
+#'  matrix for the cortical vertices (in order) and subcortical voxels (in
+#'  spatial order), or \code{NULL} for brainstructures not in the CIFTI; and
+#'  \code{ncol}, the number of columns in the CIFTI.
+#'
+#' @keywords internal
+#'
+info_cifti_and_rows <- function(cifti_fname){
 
   # Check if this CIFTI is supported.
   cifti_fname <- format_path(cifti_fname, mode=4)
@@ -518,7 +564,20 @@ info_cifti <- function(cifti_fname){
   meta$cifti$brainstructures <- data$brainstructures
   meta$cifti <- c(meta$cifti, intn, list(misc=misc))
 
-  meta
+  # The number of columns (measurements) is the fifth dimension.
+  ncol_cifti <- as.numeric(gsub(
+    "^dim\\[5\\]:", "", cif_head[grepl("^dim\\[5\\]:", cif_head)]
+  ))[1]
+
+  list(
+    meta = meta,
+    rows = list(
+      left = data$cortex_left_rows,
+      right = data$cortex_right_rows,
+      subcort = data$subcort_rows
+    ),
+    ncol = ncol_cifti
+  )
 }
 
 #' @rdname info_cifti
