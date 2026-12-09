@@ -1065,8 +1065,9 @@ view_xifti_surface <- function(
           "Embedding a color bar that shows the colors in order, instead of the color legend. ",
           "To view the color legend separately (as recommended) set `legend_embed` to `FALSE`.\n"
         )
-        colorbar_kwargs <- view_xifti.cbar(pal_base, pal, color_mode, text_color, digits, scientific=scientific) # added?
+        colorbar_kwargs <- view_xifti.cbar(pal_base, pal, color_mode, text_color, digits, scientific=scientific)
       } else {
+        colorbar_kwargs <- NULL
         legend_embed <- FALSE; use_cleg <- TRUE
         # Get the labels for the color legend list.
         if (is.null(xifti$meta$cifti$intent) || (xifti$meta$cifti$intent != "3007")) {
@@ -1109,7 +1110,6 @@ view_xifti_surface <- function(
           }
         }
       }
-      colorbar_kwargs <- NULL
 
     # Color bar
     } else {

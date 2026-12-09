@@ -113,8 +113,14 @@ test_that("view_xifti_volume plots sparse negative data", {
 })
 
 # Counts of the red, green, blue and yellow pixels in a PNG file.
-viz_png_colors <- function(fname) {
+viz_png_colors <- function(fname, rows = c(0, 1), cols = c(0, 1)) {
   im <- png::readPNG(fname)
+  # Optionally, only look at part of the image (fractions from the top left).
+  im <- im[
+    seq(max(1, round(rows[1] * nrow(im))), round(rows[2] * nrow(im))),
+    seq(max(1, round(cols[1] * ncol(im))), round(cols[2] * ncol(im))), ,
+    drop = FALSE
+  ]
   r <- im[, , 1] > .8; g <- im[, , 2] > .8; b <- im[, , 3] > .8
   lo <- function(k) im[, , k] < .2
   c(
@@ -181,4 +187,21 @@ test_that("`colors` for dlabel data gives one color per label, matching the lege
   )
   # So that `legend_alllevels` works, as when using the label table colors.
   expect_null(x$unique_vals)
+})
+
+test_that("an embedded color bar is drawn for qualitative data", {
+  skip_if_not_installed("png")
+  xii <- viz_sub_xifti(c(2, 3))
+  xii$meta$cifti$intent <- 3007
+  xii$meta$cifti$names <- NULL
+  xii$meta$cifti$labels <- list(lab = viz_label_table(c(0, 1, 2, 3)))
+  fname <- tempfile(fileext = ".png")
+  on.exit(unlink(fname))
+  suppressMessages(expect_warning(
+    view_xifti_volume(xii, fname = fname, legend_embed = TRUE, structural_img = NULL),
+    "Embedding a color bar"
+  ))
+  # The color bar is at the bottom center, and has every color in the table.
+  n_px <- viz_png_colors(fname, rows = c(.9, .96), cols = c(.4, .6))
+  expect_true(all(n_px > 50))
 })

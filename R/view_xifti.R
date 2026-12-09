@@ -242,7 +242,13 @@ view_xifti.cbar <- function(pal_base, pal, color_mode, text_color, digits, scien
       pal_base$value[1],
       pal_base$value[nrow(pal_base)]
     ),
-    qualitative=seq_len(nrow(pal_base)),
+    qualitative=if (nrow(pal_base) <= 20) {
+      seq_len(nrow(pal_base))
+    } else {
+      # Too many colors to label each one.
+      x <- unique(round(pretty(seq_len(nrow(pal_base)), 10)))
+      x[x >= 1 & x <= nrow(pal_base)]
+    },
     diverging=c(
       pal_base$value[1],
       pal_base$value[as.integer(ceiling(nrow(pal_base)/2))],
