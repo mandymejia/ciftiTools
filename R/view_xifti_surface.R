@@ -1429,7 +1429,7 @@ view_xifti_surface <- function(
     if (!widget && saving_file) {
       if (web_render_active()) {
         # Tahoe / headless web backend: webshot2 + Chrome rasterizes the scene.
-        suppressMessages(rgl::snapshot3d(fname[jj], delay=3))
+        web_snapshot(fname[jj])
       } else {
         rgl::rgl.snapshot(fname[jj])
       }

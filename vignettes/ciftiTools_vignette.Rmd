@@ -46,9 +46,6 @@ Next, we indicate where to find the Connectome Workbench. This can be the full p
 ciftiTools.setOption('wb_path', '~/Applications')
 
 # For Tahoe
-if (ciftiTools:::is_tahoe()) {
-  options(ciftiTools.web_render = TRUE)
-}
 ```
 
 In this vignette, we will use example data included in the `ciftiTools` package. The files are originally from [NITRC](https://www.nitrc.org/frs/?group_id=454):
@@ -151,15 +148,23 @@ The cortical plots in `ciftiTools` are made possible by the `rgl` package. To pr
 ```{r}
 library(rgl)
 
-if (ciftiTools:::is_tahoe()) {
-  chromote::local_chrome_version("latest-stable", binary = "chrome-headless-shell")
-}
-
 rgl::setupKnitr()
 
 # Sometimes the first OpenGL window does not render properly.
 rgl::open3d(); rgl::close3d()
 ```
+
+**macOS 26 (Tahoe) and later.** OpenGL does not work on these versions of macOS, so `ciftiTools` automatically draws the cortical plots with a web browser instead. Your code stays the same: interactive plots are shown as HTML widgets, and PNG files are captured with a headless (windowless) Chrome browser. Saving PNG files needs the `webshot2`, `chromote` and `htmlwidgets` packages and a one-time download of headless Chrome. In an interactive R session, `ciftiTools` offers to do both the first time you save a PNG. To knit a document such as this one, which runs non-interactively, set them up once beforehand:
+
+```{r eval=FALSE}
+# for macOS 26 (Tahoe) and later
+install.packages(c("webshot2", "chromote", "htmlwidgets"))
+# below is for a non-interactive session;
+# in an interactive session, ciftiTools will ask to do this for you!
+chromote::chrome_versions_add("latest-stable", "chrome-headless-shell")
+```
+
+After that, `ciftiTools` finds the downloaded Chrome automatically in every session. Other systems do not need any of this.
 
 Now let's take a look! 
 
@@ -534,10 +539,12 @@ For real timeseries data, `cor(t(pmean))` would give the parcels x parcels funct
 
 # Obtain the min/max, quartiles, and mean value
 #   of the second data column, within each parcel.
+#   (`FUN` receives a locations x columns matrix, so we
+#   flatten it to a vector to get the numeric `summary`.)
 psumm <- apply_parc(
   select_xifti(dat, idx=2),
   parc, mwall_value=0, 
-  FUN=summary,
+  FUN=function(x){ summary(as.vector(x)) },
   return_as="xifti"
 )
 
