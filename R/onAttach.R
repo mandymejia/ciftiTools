@@ -1,3 +1,18 @@
+#' Apply platform overrides on load
+#'
+#' Runs whenever the namespace loads, so the overrides (e.g. the web render
+#' backend on macOS 26+) also apply when ciftiTools is used without being
+#' attached, as in `ciftiTools::view_xifti_surface()`. `.onAttach` runs after
+#' this, so its welcome banner can describe them.
+#'
+#' rgl is imported, so it has already loaded by now. That is fine: rgl reads
+#' the `rgl.useNULL` option each time it opens a scene, not only on load.
+#' @noRd
+.onLoad <- function(libname, pkgname) {
+  apply_platform_overrides()
+  invisible(NULL)
+}
+
 #' Message on attach
 #' 
 #' Direct user to indicate Connectome Workbench path.
@@ -11,9 +26,8 @@
   ciftiTools.setOption("EPS", 1e-8)
   ciftiTools.setOption("suppress_msgs", TRUE)
 
-  # Apply platform overrides BEFORE the welcome banner so it can include the
-  # web-render notice on the first attach (see R/platform.R).
-  apply_platform_overrides()
+  # Platform overrides were already applied by `.onLoad`, so the welcome
+  # banner can include the web-render notice (see R/platform.R).
 
   if (interactive()) {
     if (is.null(getOption("ciftiTools_wb_path"))) {

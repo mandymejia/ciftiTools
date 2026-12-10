@@ -44,8 +44,6 @@ Next, we indicate where to find the Connectome Workbench. This can be the full p
 #   the Connectome Workbench folder on your computer.
 #   If successful, the path to the Workbench executable will be printed.
 ciftiTools.setOption('wb_path', '~/Applications')
-
-# For Tahoe
 ```
 
 In this vignette, we will use example data included in the `ciftiTools` package. The files are originally from [NITRC](https://www.nitrc.org/frs/?group_id=454):
