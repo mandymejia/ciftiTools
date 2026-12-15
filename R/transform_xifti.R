@@ -39,6 +39,19 @@ transform_xifti <- function(xifti, FUN, xifti2=NULL, idx=NULL, ...) {
     stop("Neither argument is a xifti.")
   }
 
+  # Check `idx`.
+  if (!is.null(idx)) {
+    xii0 <- if (is.xifti(xifti, messages=FALSE)) { xifti } else { xifti2 }
+    if (is.xifti(xii0, messages=FALSE)) {
+      nC <- ncol(xii0)
+      idx_ok <- (is.numeric(idx) || is.logical(idx)) &&
+        !anyNA(tryCatch(seq_len(nC)[idx], error=function(e){ NA }))
+      if (!idx_ok) {
+        stop("`idx` must be column indices of the `xifti`, which has ", nC, " columns.")
+      }
+    }
+  }
+
   # Check function.
   if (!is.function(FUN)) {stop("`FUN` is not a function.")}
   badFUNs <- c("sum", "min", "max")

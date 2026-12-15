@@ -752,3 +752,15 @@ test_that("suppress_msgs must be logical", {
   expect_error(ciftiTools.setOption("suppress_msgs", "yes"), "TRUE")
   expect_true(ciftiTools.getOption("suppress_msgs"))
 })
+
+test_that("transform_xifti validates idx for binary functions", {
+  x <- as.xifti(cortexL = matrix(1, 4, 2), mwall_values = NULL)
+  expect_error(transform_xifti(x, `+`, 1, idx = 5), "column indices")
+  expect_error(transform_xifti(x, abs, idx = 5), "column indices")
+  out <- transform_xifti(x, `+`, 1, idx = 2)
+  expect_equal(out$data$cortex_left, cbind(rep(1, 4), rep(2, 4)))
+  # Negative and logical indices still work.
+  expect_equal(transform_xifti(x, `+`, 1, idx = -1)$data$cortex_left, out$data$cortex_left)
+  expect_equal(transform_xifti(x, `+`, 1, idx = c(FALSE, TRUE))$data$cortex_left, out$data$cortex_left)
+  expect_error(transform_xifti(x, `+`, 1, idx = c(TRUE, TRUE, TRUE)), "column indices")
+})
