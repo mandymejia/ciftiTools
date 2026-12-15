@@ -210,15 +210,17 @@ resample_cifti <- function(
 
     # Get the surfaces present.
     if (is.null(surfL_original_fname) && !is.null(x$surf$cortex_left)) {
-      surfL_return <- TRUE
       surfL_original_fname <- file.path(tempdir(), "left.surf.gii")
       write_surf_gifti(x$surf$cortex_left, surfL_original_fname, hemisphere="left")
     }
     if (is.null(surfR_original_fname) && !is.null(x$surf$cortex_right)) {
-      surfR_return <- TRUE
       surfR_original_fname <- file.path(tempdir(), "right.surf.gii")
       write_surf_gifti(x$surf$cortex_right, surfR_original_fname, hemisphere="right")
     }
+    # Return the resampled surfaces with the `xifti`, whether they were part
+    #   of the input or provided as files.
+    surfL_return <- !is.null(surfL_original_fname)
+    surfR_return <- !is.null(surfR_original_fname)
 
     cifti_info <- x$meta
     brainstructures <- vector("character")

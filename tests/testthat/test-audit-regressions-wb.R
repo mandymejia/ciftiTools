@@ -43,3 +43,17 @@ test_that("resample_cifti overwrites an existing resampled surface", {
   out <- run()
   expect_true(is.surf(read_surf(out["surfL"])))
 })
+
+test_that("resample_xifti returns surfaces provided as files", {
+  check_wb()
+  f <- ciftiTools.files()
+  x <- read_cifti(f$cifti["dscalar"], brainstructures = "left")
+  out <- resample_xifti(
+    x, resamp_res = 1000, surfL_original_fname = f$surf["left"], verbose = FALSE
+  )
+  expect_false(is.null(out$surf$cortex_left))
+  expect_equal(
+    nrow(out$surf$cortex_left$vertices),
+    length(out$meta$cortex$medial_wall_mask$left)
+  )
+})
