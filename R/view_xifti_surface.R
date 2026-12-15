@@ -664,10 +664,10 @@ view_xifti_surface <- function(
     if (is.character(fname)) {
       fname_dirs <- unique(dirname(fname))
       if (!all(dir.exists(fname_dirs))) { stop("`fname` directory does not exist.") }
-      if (any(grepl("html", fname))) {
-        if (length(fname) > 1) { warning("Using the first entry of `fname` with `'html'` in it.\n") }
-        if (!endsWith(fname, ".html")) { warning("fname has `html` in its name aside from the file extension.\n"); fname <- paste0(fname, ".html") }
-        fname <- fname[grepl("html", fname)][1]
+      fname_is_html <- grepl("\\.html$", fname)
+      if (any(fname_is_html)) {
+        if (length(fname) > 1) { warning("Using the first entry of `fname` which ends in `'.html'`.\n") }
+        fname <- fname[fname_is_html][1]
         if (isFALSE(widget)) { warning("Saving an .html file requires rendering a widget. Setting `widget=TRUE`.\n") }
         widget <- TRUE
       } else {
