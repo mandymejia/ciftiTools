@@ -66,8 +66,7 @@ as.metric_gifti <- function(
   # Format data as a list.
   if (is.vector(data) && !is.list(data)) { data <- matrix(data, ncol=1) }
   if (suppressMessages(is.nummat(data))) {
-    data <- split(t(data), seq_len(ncol(data)))
-    data <- lapply(data, function(x){matrix(x, ncol=1)})
+    data <- lapply(seq_len(ncol(data)), function(ii){matrix(data[,ii], ncol=1)})
     names(data) <- rep(intent_short, length(data))
   }
 

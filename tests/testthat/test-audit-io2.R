@@ -93,3 +93,17 @@ test_that("get_wb_cmd_path does not find the same executable twice", {
   expect_true(all(n_found <= 1))
   expect_equal(out, wb_cmd)
 })
+
+test_that("as.metric_gifti makes one data entry per column", {
+  dat <- matrix(c(1.5, NA, 3, 4, 5, 6, 7, 8), ncol=4)
+  colnames(dat) <- letters[1:4]
+  gii <- ciftiTools:::as.metric_gifti(dat)
+  expect_equal(length(gii$data), 4)
+  expect_equal(names(gii$data), rep("unknown", 4))
+  for (ii in seq(4)) {
+    expect_identical(gii$data[[ii]], matrix(unname(dat[,ii]), ncol=1))
+  }
+  # A vector is one column.
+  gii <- ciftiTools:::as.metric_gifti(c(1.5, 2, 3))
+  expect_identical(gii$data, list(unknown=matrix(c(1.5, 2, 3), ncol=1)))
+})
