@@ -1248,9 +1248,9 @@ view_xifti_surface <- function(
       #   https://stackoverflow.com/questions/58546011/how-to-draw-to-the-full-window-in-rgl
       if (!rgl::rgl.useNULL()) { Sys.sleep(1) }
       if (use_title && length(hemisphere) > 1) {
-        layout_matrix <- matrix(c(1, seq(all_panels_ncol*all_panels_nrow - 1)), nrow=all_panels_nrow, byrow=T)
+        layout_matrix <- matrix(c(1, seq(all_panels_ncol*all_panels_nrow - 1)), nrow=all_panels_nrow, byrow=TRUE)
       } else {
-        layout_matrix <- matrix(seq(all_panels_ncol*all_panels_nrow), nrow=all_panels_nrow, byrow=T)
+        layout_matrix <- matrix(seq(all_panels_ncol*all_panels_nrow), nrow=all_panels_nrow, byrow=TRUE)
       }
       subscenes <- rgl::layout3d(
         layout_matrix,
