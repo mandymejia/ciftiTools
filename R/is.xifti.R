@@ -156,7 +156,7 @@ is.surf <- function(x) {
   }
 
   if (!is.null(x$hemisphere)) {
-    if (!(x$hemisphere %in% c("left", "right"))) {
+    if (length(x$hemisphere) != 1 || !(x$hemisphere %in% c("left", "right"))) {
       message("x$hemisphere must be \"left\" or \"right\".\n"); return(FALSE)
     }
   }

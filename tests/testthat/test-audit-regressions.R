@@ -781,3 +781,10 @@ test_that("all_integers handles edge cases", {
   expect_false(all_integers(c(1, Inf)))
   expect_false(all_integers("a"))
 })
+
+test_that("is.surf rejects a length-two hemisphere", {
+  s <- list(vertices = matrix(0, 3, 3), faces = matrix(1:3, 1), hemisphere = c("left", "right"))
+  expect_false(suppressMessages(is.surf(s)))
+  s$hemisphere <- "left"
+  expect_true(is.surf(s))
+})
