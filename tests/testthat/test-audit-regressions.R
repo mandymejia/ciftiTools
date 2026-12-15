@@ -772,3 +772,12 @@ test_that("use_color_pal handles infinite values", {
     c("blue", "blue", "blue", "white", "white", "red", "red", "red", "white")
   )
 })
+
+test_that("all_integers handles edge cases", {
+  expect_true(expect_silent(all_integers(numeric(0))))
+  expect_true(all_integers(c(1, 2, -3)))
+  expect_false(all_integers(c(1, 2.5)))
+  expect_false(all_integers(c(1, NA)))
+  expect_false(all_integers(c(1, Inf)))
+  expect_false(all_integers("a"))
+})

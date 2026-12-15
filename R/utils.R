@@ -313,6 +313,5 @@ ciftiTools_warn <- function(warn){
 #'
 all_integers <- function(x){
   if (!is.numeric(x)) { return(FALSE) }
-  non_integer <- max(abs(x - round(x)))
-  non_integer==0 && !is.na(non_integer)
+  all(is.finite(x)) && all(x == round(x))
 }
