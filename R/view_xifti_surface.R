@@ -942,6 +942,7 @@ view_xifti_surface <- function(
   if (length(hemisphere) > 1) { hemisphere <- c("left", "right") } # left first
 
   # `view`
+  if (is.null(view)) { view <- "both" }
   view <- as.character(view)
   view <- unique(vapply(view, match.arg, "", c("lateral", "medial", "both")))
   if ("both" %in% view) { view <- c("lateral", "medial") }

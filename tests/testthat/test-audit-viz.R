@@ -245,3 +245,14 @@ test_that("only real file extensions are stripped from `fname`", {
   expect_equal(basename(out[1]), "figpng.png")
   expect_true(file.exists(out[1]))
 })
+
+test_that("view_xifti_surface accepts view=NULL and draws borders", {
+  skip_if_not_installed("rmarkdown")
+  xii <- load_parc()
+  # The color legend is printed: don't let it make "Rplots.pdf".
+  grDevices::pdf(NULL); on.exit(grDevices::dev.off(), add = TRUE)
+  w <- suppressWarnings(suppressMessages(
+    view_xifti_surface(xii, view = NULL, borders = "black", widget = TRUE)
+  ))
+  expect_false(is.null(w))
+})
