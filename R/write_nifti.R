@@ -145,6 +145,19 @@ write_subcort_nifti <- function(
   }
 
   ## Labels. -------------------------------------------------------------------
+  # Numeric labels: these are indices of the substructure table.
+  if (is.numeric(subcortLabs)) {
+    subcortLabs <- factor(
+      substructure_table()$ciftiTools_Name[subcortLabs],
+      levels = substructure_table()$ciftiTools_Name
+    )
+    if (length(subcortLabs) != sum(subcortMask) || anyNA(subcortLabs)) {
+      stop(
+        "Numeric `subcortLabs` must be indices of `substructure_table()`, ",
+        "with one for each voxel in `subcortMask`."
+      )
+    }
+  }
   # Add "Other" level for older `xifti` objects.
   if (length(levels(subcortLabs)) != length(substructure_table()$ciftiTools_Name)) {
     subcortLabs <- factor(
