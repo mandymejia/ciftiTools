@@ -788,8 +788,8 @@ view_xifti_surface <- function(
     # `fname` if saving png.
     } else {
       # Strip file extension.
-      fname <- gsub(".pdf$", "", fname)
-      fname <- gsub(".png$", "", fname)
+      fname <- gsub("\\.pdf$", "", fname)
+      fname <- gsub("\\.png$", "", fname)
       # Check length.
       if (!(length(fname) %in% c(1, length(idx)))) {
         warning("Using first entry of `fname` since its length is not 1, or the length of `idx`.\n")

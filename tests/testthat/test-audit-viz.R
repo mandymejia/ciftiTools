@@ -235,3 +235,13 @@ test_that("the values of a `colors` data.frame set the color limits", {
   expect_equal(n_px[["red"]], 0)
   expect_equal(n_px[["blue"]], 0)
 })
+
+test_that("only real file extensions are stripped from `fname`", {
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  out <- suppressMessages(view_xifti_volume(
+    viz_sub_xifti(), fname = file.path(d, "figpng"), structural_img = NULL
+  ))
+  expect_equal(basename(out[1]), "figpng.png")
+  expect_true(file.exists(out[1]))
+})

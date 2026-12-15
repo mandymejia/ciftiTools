@@ -345,8 +345,8 @@ view_xifti_volume <- function(
       }
 
       # Strip file extension.
-      fname <- gsub(".html$", "", fname)
-      fname <- gsub(".png$", "", fname)
+      fname <- gsub("\\.html$", "", fname)
+      fname <- gsub("\\.png$", "", fname)
       makePDF <- any(grepl("\\.pdf$", fname))
       makePNG <- !makePDF
       # Check length.
@@ -355,7 +355,7 @@ view_xifti_volume <- function(
         fname <- fname[1]
       }
       # Save `fname` to use for composite.
-      if (together && makePDF) { fname <- gsub(".pdf$", "", fname) }
+      if (together && makePDF) { fname <- gsub("\\.pdf$", "", fname) }
       if ((together_idx || (makePDF && together_leg)) && is.null(comp_fname)) {
         comp_fname <- fname
         if (length(comp_fname) > 1) {
