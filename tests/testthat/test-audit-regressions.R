@@ -764,3 +764,11 @@ test_that("transform_xifti validates idx for binary functions", {
   expect_equal(transform_xifti(x, `+`, 1, idx = c(FALSE, TRUE))$data$cortex_left, out$data$cortex_left)
   expect_error(transform_xifti(x, `+`, 1, idx = c(TRUE, TRUE, TRUE)), "column indices")
 })
+
+test_that("use_color_pal handles infinite values", {
+  pal <- data.frame(color = c("blue", "white", "red"), value = c(-1, 0, 1))
+  expect_identical(
+    use_color_pal(c(-Inf, -1, -0.6, -0.4, 0, 0.6, 2, Inf, NA), pal),
+    c("blue", "blue", "blue", "white", "white", "red", "red", "red", "white")
+  )
+})
