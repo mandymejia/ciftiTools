@@ -1325,11 +1325,7 @@ view_xifti_surface <- function(
         }
         # Draw border.
         if (!is.null(borders) && color_mode=="qualitative") {
-          if (h == "left") {
-            mesh_color[parc_borders(values$left[,jj])] <- borders
-          } else if (h == "right") {
-            mesh_color[parc_borders(values$right[,jj])] <- borders
-          }
+          mesh_color[parc_borders(values[[h]][,jj], surf=t(mesh[[h]]$it))] <- borders
         }
         # Draw the mesh.
         rglIDs[[jj]][[p]] <- view_xifti_surface.draw_mesh(
