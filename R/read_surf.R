@@ -54,7 +54,8 @@ read_surf <- function(surf, expected_hemisphere=NULL, resamp_res=NULL) {
   }
 
   # GIFTI --> list of vertices and faces.
-  if (is.gifti(surf)) {
+  from_gifti <- is.gifti(surf)
+  if (from_gifti) {
     ## Get hemisphere.
     hemisphere <- try({
       ps_idx <- which(names(surf$data) == "pointset")[1]
@@ -98,7 +99,9 @@ read_surf <- function(surf, expected_hemisphere=NULL, resamp_res=NULL) {
   }
 
   ## Format faces as integers starting index at 1 instead of 0
-  if (min(surf$faces)==0) surf$faces <- surf$faces + 1
+  ## The faces of a GIFTI always start at 0, even if the first vertex is not
+  ##  in any face. Otherwise, infer the starting index from the minimum.
+  if (from_gifti || min(surf$faces)==0) surf$faces <- surf$faces + 1
   mode(surf$faces) <- "integer"
 
   # Check success and add "surf" class

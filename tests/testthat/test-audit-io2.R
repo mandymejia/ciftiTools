@@ -30,3 +30,20 @@ test_that("write_xifti2 writes a valid label GIFTI without the ROI", {
     write_xifti2(x, brainstructures="left", write_dir=tdir, verbose=FALSE), NA
   )
 })
+
+test_that("read_surf reads a GIFTI whose first vertex is not in any face", {
+  surf <- load_surf("left")
+  # Prepend a vertex which is not used by any face.
+  surf$vertices <- rbind(c(0, 0, 0), surf$vertices)
+  surf$faces <- surf$faces + 1L
+  stopifnot(is.surf(surf))
+  out_fname <- tempfile(fileext = ".surf.gii")
+  on.exit(unlink(out_fname))
+  write_surf_gifti(surf, out_fname, "left")
+
+  # From the file, and from the "gifti" object.
+  expect_equal(read_surf(out_fname)$faces, surf$faces)
+  expect_equal(read_surf(gifti::readgii(out_fname))$faces, surf$faces)
+  # A "surf" is left as-is.
+  expect_equal(read_surf(surf)$faces, surf$faces)
+})
