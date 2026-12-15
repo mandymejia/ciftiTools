@@ -29,3 +29,17 @@ test_that("resample_cifti_components generates each sphere resolution once", {
   expect_equal(nrow(read_surf(out["surfL"])$vertices), 1002)
   expect_equal(nrow(read_surf(out["surfR"])$vertices), 1002)
 })
+
+test_that("resample_gifti writes its spheres to a per-call directory", {
+  check_wb()
+  fixed_names <- "^sphere[LR]_[0-9]+\\.surf\\.gii$"
+  unlink(list.files(tempdir(), pattern = fixed_names, full.names = TRUE))
+  out_fname <- tempfile(fileext = ".surf.gii")
+  on.exit(unlink(out_fname))
+  resample_gifti(
+    ciftiTools.files()$surf["right"], out_fname, hemisphere = "right",
+    resamp_res = 1000
+  )
+  expect_equal(nrow(read_surf(out_fname)$vertices), 1002)
+  expect_length(list.files(tempdir(), pattern = fixed_names), 0)
+})

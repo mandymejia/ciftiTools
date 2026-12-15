@@ -152,7 +152,12 @@ resample_gifti <- function(
 
   # Spheres
 
-  tdir <- tempdir()
+  # (A per-call directory, so that concurrent calls do not share the spheres.)
+  if (is.null(sphere_original_fname) || is.null(sphere_target_fname)) {
+    tdir <- tempfile("ciftiTools_spheres_")
+    dir.create(tdir)
+    on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
+  }
 
   if (is.null(sphere_original_fname)) {
 
