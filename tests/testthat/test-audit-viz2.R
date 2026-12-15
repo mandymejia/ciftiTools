@@ -233,3 +233,26 @@ test_that("view_comp sizes a PDF file like the PNG file", {
   media_box <- grep("/MediaBox", pdf_lines, fixed = TRUE, useBytes = TRUE, value = TRUE)
   expect_match(media_box, "/MediaBox [0 0 200 200]", fixed = TRUE, useBytes = TRUE)
 })
+
+test_that("expand_color_pal returns the requested number of colors", {
+  pals <- list(
+    # Very unevenly spaced.
+    data.frame(color = c("red", "blue", "green"), value = c(0, .001, 1)),
+    data.frame(color = c("red", "blue", "green", "black"), value = c(0, .9, .95, 1)),
+    # Duplicate value.
+    data.frame(color = c("red", "blue", "green"), value = c(0, 0, 1)),
+    make_color_pal(color_mode = "diverging", zlim = c(-1, .9, 1))
+  )
+  for (pal in pals) {
+    for (n in c(nrow(pal) + 1, 5, 20, 21, 100, 255, 1000)) {
+      expect_no_warning(x <- expand_color_pal(pal, n))
+      expect_equal(nrow(x), max(n, nrow(pal)))
+      expect_false(is.unsorted(x$value))
+      expect_equal(range(x$value), range(pal$value))
+    }
+  }
+  # A color at a duplicate value is kept: the palette changes abruptly there.
+  pal <- expand_color_pal(make_color_pal(c("black", "red", "yellow"), "sequential", zlim = c(0, 0, 1)))
+  expect_equal(nrow(pal), 255)
+  expect_equal(use_color_pal(c(-1, 0, 1), pal), c("#000000", "#FF0000", "yellow"))
+})

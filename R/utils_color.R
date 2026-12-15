@@ -439,12 +439,28 @@ expand_color_pal <- function(pal, COLOR_RES=255) {
     #   colors levels.
     color_res <- COLOR_RES * diff(pal$value)/diff(range(pal$value))
     color_res <- as.integer(round(pmax(abs(color_res), 2))) * sign(color_res)
+    # An interval between two equal values keeps its first color, so that
+    #   a palette can change color abruptly at a value.
+    zero_width <- diff(pal$value) == 0
+    color_res[zero_width] <- 1L
     diff_to_fix <- sum(color_res) + 1 - COLOR_RES # +1 b/c last added later
 
-    if (diff_to_fix < 0) {
-      color_res[order(color_res)][seq(-diff_to_fix)] <- color_res[order(color_res)][seq(-diff_to_fix)] + 1
-    } else if (diff_to_fix > 0) {
-      color_res[rev(order(color_res))][seq(diff_to_fix)] <- color_res[rev(order(color_res))][seq(diff_to_fix)] - 1
+    # Add to the smallest intervals, or take from the largest (but leave at
+    #   least one color level in each), until there are COLOR_RES in total.
+    #   Each pass changes an interval by one level at most.
+    while (diff_to_fix < 0) {
+      ii <- order(color_res)
+      ii <- ii[!zero_width[ii]]
+      ii <- ii[seq(min(-diff_to_fix, length(ii)))]
+      color_res[ii] <- color_res[ii] + 1L
+      diff_to_fix <- diff_to_fix + length(ii)
+    }
+    while (diff_to_fix > 0) {
+      ii <- rev(order(color_res))
+      ii <- ii[color_res[ii] > 1]
+      ii <- ii[seq(min(diff_to_fix, length(ii)))]
+      color_res[ii] <- color_res[ii] - 1L
+      diff_to_fix <- diff_to_fix - length(ii)
     }
 
     vals <- vector(length=0, mode="numeric")
@@ -452,9 +468,9 @@ expand_color_pal <- function(pal, COLOR_RES=255) {
 
     for(ii in 1:(nrow(pal)-1)) {
       next_vals <- seq(pal$value[ii], pal$value[ii+1], length.out=color_res[ii]+1)
-      next_vals <- next_vals[seq(length(next_vals)-1)]
+      next_vals <- next_vals[seq_len(length(next_vals)-1)]
       next_cols <- colorRampPalette(c(colors[ii], colors[ii+1]), space="Lab")(color_res[ii]+1)
-      next_cols <- next_cols[seq(length(next_cols)-1)]
+      next_cols <- next_cols[seq_len(length(next_cols)-1)]
       vals <- c(vals, next_vals)
       cols <- c(cols, next_cols)
     }
