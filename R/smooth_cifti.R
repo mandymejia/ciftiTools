@@ -53,6 +53,10 @@ smooth_cifti <- function(
   # Args check -----------------------------------------------------------------
   input_is_xifti <- is.xifti(x, messages=FALSE)
   surfL_delete <- surfR_delete <- FALSE
+  # (A per-call directory, so that concurrent calls do not share the files.)
+  tdir <- tempfile("ciftiTools_")
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
 
   # Setup ----------------------------------------------------------------------
   if (input_is_xifti) {
@@ -73,7 +77,7 @@ smooth_cifti <- function(
     }
 
     # Write out the CIFTI.
-    cifti_original_fname <- file.path(tempdir(), paste0("to_smooth.", x_extn))
+    cifti_original_fname <- file.path(tdir, paste0("to_smooth.", x_extn))
     write_cifti(x, cifti_original_fname, verbose=FALSE)
 
     # Set the target CIFTI file name.
@@ -86,12 +90,12 @@ smooth_cifti <- function(
     # Get the surfaces present.
     if (is.null(surfL_fname) && !is.null(x$surf$cortex_left)) {
       surfL_delete <- TRUE
-      surfL_fname <- file.path(tempdir(), "left.surf.gii")
+      surfL_fname <- file.path(tdir, "left.surf.gii")
       write_surf_gifti(x$surf$cortex_left, surfL_fname, hemisphere="left")
     }
     if (is.null(surfR_fname) && !is.null(x$surf$cortex_right)) {
       surfR_delete <- TRUE
-      surfR_fname <- file.path(tempdir(), "right.surf.gii")
+      surfR_fname <- file.path(tdir, "right.surf.gii")
       write_surf_gifti(x$surf$cortex_right, surfR_fname, hemisphere="right")
     }
 
@@ -159,7 +163,7 @@ smooth_cifti <- function(
       )
     }
     surfL <- load_surf(hemisphere="left", name="midth", resamp_res=unname(x_res["left"]))
-    surfL_fname <- file.path(tempdir(), "left.surf.gii")
+    surfL_fname <- file.path(tdir, "left.surf.gii")
     write_surf(surfL, surfL_fname, "left")
   }
 
@@ -175,7 +179,7 @@ smooth_cifti <- function(
       )
     }
     surfR <- load_surf(hemisphere="right", name="midth", resamp_res=unname(x_res["right"]))
-    surfR_fname <- file.path(tempdir(), "right.surf.gii")
+    surfR_fname <- file.path(tdir, "right.surf.gii")
     write_surf(surfR, surfR_fname, "right")
   }
 

@@ -93,3 +93,15 @@ test_that("remap_cifti uses per-call temporary files", {
   expect_equal(infer_resolution(out), c(left = 1002, right = 1002))
   expect_length(list.files(tempdir(), pattern = fixed_names), 0)
 })
+
+test_that("smooth_cifti uses per-call temporary files", {
+  check_wb()
+  fixed_names <- "^(to_smooth|smoothed|left\\.surf|right\\.surf)"
+  unlink(list.files(tempdir(), pattern = fixed_names, full.names = TRUE))
+  x <- read_cifti(ciftiTools.files()$cifti["dscalar_ones"], brainstructures = c("left", "right"))
+  # No surfaces: the ones included in the package are written out and used.
+  out <- suppressWarnings(smooth_cifti(x, surf_FWHM = 3))
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_equal(dim(out), dim(x))
+  expect_length(list.files(tempdir(), pattern = fixed_names), 0)
+})
