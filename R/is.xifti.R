@@ -289,14 +289,8 @@ is.xifti_meta <- function(x) {
       }
     }
   }
-  if ((!is.null(x$cortex$medial_wall_mask$left)) && !is.null(x$cortex$medial_wall_mask$right)) {
-    if (length(x$cortex$medial_wall_mask$left) != length(x$cortex$medial_wall_mask$right)) {
-      # warning(
-      #   'Support for `"xifti"` objects in which the cortices do not have the same number of vertices is limited.'
-      # )
-      #return(FALSE)
-    }
-  }
+  # (The left and right medial wall masks may have different lengths: support
+  #   for cortices which do not have the same number of vertices is limited.)
 
   # Subcortical.
   if (!match_exactly(names(x$subcort), names(y$subcort), fail_action="nothing")) {
