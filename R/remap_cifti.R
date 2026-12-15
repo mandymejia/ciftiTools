@@ -155,7 +155,6 @@ remap_cifti <- function(
   dir.create(tdir)
   on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
   if (is.null(write_dir) & input_is_xifti) { write_dir <- tdir }
-  surfL_return <- surfR_return <- FALSE
 
   if (verbose) { exec_time <- Sys.time() }
 

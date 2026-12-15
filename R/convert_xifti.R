@@ -403,8 +403,6 @@ convert_to_dtseries <- function(
     #   }
     # }
 
-    T_ <- ncol_xifti(x)
-
     # Change intent.
     x$meta$cifti$intent <- 3002
     x$meta$cifti[c("names", "labels")] <- NULL
