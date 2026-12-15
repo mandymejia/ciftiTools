@@ -104,7 +104,7 @@ get_wb_cmd_path <- function(wb_path) {
         "Found these possible Workbench executables: '",
         paste0(possible_paths, collapse="', '"), "'. ",
         "Using the first. If another should be used, provide the absolute path ",
-        "to the executable rather than the path to the containing folder, or",
+        "to the executable rather than the path to the containing folder, or ",
         "a relative path.\n"
       ))
       wb_cmd_path <- possible_paths[1]
