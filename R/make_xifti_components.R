@@ -124,8 +124,18 @@ make_cortex <- function(
       col_names <- NULL
     }
 
-    ## Extract labels if present.
-    if (!is.null(nrow(cortex$label)) && nrow(cortex$label) > 1) {
+    ## Extract labels if present. A metric GIFTI has a default table with the
+    ##  single label "???", so a one-label table is only used for a label GIFTI,
+    ##  and only if it is not that default table.
+    is_label_gii <- length(cortex$data_info$Intent) > 0 &&
+      all(cortex$data_info$Intent == "NIFTI_INTENT_LABEL")
+    is_default_table <- !is.null(nrow(cortex$label)) && nrow(cortex$label) == 1 &&
+      identical(rownames(cortex$label), "???") &&
+      isTRUE(as.numeric(cortex$label[1, "Key"]) == 0)
+    if (!is.null(nrow(cortex$label)) && (
+      nrow(cortex$label) > 1 ||
+      (nrow(cortex$label) == 1 && is_label_gii && !is_default_table)
+    )) {
       label_table <- as.data.frame(cortex$label)
       label_table[,] <- apply(label_table, 2, as.numeric)
     }
