@@ -67,7 +67,7 @@ load_parc <- function(
     Yeo_17__Yeo_7 = "Yeo2011_17Networks.split_components"
   )
   if (!(name2 %in% names(p_all))) {
-    stop("Invalid `name` and `map` pair. Refer to the documentation for `load_parc` for valid inputs.")
+    stop("Invalid `name`. Refer to the documentation for `load_parc` for valid inputs.")
   }
 
   # Load the parcellation
