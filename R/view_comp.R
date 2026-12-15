@@ -136,7 +136,7 @@ view_comp <- function(
     stopifnot(is.numeric(legend_height) && length(legend_height)==1)
     stopifnot(legend_height>0)
     legend <- grid::rasterGrob(crop_image(png::readPNG(legend), 2))
-    if (write_comp) { img_dim2[1] <- img_dim2[1] + img_dim2[1]*legend_height }
+    if (write_comp) { img_dim2[1] <- img_dim2[1] + img_dim[1]*legend_height }
   } else {
     legend_height <- NULL
   }
@@ -155,7 +155,7 @@ view_comp <- function(
       write_comp, 12, grid::get.gpar("fontsize")$fontsize
     )
     title <- grid::textGrob(title, gp=grid::gpar(fontsize=title_size))
-    if (write_comp) { img_dim2[1] <- img_dim2[1] + img_dim2[1]*title_height }
+    if (write_comp) { img_dim2[1] <- img_dim2[1] + img_dim[1]*title_height }
   } else {
     title_height <- NULL
   }

@@ -207,3 +207,17 @@ test_that("view_comp does not leave a graphics device open", {
   expect_null(grDevices::dev.list())
   expect_false(file.exists("Rplots.pdf"))
 })
+
+test_that("view_comp adds the title and legend heights relative to the plots", {
+  skip_if_not_installed("png")
+  skip_if_not_installed("gridExtra")
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  imgs <- viz2_write_imgs(d, 3)
+  # Two plots, one above the other: 200 pixels tall.
+  out <- view_comp(
+    imgs[1:2], nrow = 2, legend = imgs[3], title = "Title",
+    legend_height = .3, title_height = .1, fname = file.path(d, "comp.png")
+  )
+  expect_equal(dim(png::readPNG(out))[1:2], c(200 * (1 + .3 + .1), 200))
+})
