@@ -745,3 +745,10 @@ test_that("large label keys are not written in scientific notation", {
   write_label_table(label_table, fname)
   expect_identical(readLines(fname), c("None", "0 255 255 255 0", "Big", "100000 0 128 0 255"))
 })
+
+test_that("suppress_msgs must be logical", {
+  old <- options(ciftiTools_suppress_msgs = TRUE)
+  on.exit(options(old))
+  expect_error(ciftiTools.setOption("suppress_msgs", "yes"), "TRUE")
+  expect_true(ciftiTools.getOption("suppress_msgs"))
+})

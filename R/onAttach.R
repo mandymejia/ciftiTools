@@ -23,8 +23,13 @@
 #'
 #' @keywords internal
 .onAttach <- function(...) {
-  ciftiTools.setOption("EPS", 1e-8)
-  ciftiTools.setOption("suppress_msgs", TRUE)
+  # Set the defaults, unless the options were already set by the user.
+  if (is.null(getOption("ciftiTools_EPS"))) {
+    ciftiTools.setOption("EPS", 1e-8)
+  }
+  if (is.null(getOption("ciftiTools_suppress_msgs"))) {
+    ciftiTools.setOption("suppress_msgs", TRUE)
+  }
 
   # Platform overrides were already applied by `.onLoad`, so the welcome
   # banner can include the web-render notice (see R/platform.R).

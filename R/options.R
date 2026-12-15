@@ -53,7 +53,9 @@ ciftiTools.checkOption <- function(opt, val=NULL){
     stopifnot(val < 1)
   } else if (opt == "suppress_msgs") {
     val <- as.logical(val)
-    stopifnot(length(val) == 1)
+    if (length(val) != 1 || is.na(val)) {
+      stop("The `suppress_msgs` option must be `TRUE` or `FALSE`.")
+    }
   } else { stop() }
 
   val
