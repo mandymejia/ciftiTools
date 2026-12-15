@@ -695,3 +695,16 @@ test_that("resample_gifti asks for the target vertex area metric", {
     "area_target_fname"
   )
 })
+
+test_that("the series exponent is applied to the time metadata", {
+  xml <- structure(
+    list(), SeriesStart = "1440", SeriesStep = "720", SeriesUnit = "SECOND",
+    SeriesExponent = "-3"
+  )
+  out <- get_intn_meta_from_cifti_xml(xml, 3002)
+  expect_equal(out$time_start, 1.44)
+  expect_equal(out$time_step, 0.72)
+  expect_equal(out$time_unit, "second")
+  attr(xml, "SeriesExponent") <- NULL
+  expect_equal(get_intn_meta_from_cifti_xml(xml, 3002)$time_step, 720)
+})

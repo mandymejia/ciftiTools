@@ -167,9 +167,12 @@ get_intn_meta_from_cifti_xml <- function(xml, intent=3000) {
     } else {
       tnames <- c("TimeStart", "TimeStep", "TimeStepUnits")
     }
+    # The start and step are in units of 10^exponent of the series unit.
+    t_exp <- as.numeric(attributes(xml)[["SeriesExponent"]])
+    if (length(t_exp) != 1 || is.na(t_exp)) { t_exp <- 0 }
     meta <- list(
-      time_start=as.numeric(attributes(xml)[[tnames[1]]]),
-      time_step=as.numeric(attributes(xml)[[tnames[2]]]),
+      time_start=as.numeric(attributes(xml)[[tnames[1]]]) * 10^t_exp,
+      time_step=as.numeric(attributes(xml)[[tnames[2]]]) * 10^t_exp,
       time_unit=tolower(attributes(xml)[[tnames[3]]])
     )
     if (meta$time_unit == "nifti_units_sec") { meta$time_unit <- "second" }
