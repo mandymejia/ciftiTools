@@ -262,7 +262,7 @@ separate panel row.}
 .html file, or if \code{rgl.useNULL()}).}
 
 \item{title}{Optional title(s) for the plot(s). It will be printed at the top
-in a separate subplot with 1/4 the height of the brain cortex subplots.
+in a separate subplot with 1/5 the height of the brain cortex subplots.
 
 Default: \code{NULL} will not use any title if \code{length(idx)==1}.
 Otherwise, it will use the time index (dtseries) or name
@@ -304,7 +304,8 @@ is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"
 (default), then the legend plot will be saved to \code{"plots/my_cifti_legend.png"}.}
 
 \item{legend_ncol}{Number of columns in color legend. If
-\code{NULL} (default), use 10 entries per row. Only applies if the color
+\code{NULL} (default), use about \code{0.8 * sqrt(n)} columns, where
+\code{n} is the number of legend entries. Only applies if the color
 legend is used (qualitative data).}
 
 \item{legend_alllevels}{Show all label levels in the color legend? If
@@ -313,7 +314,7 @@ viewed. Only applies if the color legend is used (qualitative data).}
 
 \item{legend_embed}{Should the colorbar be embedded in the plot?
 It will be positioned in the bottom-left corner, in a separate subplot
-with 1/4 the height of the brain cortex subplots. Default: \code{NULL},
+with 1/5 the height of the brain cortex subplots. Default: \code{NULL},
 which is treated as \code{TRUE} for the color bar. If \code{FALSE},
 print/save it separately instead.
 

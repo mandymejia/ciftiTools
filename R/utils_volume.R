@@ -175,7 +175,7 @@ write_label_table <- function(label_table, fname){
   }
   if (!("Key" %in% colnames(label_table))) { stop("`Key` column is required in the label table.") }
 
-  # Color values must be integers from to 255
+  # Color values must be integers from 0 to 255
   label_table[,c("Red", "Green", "Blue", "Alpha")] <- round(label_table[,c("Red", "Green", "Blue", "Alpha")]*255)
 
   label_table <- apply(label_table, 1, function(q){

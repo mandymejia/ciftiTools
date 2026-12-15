@@ -32,7 +32,8 @@ voxels (not subcortical), and values of 1 represent in-mask voxels
 sform matrix (srow_x, srow_y and srow_z) to write. If \code{NULL}, do not
 write it (all zeroes).}
 
-\item{trans_units}{The units of \code{trans_mat}. Currently not used.}
+\item{trans_units}{The units of \code{trans_mat}, e.g. \code{"mm"}. If provided, they
+are written to the NIFTI headers.}
 
 \item{col_names}{(Optional) Column names.}
 

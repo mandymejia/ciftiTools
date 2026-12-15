@@ -3,7 +3,7 @@
 #' Read a CIFTI file by exporting it as a single GIFTI 
 #'  using \code{-cifti-convert -to-gifti-ext} (\code{\link{read_cifti_flat}}), 
 #'  and obtaining the brainordinate mapping using 
-#'  \code{-cifti-export-dense-mapping} (\code{\link{info_cifti}}). 
+#'  \code{-nifti-information} (\code{\link{info_cifti}}). 
 #' 
 #' @inheritParams cifti_fname_Param
 #' @inheritParams surfL_fname_Param

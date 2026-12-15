@@ -26,7 +26,8 @@
 #' @param trans_mat The TransformationMatrixIJKtoXYZ, or equivalently the desired
 #'  sform matrix (srow_x, srow_y and srow_z) to write. If \code{NULL}, do not
 #'  write it (all zeroes).
-#' @param trans_units The units of \code{trans_mat}. Currently not used.
+#' @param trans_units The units of \code{trans_mat}, e.g. \code{"mm"}. If provided, they
+#'  are written to the NIFTI headers.
 #' @param col_names (Optional) Column names.
 #' @param label_table (Optional) \code{data.frame} of labels and their colors.
 #' @param subcortVol_fname,subcortLabs_fname,ROIsubcortVol_fname File path to

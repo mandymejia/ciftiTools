@@ -303,7 +303,8 @@ is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"
 (default), then the legend plot will be saved to \code{"plots/my_cifti_legend.png"}.}
 
 \item{legend_ncol}{Number of columns in color legend. If
-\code{NULL} (default), use 10 entries per row. Only applies if the color
+\code{NULL} (default), use about \code{0.8 * sqrt(n)} columns, where
+\code{n} is the number of legend entries. Only applies if the color
 legend is used (qualitative data).}
 
 \item{legend_alllevels}{Show all label levels in the color legend? If
@@ -391,10 +392,11 @@ rendered.
 
 Arguments concerning anatomical orientation assume that the subcortical data
 is stored in the following way: first dimension is normal to the sagittal
-plane, going left to right; second dimension is normal to the coronal plane,
-going from the front of the head (anterior) to the back (posterior); third
-dimension is normal to the axial plane, going from the top of the head
-(superior) to the neck (inferior).
+plane, going right to left; second dimension is normal to the coronal plane,
+going from the back of the head (posterior) to the front (anterior); third
+dimension is normal to the axial plane, going from the neck (inferior) to
+the top of the head (superior). (This is the "LAS" orientation of CIFTI
+subcortical data and of the MNI template included in \code{ciftiTools}.)
 
 For non-interactive plots, if \code{n_slices > 1} and \code{convention="neurological"},
 axial slices are ordered from the neck (inferior) to the top of the head
