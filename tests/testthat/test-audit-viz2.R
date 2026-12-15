@@ -312,3 +312,22 @@ test_that("the directory of `fname` must be a directory", {
     "directories for `fname` do not exist"
   )
 })
+
+test_that("view_xifti_volume warnings name the arguments of the user", {
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  xii <- viz2_sub_xifti()
+  expect_warning(
+    suppressMessages(view_xifti_volume(
+      xii, fname = file.path(d, "a.png"), n_slices = c(2, 3), structural_img = NULL
+    )),
+    "first entry of `n_slices`"
+  )
+  xii$data$subcort[] <- NA
+  expect_warning(
+    suppressMessages(view_xifti_volume(
+      xii, fname = file.path(d, "b.png"), together = "leg", structural_img = NULL
+    )),
+    "`together` includes `\"leg\"`", fixed = TRUE
+  )
+})

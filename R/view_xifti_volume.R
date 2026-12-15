@@ -730,7 +730,7 @@ view_xifti_volume <- function(
     }
     if (isTRUE(together_leg)) {
       warning(
-        "`together_leg` is `TRUE`, but there is no data. Setting to `FALSE`.\n"
+        "`together` includes `\"leg\"`, but there is no data. Not adding a legend.\n"
       )
     }
     colorbar_kwargs <- NULL
@@ -755,7 +755,7 @@ view_xifti_volume <- function(
     if (is.null(slices)) {
       if (is.null(n_slices)) { warning("Using 9 slices."); n_slices <- 9 }
       n_slices <- as.numeric(n_slices)
-      if (length(n_slices) > 1) { warning("Using the first entry of `slice`."); n_slices <- n_slices[1] }
+      if (length(n_slices) > 1) { warning("Using the first entry of `n_slices`."); n_slices <- n_slices[1] }
       # Pick slices that are spaced out, and with many voxels.
       mask_count <- apply(xifti$meta$subcort$mask, plane_dim, sum)
       ns_all <- length(mask_count)

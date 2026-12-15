@@ -1145,7 +1145,7 @@ view_xifti_surface <- function(
     }
     if (isTRUE(together_leg)) {
       warning(
-        "`together_leg` is `TRUE`, but there is no data. Setting to `FALSE`.\n"
+        "`together` includes `\"leg\"`, but there is no data. Not adding a legend.\n"
       )
     }
     colorbar_kwargs <- NULL
