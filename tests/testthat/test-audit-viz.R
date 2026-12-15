@@ -293,3 +293,23 @@ test_that("the separately saved volume color bar has a white background", {
   expect_equal(img[nrow(img), 1, 1:3], c(0, 0, 0))
   expect_lt(mean(img[seq(floor(nrow(img) * .85), nrow(img)), , 1:3] == 1), .2)
 })
+
+test_that("making a color legend does not leave an Rplots.pdf", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggpubr")
+  xii <- viz_sub_xifti(c(2, 3))
+  xii$meta$cifti$intent <- 3007
+  xii$meta$cifti$names <- NULL
+  xii$meta$cifti$labels <- list(lab = viz_label_table(c(0, 1, 2, 3)))
+  d <- tempfile("viz_"); dir.create(d)
+  old_wd <- setwd(d)
+  on.exit({ setwd(old_wd); unlink(d, recursive = TRUE) })
+  # Fail if a default graphics device gets opened.
+  grDevices::graphics.off()
+  old_opt <- options(device = function(...) stop("A default graphics device was opened."))
+  on.exit(options(old_opt), add = TRUE)
+  out <- suppressWarnings(suppressMessages(view_xifti_volume(
+    xii, fname = "lab.png", structural_img = NULL
+  )))
+  expect_false(file.exists("Rplots.pdf"))
+})

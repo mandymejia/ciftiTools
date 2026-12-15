@@ -332,7 +332,13 @@ view_xifti.cleg <- function(pal_base, leg_ncol, text_color, scale=1, title_sub=F
       size=ggplot2::rel(legend_title_size)),
       legend.text=ggplot2::element_text(color=text_color, size=ggplot2::rel(legend_text_size))
     )
-  leg <- ggpubr::as_ggplot(ggpubr::get_legend(plt))
+  # Extracting the legend opens a graphics device if none is open, which
+  #   would leave a "Rplots.pdf" file in a non-interactive session.
+  if (is.null(grDevices::dev.list())) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off(), add=TRUE)
+  }
+  ggpubr::as_ggplot(ggpubr::get_legend(plt))
 }
 
 #' View a \code{"xifti"} object
