@@ -721,3 +721,16 @@ test_that("write_cifti does not write non-label data to a dlabel file", {
   x <- as.xifti(cortexL = matrix(c(1.5, 2, 3, 2), ncol = 1), mwall_values = NULL)
   expect_error(write_cifti(x, tempfile(fileext = ".dlabel.nii")), "convert_xifti")
 })
+
+test_that("unvec_vol keeps the dimensions of the mask", {
+  mask <- array(c(TRUE, FALSE, TRUE), dim = c(3, 1, 1))
+  expect_identical(unvec_vol(c(5, 6), mask, fill = 0), array(c(5, 0, 6), dim = c(3, 1, 1)))
+  out <- unvec_vol(cbind(c(5, 6), c(7, 8)), mask, fill = NA)
+  expect_identical(unvec_vol(data.frame(a = c(5, 6), b = c(7, 8)), mask, fill = NA), out)
+  expect_identical(out, array(c(5, NA, 6, 7, NA, 8), dim = c(3, 1, 1, 2)))
+  mask <- array(FALSE, dim = c(2, 3, 2)); mask[c(2, 5, 12)] <- TRUE
+  out <- unvec_vol(c(1, 2, 3), mask, fill = 0)
+  expect_identical(dim(out), c(2L, 3L, 2L))
+  expect_identical(out[mask], c(1, 2, 3))
+  expect_identical(sum(out[!mask]), 0)
+})
