@@ -1373,13 +1373,13 @@ view_xifti_surface <- function(
       } else {
         if (jj == 1) {
           if (use_cleg) {
-            print(cleg)
+            if (isFALSE(fname) || isFALSE(legend_fname)) { print(cleg) }
             if (!isFALSE(fname)) {
               if (!isFALSE(legend_fname)) {
                 cleg_h_per_row <- 1/3 #inches
                 cleg_w_factor <- mean(nchar(cleg_labs)*1/4) + 3
                 ggplot2::ggsave(
-                  filename = legend_fname,
+                  filename = legend_fname, plot = cleg,
                   height = (2 + colorlegend_nrow) * cleg_h_per_row, # add 2 for title
                   width = (legend_ncol) * cleg_h_per_row * cleg_w_factor
                 )
