@@ -339,6 +339,9 @@ resample_cifti <- function(
   if (verbose) cat("Merging components into a CIFTI file... \n")
   to_cif <- to_cif[names(to_cif) != "ROIsubcortVol"]
   wcfs_kwargs <- c(list(cifti_fname=cifti_target_fname), as.list(to_cif))
+  # Keep the time metadata, which is used for dtseries files.
+  wcfs_kwargs$timestep <- cifti_info$cifti$time_step
+  wcfs_kwargs$timestart <- cifti_info$cifti$time_start
   do.call(write_cifti_from_separate, wcfs_kwargs)
 
   if (verbose) {
