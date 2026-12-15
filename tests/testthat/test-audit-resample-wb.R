@@ -123,3 +123,18 @@ test_that("smooth_gifti writes the default surface to a per-call file", {
   expect_false(isTRUE(all.equal(c(out), c(x$data$cortex_left))))
   expect_length(list.files(tempdir(), pattern = fixed_names), 0)
 })
+
+test_that("make_cortex writes the selected columns to a per-call file", {
+  check_wb()
+  unlink(list.files(tempdir(), pattern = "sel_idx", full.names = TRUE))
+  sdir <- tempfile()
+  dir.create(sdir)
+  on.exit(unlink(sdir, recursive = TRUE))
+  sep <- separate_cifti(
+    ciftiTools.files()$cifti["dtseries"], brainstructures = "left", write_dir = sdir
+  )
+  full <- make_cortex(sep["cortexL"])
+  out <- make_cortex(sep["cortexL"], idx = 2)
+  expect_equal(c(out$data), c(full$data[, 2]))
+  expect_length(list.files(tempdir(), pattern = "sel_idx"), 0)
+})

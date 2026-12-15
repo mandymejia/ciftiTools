@@ -84,23 +84,15 @@ make_cortex <- function(
       }
       cortex_original <- cortex
 
-      # Name for new GIFTI file
-      if (endsWith(cortex, ".func.gii")) {
-        cortex <- file.path(
-          tempdir(),
-          gsub("\\.func\\.gii$", "\\.sel_idx\\.func\\.gii", basename(cortex_original))
-        )
-      } else if (endsWith(cortex, ".label.gii")) {
-        cortex <- file.path(
-          tempdir(),
-          gsub("\\.label\\.gii$", "\\.sel_idx\\.label\\.gii", basename(cortex_original))
-        )
+      # Name for new GIFTI file: unique to this call.
+      if (endsWith(cortex, ".label.gii")) {
+        cortex <- tempfile(fileext=".sel_idx.label.gii")
       } else {
-        # Guess func.
-        cortex <- file.path(
-          tempdir(), paste0(basename(cortex_original), ".func.gii")
-        )
+        # ".func.gii", or guess func.
+        cortex <- tempfile(fileext=".sel_idx.func.gii")
       }
+      cortex_sel_fname <- cortex
+      on.exit(unlink(cortex_sel_fname), add=TRUE)
 
       run_wb_cmd(paste(
         "-metric-merge", sys_path(cortex),
