@@ -515,11 +515,21 @@ use_color_pal <- function(data_values, pal, color_NA="white", indices=FALSE) {
   } else if (length(unique(pal$value))==1) { # constant data. `cut` would have an error.
     out <- 1 - as.numeric(mask)
   } else {
+    # The values need to be ascending. If not, sort them, and return the
+    # indices of the colors in the original order.
+    pal_order <- if (is.unsorted(pal$value)) { order(pal$value) } else { NULL }
+    if (!is.null(pal_order)) { pal <- pal[pal_order,] }
+
     pal$cut <- -Inf
     pal$cut[2:nrow(pal)] <- diff(pal$value)/2 + pal$value[1:(length(pal$value)-1)]
 
     out <- rep(0, length(data_values))
     out[!mask] <- findInterval(as.numeric(data_values[!mask]), pal$cut[-1]) + 1
+
+    if (!is.null(pal_order)) {
+      out[!mask] <- pal_order[out[!mask]]
+      pal <- pal[order(pal_order),]
+    }
   }
 
   if (!indices) {

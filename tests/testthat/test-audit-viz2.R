@@ -266,3 +266,16 @@ test_that("expand_color_pal sorts a palette whose values are not ascending", {
     expect_equal(expand_color_pal(pal[ii, ], 3), pal, ignore_attr = TRUE)
   }
 })
+
+test_that("use_color_pal accepts a palette whose values are not ascending", {
+  pal <- data.frame(color = c("red", "green", "blue"), value = c(0, 1, 2))
+  x <- c(-5, 0, .4, .6, 1, 1.7, 2, 9, NA)
+  for (ii in list(c(3, 2, 1), c(2, 3, 1))) {
+    expect_equal(use_color_pal(x, pal[ii, ]), use_color_pal(x, pal))
+    # The indices are of the rows of the palette provided.
+    idx <- use_color_pal(x, pal[ii, ], indices = TRUE)
+    expect_equal(
+      c("white", pal$color[ii])[idx + 1], use_color_pal(x, pal)
+    )
+  }
+})
