@@ -142,8 +142,10 @@ check_cifti_type <- function(intent, extn){
 get_misc_meta_from_cifti_xml <- function(xml, intent=3000) {
   stopifnot(is.list(xml))
   xml <- do.call(rbind, xml)
-  meta <- lapply(xml[,2], function(x){x[[1]]})
-  names(meta) <- lapply(xml[,1], function(x){x[[1]]})
+  # (Empty XML text nodes have length zero.)
+  xml_text <- function(x){ if (length(x) < 1) { "" } else { x[[1]] } }
+  meta <- lapply(xml[,2], xml_text)
+  names(meta) <- lapply(xml[,1], xml_text)
   meta
 }
 
@@ -192,11 +194,15 @@ get_intn_meta_from_cifti_xml <- function(xml, intent=3000) {
     for (ii in seq_len(length(xml))) {
       xml_ii <- xml[[ii]]
       labs[[ii]] <- do.call(rbind, lapply(xml_ii$LabelTable, function(x){as.numeric(attributes(x))}))
-      rownames(labs[[ii]]) <- as.character(vapply(xml_ii$LabelTable, function(x){x[[1]]}, ""))
+      rownames(labs[[ii]]) <- make.unique(as.character(vapply(
+        xml_ii$LabelTable, function(x){ if (length(x) < 1) { "" } else { x[[1]] } }, ""
+      )))
       colnames(labs[[ii]]) <- c("Key", "Red", "Green", "Blue", "Alpha")
       labs[[ii]] <- as.data.frame(labs[[ii]])
     }
-    names(labs) <- vapply(xml, function(x){x$MapName[[1]]}, "")
+    names(labs) <- vapply(
+      xml, function(x){ if (length(x$MapName) < 1) { "" } else { x$MapName[[1]] } }, ""
+    )
     meta <- list(names=names(labs), labels = labs)
   } else { stop("Internal error: CIFTI intent not supported.") }
   meta

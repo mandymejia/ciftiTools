@@ -708,3 +708,11 @@ test_that("the series exponent is applied to the time metadata", {
   attr(xml, "SeriesExponent") <- NULL
   expect_equal(get_intn_meta_from_cifti_xml(xml, 3002)$time_step, 720)
 })
+
+test_that("empty CIFTI metadata values are read as empty strings", {
+  xml <- list(
+    list(Name = list("A"), Value = list()),
+    list(Name = list("B"), Value = list("b"))
+  )
+  expect_identical(get_misc_meta_from_cifti_xml(xml), list(A = "", B = "b"))
+})
