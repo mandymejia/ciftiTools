@@ -139,78 +139,42 @@ smooth_cifti <- function(
   # Add default surface(s) where missing ---------------------------------------
   # If cortex data is present but its surface geometry is missing, use the
   #  surface included with `ciftiTools.`
+  if (
+    ("left" %in% brainstructures && is.null(surfL_fname)) ||
+    ("right" %in% brainstructures && is.null(surfR_fname))
+  ) {
+    # The resolution: from the medial wall masks, or else the data.
+    x_res <- infer_resolution(if (input_is_xifti) { x } else { cifti_info })
+  }
+
   if ("left" %in% brainstructures && is.null(surfL_fname)) {
     ciftiTools_warn(paste(
       "No left surface provided to `smooth_cifti`,",
       "so using the surface included in `ciftiTools`."
     ))
-
-    if (!is.xifti(x, messages=FALSE)) { x <- read_cifti(x, brainstructures=brainstructures) }
-
-    ## Try in this order: `resamp_res`, medial wall mask, data length
-    if (!is.null(x$meta$cifti$resamp_res)) {
-      x_res <- x$meta$cifti$resamp_res
-    } else if (!is.null(x$meta$cortex$medial_wall_mask$left)) {
-      x_res <- length(x$meta$cortex$medial_wall_mask$left)
-    } else {
-      if (!is.null(x$data$cortex_left) && !is.null(x$data$cortex_right)) {
-        if (nrow(x$data$cortex_left) != nrow(x$data$cortex_right)) {
-          stop(paste(
-            "The cortex resolution needs to be known to resample the cortex surface",
-            "for use in smoothing. But, there was no resampling resolution",
-            "or left medial wall mask in the `xifti`. Furthermore, the number of",
-            "data vertices differed between the left and right cortices, meaning",
-            "the cortex resolution cannot be inferred in any way."
-          ))
-        }
-      }
-      warning(paste(
-        "No resampling resolution or left medial wall mask in the `xifti`.",
-        "Using the number of left cortex vertices. This may cause an error if",
-        "medial wall values were masked out."
-      ))
-      x_res <- nrow(x$data$cortex_left)
+    if (is.na(x_res["left"])) {
+      stop(
+        "The resolution of the left cortex could not be inferred, so the ",
+        "surface included in `ciftiTools` cannot be used. Provide `surfL_fname`."
+      )
     }
-
-    surfL <- load_surf(hemisphere="left", name="midth", resamp_res=x_res)
+    surfL <- load_surf(hemisphere="left", name="midth", resamp_res=unname(x_res["left"]))
     surfL_fname <- file.path(tempdir(), "left.surf.gii")
     write_surf(surfL, surfL_fname, "left")
   }
 
-  ## Try in this order: `resamp_res`, medial wall mask, data length
   if ("right" %in% brainstructures && is.null(surfR_fname)) {
     ciftiTools_warn(paste(
       "No right surface provided to `smooth_cifti`,",
       "so using the surface included in `ciftiTools`."
     ))
-
-    if (!is.xifti(x, messages=FALSE)) { x <- read_cifti(x, brainstructures=brainstructures) }
-
-    if (!is.null(x$meta$cifti$resamp_res)) {
-      x_res <- x$meta$cifti$resamp_res
-    } else if (!is.null(x$meta$cortex$medial_wall_mask$right)) {
-      x_res <- length(x$meta$cortex$medial_wall_mask$right)
-    } else {
-      if (!is.null(x$data$cortex_left) && !is.null(x$data$cortex_right)) {
-        if (nrow(x$data$cortex_left) != nrow(x$data$cortex_right)) {
-          stop(paste(
-            "The cortex resolution needs to be known to resample the cortex surface",
-            "for use in smoothing. But, there was no resampling resolution",
-            "or right medial wall mask in the `xifti`. Furthermore, the number of",
-            "data vertices differed between the right and right cortices, meaning",
-            "the cortex resolution cannot be inferred in any way."
-          ))
-        }
-      }
-      warning(paste(
-        "No resampling resolution or right medial wall mask in the `xifti`.",
-        "Using the number of right cortex vertices. This may cause an error if",
-        "medial wall values were masked out."
-      ))
-      x_res <- nrow(x$data$cortex_right)
+    if (is.na(x_res["right"])) {
+      stop(
+        "The resolution of the right cortex could not be inferred, so the ",
+        "surface included in `ciftiTools` cannot be used. Provide `surfR_fname`."
+      )
     }
-
-    surfR <- load_surf(hemisphere="right", name="midth", resamp_res=x_res)
+    surfR <- load_surf(hemisphere="right", name="midth", resamp_res=unname(x_res["right"]))
     surfR_fname <- file.path(tempdir(), "right.surf.gii")
     write_surf(surfR, surfR_fname, "right")
   }
