@@ -133,6 +133,12 @@ resample_gifti <- function(
     if (is.null(area_original_fname)) {
       stop("Adaptive sampling requires `area_original_fname`.")
     }
+    if (is.null(area_target_fname) && endsWith(area_original_fname, "shape.gii")) {
+      stop(
+        "`area_target_fname` is required if `area_original_fname` is a vertex ",
+        "area metric file (\"shape.gii\") rather than a surface file."
+      )
+    }
   }
 
   # Compatible args

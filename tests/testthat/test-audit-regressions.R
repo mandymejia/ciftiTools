@@ -684,3 +684,14 @@ test_that("surf_area gives the area of each vertex", {
   expect_equal(surf_area(surf, "face"), c(2, 2))
   expect_equal(surf_area(surf, "vertex"), c(2, 4, 4, 2, 0) / 3)
 })
+
+test_that("resample_gifti asks for the target vertex area metric", {
+  expect_error(
+    resample_gifti(
+      ciftiTools.files()$surf["left"], tempfile(fileext = ".func.gii"),
+      hemisphere = "left", file_type = "metric", resamp_res = 1000,
+      resamp_method = "adaptive", area_original_fname = "a.shape.gii"
+    ),
+    "area_target_fname"
+  )
+})
