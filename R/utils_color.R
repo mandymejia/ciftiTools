@@ -379,6 +379,11 @@ make_color_pal <- function(
         min_val <- zlim[1]
         mid_val <- zlim[2]
         max_val <- zlim[3]
+      } else {
+        stop(paste(
+          "This diverging palette requires `zlim` to be length 2 (min and max),",
+          "3 (min, mid, max), or", length(colors), "(each color)."
+        ))
       }
 
       # Interpolate between the min/mid/max to get the color values.
@@ -394,9 +399,9 @@ make_color_pal <- function(
         colors <- colors[seq(length(colors)-1)]
       }
       low_vals <- seq(min_val, mid_val, length.out=floor(length(colors)/2)+1)
-      low_vals <- low_vals[1:(length(low_vals)-1)]
+      low_vals <- low_vals[-length(low_vals)]
       high_vals <- seq(mid_val, max_val, length.out=floor(length(colors)/2)+1)
-      high_vals <- high_vals[2:length(high_vals)]
+      high_vals <- high_vals[-1]
       values <- c(low_vals, mid_val, high_vals)
     }
   } else { stop() }

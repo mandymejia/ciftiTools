@@ -279,3 +279,23 @@ test_that("use_color_pal accepts a palette whose values are not ascending", {
     )
   }
 })
+
+test_that("make_color_pal handles diverging palettes with one color or a bad `zlim`", {
+  # One color: at the midpoint. (Formerly four rows, one with an `NA` value.)
+  expect_equal(
+    make_color_pal("blue", color_mode = "diverging", zlim = c(-1, 3)),
+    data.frame(color = "blue", value = 1)
+  )
+  expect_equal(
+    make_color_pal(c("blue", "white", "red"), color_mode = "diverging", zlim = c(-1, 0, 3)),
+    data.frame(color = c("blue", "white", "red"), value = c(-1, 0, 3))
+  )
+  # `zlim` of the wrong length. (Formerly "object 'min_val' not found".)
+  expect_error(
+    make_color_pal(
+      c("blue", "white", "red", "black", "green"),
+      color_mode = "diverging", zlim = c(-1, 0, 1, 2)
+    ),
+    "requires `zlim` to be length 2"
+  )
+})
