@@ -86,3 +86,39 @@ test_that("view_xifti_surface passes on its arguments if there is no `xifti`", {
   # `shadows`: four lights are added to the default one.
   expect_equal(sum(obj_type == "light"), 5)
 })
+
+# Replace the two viewers by functions with the same arguments, which record
+# the arguments they were called with in `calls`.
+viz2_mock_viewers <- function(calls = new.env(), env = parent.frame()) {
+  mock_surface <- function() { calls$surface <- as.list(match.call())[-1]; "surface" }
+  formals(mock_surface) <- formals(view_xifti_surface)
+  mock_volume <- function() { calls$volume <- as.list(match.call())[-1]; "volume" }
+  formals(mock_volume) <- formals(view_xifti_volume)
+  local_mocked_bindings(
+    view_xifti_surface = mock_surface, view_xifti_volume = mock_volume,
+    .env = env
+  )
+  calls
+}
+
+# A `xifti` with cortical and subcortical data.
+viz2_both_xifti <- function() {
+  xii <- viz2_sub_xifti()
+  xii$data$cortex_left <- matrix(seq(-1, 1, length.out = 10))
+  xii
+}
+
+test_that("view_xifti passes the arguments of one viewer to that viewer only", {
+  calls <- viz2_mock_viewers()
+  xii <- viz2_both_xifti()
+  fname <- file.path(tempdir(), "both")
+  out <- suppressMessages(view_xifti(
+    xii, fname = fname, crop = FALSE, structural_img_colors = gray(0:9/9),
+    NA_color = "red", shadows = .5
+  ))
+  expect_equal(out, list(surface = "surface", volume = "volume"))
+  expect_true(all(c("NA_color", "shadows") %in% names(calls$surface)))
+  expect_false(any(c("crop", "structural_img_colors") %in% names(calls$surface)))
+  expect_true(all(c("crop", "structural_img_colors") %in% names(calls$volume)))
+  expect_false(any(c("NA_color", "shadows") %in% names(calls$volume)))
+})

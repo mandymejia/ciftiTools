@@ -415,8 +415,8 @@ view_xifti <- function(xifti, what=NULL, ...) {
   vxs <- function(
     xifti, args, color_mode, zlim, colors,
     fname, fname_sub,
-    structural_img, plane, convention, n_slices, slices,
-    ypos.title, xpos.title, orientation_labels,
+    structural_img, structural_img_colors, plane, convention, n_slices, slices,
+    ypos.title, xpos.title, orientation_labels, crop,
     ...
     ) {
     view_xifti_surface(
@@ -428,8 +428,8 @@ view_xifti <- function(xifti, what=NULL, ...) {
     xifti, args, color_mode, zlim, colors,
     fname, fname_sub,
     legend_fname,
-    surfL, surfR, hemisphere, view, slider_title, borders, alpha,
-    edge_color, vertex_color, vertex_size, material, zoom,
+    surfL, surfR, hemisphere, view, slider_title, NA_color, borders, alpha,
+    edge_color, vertex_color, vertex_size, material, shadows, zoom,
     ...
     ) {
     view_xifti_volume(
