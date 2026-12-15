@@ -716,3 +716,8 @@ test_that("empty CIFTI metadata values are read as empty strings", {
   )
   expect_identical(get_misc_meta_from_cifti_xml(xml), list(A = "", B = "b"))
 })
+
+test_that("write_cifti does not write non-label data to a dlabel file", {
+  x <- as.xifti(cortexL = matrix(c(1.5, 2, 3, 2), ncol = 1), mwall_values = NULL)
+  expect_error(write_cifti(x, tempfile(fileext = ".dlabel.nii")), "convert_xifti")
+})

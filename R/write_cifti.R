@@ -32,6 +32,13 @@ write_cifti <- function(
 
   # Infer extension from name, and add it to `xifti`.
   extn_cifti <- get_cifti_extn(cifti_fname)
+  if (extn_cifti == "dlabel.nii" && !isTRUE(xifti$meta$cifti$intent == 3007)) {
+    stop(
+      "The `xifti` does not have label data, so it cannot be written to a ",
+      "\"dlabel.nii\" file. Convert it first with ",
+      "`convert_xifti(xifti, \"dlabel\")`, or use a different file extension."
+    )
+  }
   if (extn_cifti %in% c("dtseries.nii", "dlabel.nii", "dscalar.nii")) {
     intent_cifti <- supported_intents()$value[
       match(extn_cifti, supported_intents()$extension)
