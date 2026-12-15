@@ -878,7 +878,7 @@ view_xifti_surface <- function(
 
     # Check that `fname` directories exist.
     fname_dirs <- unique(dirname(fname))
-    if (!all(file.exists(fname_dirs))) {
+    if (!all(dir.exists(fname_dirs))) {
       stop(
         "These directories for `fname` do not exist: ",
         paste0(fname_dirs[!dir.exists(fname_dirs)],

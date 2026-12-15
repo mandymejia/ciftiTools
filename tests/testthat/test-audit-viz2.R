@@ -299,3 +299,16 @@ test_that("make_color_pal handles diverging palettes with one color or a bad `zl
     "requires `zlim` to be length 2"
   )
 })
+
+test_that("the directory of `fname` must be a directory", {
+  not_a_dir <- tempfile("viz_")
+  file.create(not_a_dir)
+  on.exit(unlink(not_a_dir))
+  expect_error(
+    suppressMessages(view_xifti_volume(
+      viz2_sub_xifti(), fname = file.path(not_a_dir, "vol.png"),
+      structural_img = NULL
+    )),
+    "directories for `fname` do not exist"
+  )
+})
