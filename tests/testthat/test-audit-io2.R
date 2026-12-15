@@ -66,3 +66,30 @@ test_that("Integers too large for INT32 are written to a GIFTI as FLOAT32", {
   expect_true(all(gii$data_info$DataType == "NIFTI_TYPE_INT32"))
   expect_equal(as.vector(gii$data[[1]]), c(1L, 2L, .Machine$integer.max))
 })
+
+test_that("get_wb_cmd_path does not find the same executable twice", {
+  skip_on_os("windows")
+  # A mock of the macOS app bundle.
+  # (`get_wb_cmd_path` removes repeated slashes.)
+  app <- file.path(
+    gsub("(/)+", "/", tempfile("audit_io2_")), "ConnectomeWorkbench.app"
+  )
+  on.exit(unlink(dirname(app), recursive=TRUE))
+  bin_dir <- file.path(app, "Contents", "usr", "bin")
+  dir.create(bin_dir, recursive=TRUE)
+  file.create(file.path(bin_dir, "wb_command"))
+  wb_cmd <- file.path(bin_dir, "wb_command")
+
+  # If the Workbench is also in "~/Applications" there is a warning about
+  #   several executables. But this one should be listed only once.
+  msgs <- character(0)
+  withCallingHandlers(
+    capture.output(out <- get_wb_cmd_path(app)),
+    warning = function(w) {
+      msgs <<- c(msgs, conditionMessage(w)); invokeRestart("muffleWarning")
+    }
+  )
+  n_found <- lengths(regmatches(msgs, gregexpr(wb_cmd, msgs, fixed=TRUE)))
+  expect_true(all(n_found <= 1))
+  expect_equal(out, wb_cmd)
+})
