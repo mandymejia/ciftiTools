@@ -19,7 +19,7 @@ length-N numeric vector.}
 }
 \value{
 A \code{"xifti"} if \code{margin == 1}, or a numeric matrix if
-\code{margin == 2}
+\code{margin == 2} (a numeric vector if \code{FUN} returns a single value)
 }
 \description{
 Apply a many-to-N function (e.g. mean) to the rows or columns of a

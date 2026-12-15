@@ -21,7 +21,9 @@ writes to it is shown with \code{\link[base]{message}} when the command
 finishes.}
 }
 \value{
-If \code{intern==TRUE}, the printed output of the command.
+If \code{intern==TRUE}, the printed output of the command (an empty
+character vector if the standard output is ignored, which is the case by
+default because the \code{"suppress_msgs"} option defaults to \code{TRUE}).
 If \code{intern==FALSE}, \code{TRUE}. In both cases the value is returned
 invisibly. An error is raised if the command fails, i.e. if its exit status
 is not zero.

@@ -38,7 +38,8 @@ their default file names). This is a named list
 where each entry's name is a file type label, and each entry's value
 is a file name indicating where to write the corresponding separated file.
 The recognized file type labels are: "cortexL", "cortexR",
-"ROIcortexL", "ROIcortexR", "subcortVol", and "subcortLabs".
+"ROIcortexL", "ROIcortexR", "subcortVol", "subcortLabs", and
+"ROIsubcortVol".
 
 Entry values can be \code{NULL}, in which case a default file name will be
 used: see \code{\link{cifti_component_suffix}}. Default file names
@@ -53,8 +54,10 @@ ignored if specified.
 The \code{write_dir} argument can be used to place each separated file in
 the same directory.}
 
-\item{write_dir}{Where should the separate files be placed? \code{NULL}
-(default) will write them to the current working directory.
+\item{write_dir}{Where should the separate files be placed? If \code{NULL}
+(default), only the files named in \code{sep_fnames} will be written (at
+least one must be named), with paths relative to the current working
+directory. If provided, every separated file is written to this directory.
 
 \code{write_dir} must already exist, or an error will occur.}
 

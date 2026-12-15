@@ -181,7 +181,11 @@ exists, or the default inflated surfaces if it does not exist.}
 \item{color_mode}{(Optional) \code{"sequential"}, \code{"qualitative"},
 \code{"diverging"}, or \code{"auto"} (default). Auto mode will use the
 qualitative color mode if the \code{"xifti"} object represents a .dlabel
-CIFTI (intent 3007). Otherwise, it will use the diverging mode if the 5th
+CIFTI (intent 3007). Otherwise, if \code{zlim} has length 3 it will use the
+diverging mode, and if \code{zlim} has length 2 it will use the diverging
+mode if the limits have opposite signs and the sequential mode if not. If
+\code{zlim} is not provided (or has any other length), it will use the
+diverging mode if the 5th
 percentile of the data is negative and the 95th percentile is positive, and
 the sequential mode if not (i.e. if at least 95\\% of the values are
 non-negative, or at least 95\\% are non-positive). See
@@ -198,7 +202,8 @@ the name of a ColorBrewer palette (see \code{RColorBrewer::brewer.pal.info}
 and colorbrewer2.org), the name of a viridisLite palette, or a data.frame
 with columns \code{"color"} and \code{"value"} (will override \code{zlim}).
 If \code{NULL}
-(default), will use the positive half of \code{"ROY_BIG_BL"} (sequential),
+(default), will use the positive half of \code{"ROY_BIG_BL"}, or its negative
+half if the 5th percentile of the data is negative (sequential),
 \code{"Set2"} (qualitative), or the full \code{"ROY_BIG_BL"} (diverging). An
 exception to these defaults is if the \code{"xifti"} object represents a
 .dlabel CIFTI (intent 3007), in which case the colors in the label table
@@ -228,7 +233,9 @@ with data but no surface.
 
 Surfaces without data will be colored white.}
 
-\item{together}{Only applies if saving image files (\code{!isFALSE(fname)}).
+\item{together}{Requires saving image files: if \code{isFALSE(fname)}, the
+composite image will be written to a temporary file, and a message will
+report its path.
 Use this argument to create and save a composite image which combines
 multiple plots. \code{NULL} (default) will not combine any plots. Otherwise,
 this argument should be a character vector with one or more of the
@@ -241,7 +248,7 @@ Overrides/ignores \code{legend_embed}.
 If the data is not qualitative, a shared color bar will be added to the bottom
 of the composite. If the data is qualitative, a shared color legend will be
 added to the bottom only if \code{"leg"} is in \code{together}.
-For greater control see \code{view_comp} or \code{grid::arrangeGrob}.}
+For greater control see \code{view_comp} or \code{gridExtra::arrangeGrob}.}
 
 \item{together_ncol}{If \code{"idx" \%in\% together}, this determines the number
 of columns to use in the array of subplots for different indices.
@@ -259,7 +266,10 @@ separate panel row.}
 \item{widget}{Display the plot in an htmlwidget? Should be logical or
 \code{NULL} (default), in which case a widget will be used only if needed
 (\code{length(idx)>1 & isFALSE(fname)}, \code{fname} is a file path to an
-.html file, or if \code{rgl.useNULL()}).}
+.html file, \code{isFALSE(fname)} with the web render backend, or
+\code{rgl.useNULL()} without the web render backend). With the web render
+backend a widget is not used when .png files are being saved, although
+\code{rgl.useNULL()} is \code{TRUE}.}
 
 \item{title}{Optional title(s) for the plot(s). It will be printed at the top
 in a separate subplot with 1/5 the height of the brain cortex subplots.
@@ -288,8 +298,9 @@ with an interactive widget will be written.
 If neither of the cases above apply, a png image will be written for each
 \code{idx}. If \code{isTRUE(fname)} the files will be named by the
 data column names (underscores will replace spaces). Or, set \code{fname} to a
-length 1 character vector to name files by this suffix followed by the
-\code{fname_suffix}. Or, set \code{fname} to a character vector with the same
+length 1 character vector to name files by this prefix followed by the
+\code{fname_suffix} (if there is more than one \code{idx}). Or, set
+\code{fname} to a character vector with the same
 length as \code{idx} to name the files exactly.}
 
 \item{fname_suffix}{Either the data column names (\code{"names"}) or the
@@ -318,9 +329,11 @@ with 1/5 the height of the brain cortex subplots. Default: \code{NULL},
 which is treated as \code{TRUE} for the color bar. If \code{FALSE},
 print/save it separately instead.
 
-Only applies if the color bar is used (sequential or diverging data)
-or if \code{"leg" \%in\% together}. Otherwise the color legend
-(qualitative data) cannot be embedded at the moment.}
+Applies to the color bar (sequential or diverging data), or if
+\code{"leg" \%in\% together}. Otherwise the color legend
+(qualitative data) cannot be embedded at the moment: if \code{TRUE} for
+qualitative data, a color bar showing the colors in order will be embedded
+instead, with a warning.}
 
 \item{digits}{The number of digits for the colorbar legend ticks.
 If \code{NULL} (default), let \code{\link{format}} decide.}
@@ -329,15 +342,18 @@ If \code{NULL} (default), let \code{\link{format}} decide.}
 \code{\link{format}} decide.}
 
 \item{cex.title}{Font size multiplier for the title. \code{NULL} (default)
-will use \code{2} for titles less than 20 characters long, and smaller
-sizes for increasingly longer titles.}
+will use the width in pixels of a brain hemisphere subplot divided by 250
+(e.g. \code{2} for a 500 pixel wide subplot, as in the default OpenGL
+window showing both hemispheres and both views) for titles up to 20
+characters long, and smaller sizes for increasingly longer titles.}
 
 \item{text_color}{Color for text in title and colorbar legend. Default:
 \code{"black"}.}
 
-\item{bg}{Background color. \code{NULL} will use \code{"white"}. Does not affect
-the color legend or color bar if printed separately: those will always have
-white backgrounds.}
+\item{bg}{Background color. \code{NULL} (default) will use \code{"white"}.
+Also used as the background of the color bar if it is saved to a separate
+file. Does not affect the color legend (qualitative data) if printed
+separately: it will always have a white background.}
 
 \item{NA_color}{The color for the medial wall and \code{NA} values. Default:
 \code{"white"}.}
@@ -346,7 +362,7 @@ white backgrounds.}
 Border vertices will be identified (those that share a face with at least
 one vertex of a different value) and colored over. If this argument is
 \code{TRUE} borders will be colored in black; provide the name of a different
-color to use that instead. If \code{FALSE} or \code{NULL} (default), do
+color to use that instead. If \code{FALSE} (default) or \code{NULL}, do
 not draw borders.}
 
 \item{alpha}{Transparency value for mesh coloring, between 0 and 1. Default:

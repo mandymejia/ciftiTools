@@ -20,15 +20,17 @@ viewcii(xifti, ...)
 
 \item{what}{\code{"surface"}, \code{"volume"}, or \code{"both"}. \code{NULL}
 will infer based on the contents of the \code{"xifti"}: if there is data,
-plot the surface cortex data if present, and the volumetric subcortical data
-otherwise. If there is no data, plot the surface geometry if present, and
-do nothing otherwise.}
+plot the surface cortex data and the volumetric subcortical data, whichever
+are present (\code{"both"} if both are). If there is no data, plot the
+surface geometry if present, and do nothing otherwise.}
 
 \item{...}{Additional arguments to pass to either view function.}
 }
 \value{
 The return value of \code{view_xifti_surface} or
-\code{view_xifti_volume}.
+\code{view_xifti_volume}. If both were called, a list of the two return
+values named \code{"surface"} and \code{"volume"}. \code{NULL} if there was
+nothing to plot.
 }
 \description{
 Displays the data in a \code{"xifti"} object using \code{\link{view_xifti_surface}}

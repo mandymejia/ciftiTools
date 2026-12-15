@@ -172,8 +172,8 @@ ROY_BIG_BL <- function(min=0, max=1, mid=NULL, half=NULL, pos_half=FALSE) {
 #'  \item{\code{color_mode=="qualitative"}}{\code{zlim} should be a single
 #'    number: the number of unique colors to get. Color interpolation will be
 #'    used if the number of colors in the palette is less than this range. If
-#'    \code{length(zlim)==length(colors)}, each color will be mapped to each
-#'     corresponding value.
+#'    \code{zlim} has more than one element, only the first will be used, with
+#'    a warning.
 #'  }
 #'  \item{\code{color_mode=="diverging"}}{If \code{zlim} is length 2 or 3, the
 #'    lowest number will be the lower bound and the highest number will

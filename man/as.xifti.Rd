@@ -166,8 +166,9 @@ arrays, depending on the argument).
 }
 \details{
 Each data or surface component is optional. Metadata components
-(\code{cortex[L/R]_mwall}, \code{subcortLabs}, and \code{subcortMask}) will
-be ignored if their corresponding data component is not provided. If no data or
+(\code{cortex[L/R]_mwall} and \code{subcortMask}) will
+be ignored if their corresponding data component is not provided, but
+\code{subcortVol} and \code{subcortLabs} must be provided together. If no data or
 surface components are provided, then the \code{\link{template_xifti}} will
 be returned.
 

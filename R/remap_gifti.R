@@ -6,8 +6,9 @@
 #' 
 #' @param original_fname The GIFTI file to remap.
 #' @param target_fname Where to save the remapped file.
-#' @param hemisphere \code{"left"} (default) or \code{"right"}. An error will
-#'  occur if the hemisphere indicated in the GIFTI metadata does not match.
+#' @param hemisphere \code{"left"} (default) or \code{"right"}. The hemisphere
+#'  indicated in the metadata of a metric or label GIFTI is not checked against
+#'  this argument.
 #' @param remap_method \code{"adaptive"} (default) or \code{"barycentric"}
 #'  resampling. These options correspond to the Workbench command options
 #'  \code{"ADAP_BARY_AREA"} and \code{"BARYCENTRIC"}, respectively.
@@ -25,7 +26,9 @@
 #' @param sphere_original_fname,sphere_target_fname File paths to the sphere
 #'  surfaces in the original and target spaces.
 #' 
-#' @return The remapped GIFTI file name, invisibly
+#' @return A named character vector, invisibly: the remapped GIFTI file name
+#'  (named by the file type), and the remapped ROI file name (\code{"ROI"}) if
+#'  \code{ROIcortex_original_fname} was provided.
 #' 
 #' @family gifting
 #' @export

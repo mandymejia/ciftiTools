@@ -47,8 +47,8 @@ or \code{"dlabel"}}
 file name as \code{x} but with the extension updated, in the current working
 directory.}
 
-\item{...}{Only used if \code{x} is a \code{"xifti"} object. Additional
-options specific to the target type and intent, e.g. for
+\item{...}{Additional options specific to the target intent, passed to
+\code{convert_to_dscalar}, \code{convert_to_dtseries}, or
 \code{convert_to_dlabel}.}
 
 \item{levels_old, levels, labels}{(Optional) \code{levels_old} is a vector of

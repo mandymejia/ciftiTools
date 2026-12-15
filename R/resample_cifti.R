@@ -10,18 +10,21 @@
 #' @param resamp_fnames Where to write the resampled files. This is a named list
 #'  where each entry's name is a file type label, and each entry's value
 #'  is a file name indicating where to write the corresponding resampled file.
-#'  The recognized file type labels are: "cortexL", "cortexR",
-#'  "ROIcortexL", "ROIcortexR", "validROIcortexL", and "validROIcortexR".
+#'  The recognized file type labels are: "areaL", "areaR", "cortexL",
+#'  "cortexR", "ROIcortexL", "ROIcortexR", "sphereL", "sphereR", "surfL",
+#'  and "surfR". (The "area" and "sphere" entries are not files to write:
+#'  they are existing files in the target resolution, passed on as
+#'  \code{area[L/R]_target_fname} and \code{sphere[L/R]_target_fname}.)
 #'
 #'  Entry values can be \code{NULL}, in which case a default file name will be
 #'  used: see \code{\link{resample_cifti_default_fname}}. Default file names
 #'  will also be used for files that need to be resampled/written but without a
 #'  corresponding entry in \code{resamp_fnames}.
 #'
-#'  Entries in \code{resamp_fnames} will be ignored if they are not needed
-#'  based on \code{[ROI_]brainstructures}. For example, if
-#'  \code{brainstructures="left"}, then \code{resamp_fnames$cortexR} will be
-#'  ignored if specified.
+#'  Entries in \code{resamp_fnames} for a file to write will be ignored if the
+#'  corresponding original file was not provided. For example, if only
+#'  \code{original_fnames$cortexL} is provided, then
+#'  \code{resamp_fnames$cortexR} will be ignored if specified.
 #'
 #'  The \code{write_dir} argument can be used to place each resampled file in
 #'  the same directory.

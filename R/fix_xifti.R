@@ -1,7 +1,7 @@
 #' Fix a \code{"xifti"}
 #' 
-#' Make adjustments to a putative \code{"xifti"} so that it is valid. Each
-#'  adjustment is reported.
+#' Make adjustments to a putative \code{"xifti"} so that it is valid. Coercions
+#'  of the data are reported if \code{verbose}.
 #' 
 #' Right now it: coerces the data to numeric matrices; adds the
 #'  "Other" level to the subcortex labels.

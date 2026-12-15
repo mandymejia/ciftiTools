@@ -10,7 +10,7 @@ vox_locations(mask, trans_mat, trans_units = NULL)
 \item{mask, trans_mat, trans_units}{The subcortical metadata}
 }
 \value{
-A list: \code{coords} and \code{units}
+A list: \code{coords} and \code{trans_units}
 }
 \description{
 Use subcortical metadata (mask, transformation matrix and units) to get

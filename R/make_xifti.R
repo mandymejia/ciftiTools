@@ -7,8 +7,9 @@
 #'  that only works with data objects.
 #'
 #' Each data or surface component is optional. Metadata components
-#'  (\code{cortex[L/R]_mwall}, \code{subcortLabs}, and \code{subcortMask}) will
-#'  be ignored if their corresponding data component is not provided. If no data or
+#'  (\code{cortex[L/R]_mwall} and \code{subcortMask}) will
+#'  be ignored if their corresponding data component is not provided, but
+#'  \code{subcortVol} and \code{subcortLabs} must be provided together. If no data or
 #'  surface components are provided, then the \code{\link{template_xifti}} will
 #'  be returned.
 #'
@@ -105,8 +106,8 @@
 #'  Column names from \code{cortexL} and \code{cortexR} take precedence over
 #'  column names from \code{cifti_info}.
 #'
-#'  \code{$meta$cifti$brainstructures} will be based on what data is provided
-#'  to \code{make_xifti} rather than \code{cifti_info}.
+#'  \code{$meta$cifti$brainstructures} from \code{cifti_info} is not retained:
+#'  this entry is set to \code{NULL}.
 #' @param surfL,surfR (Optional) Surface geometries for the left or right cortex.
 #'  Can be a surface GIFTI file path or \code{"surf"} object; see
 #'  \code{\link{make_surf}} for a full description of valid inputs.

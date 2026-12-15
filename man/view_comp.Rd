@@ -42,7 +42,8 @@ mean the height is a tenth of the height of all the plots. Default:
 Default: \code{is.null(fname)}.}
 
 \item{fname}{If \code{NULL} (default), print the result. Otherwise, save to
-a PNG file at this location. Will override \code{newpage} to \code{FALSE}.}
+a PNG or PDF file at this location (it must end with "png" or "pdf").
+\code{newpage} will be ignored (with a warning if it is \code{TRUE}).}
 
 \item{...}{Additional arguments to \code{gridExtra::arrangeGrob}. The
 arguments \code{grobs} and \code{layout_matrix} should be avoided because
@@ -50,7 +51,8 @@ they are determined based on \code{img}. Adjusting \code{widths} may be useful,
 e.g. to make the subcortex subplot be less wide than the cortex subplot.}
 }
 \value{
-The composite plot
+If \code{fname} is \code{NULL}, the composite plot (a \code{gtable}
+grob), invisibly. Otherwise, \code{fname}, invisibly.
 }
 \description{
 Create a single image which displays multiple image files. Tailored to support

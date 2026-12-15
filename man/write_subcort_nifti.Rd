@@ -21,8 +21,8 @@ write_subcort_nifti(
 \arguments{
 \item{subcortVol}{A vectorized data matrix: V voxels by T measurements}
 
-\item{subcortLabs}{Numeric (0 and 3-22) or factor vector corresponding to
-subcortical structure labels. See \code{\link{substructure_table}}.}
+\item{subcortLabs}{Numeric (3-22) or factor vector with the subcortical
+structure label of each in-mask voxel. See \code{\link{substructure_table}}.}
 
 \item{subcortMask}{Logical volumetric mask. Values of 0 represent out-of-mask
 voxels (not subcortical), and values of 1 represent in-mask voxels

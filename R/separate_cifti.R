@@ -13,7 +13,8 @@
 #'  where each entry's name is a file type label, and each entry's value
 #'  is a file name indicating where to write the corresponding separated file.
 #'  The recognized file type labels are: "cortexL", "cortexR",
-#'  "ROIcortexL", "ROIcortexR", "subcortVol", and "subcortLabs".
+#'  "ROIcortexL", "ROIcortexR", "subcortVol", "subcortLabs", and
+#'  "ROIsubcortVol".
 #'
 #'  Entry values can be \code{NULL}, in which case a default file name will be
 #'  used: see \code{\link{cifti_component_suffix}}. Default file names
@@ -27,8 +28,10 @@
 #'
 #'  The \code{write_dir} argument can be used to place each separated file in
 #'  the same directory.
-#' @param write_dir Where should the separate files be placed? \code{NULL}
-#'  (default) will write them to the current working directory.
+#' @param write_dir Where should the separate files be placed? If \code{NULL}
+#'  (default), only the files named in \code{sep_fnames} will be written (at
+#'  least one must be named), with paths relative to the current working
+#'  directory. If provided, every separated file is written to this directory.
 #'
 #'  \code{write_dir} must already exist, or an error will occur.
 #'
@@ -90,16 +93,15 @@ separate_cifti_wrapper <- function(
 #'  use "label".
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
-#'  \code{"*[L/R].[func/label].gii"}, where * is the file name component of
-#'  \code{cifti_fname}.
+#'  \code{"sep.[L/R].[func/label].gii"}. (\code{separate_cifti} also prepends
+#'  the name of the CIFTI file, without its extension, to each file name.)
 #' @param ROIcortexL_fname,ROIcortexR_fname (Optional) GIFTI file names
-#'  (*.\[func/label\].gii) to save the \[left/right\] cortex ROI to.
-#'  dtseries and dscalar files should use "func", whereas dlabel files should
-#'  use "label".
+#'  (*.func.gii) to save the \[left/right\] cortex ROI to. The ROIs are
+#'  metric GIFTIs, so they should use "func" even for dlabel files.
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
-#'  \code{"*ROI_[L/R].[func/label].gii"}, where * is the file name component of
-#'  \code{cifti_fname}.
+#'  \code{"sep.ROI_[L/R].func.gii"}. (\code{separate_cifti} also prepends
+#'  the name of the CIFTI file, without its extension, to each file name.)
 #'
 #'  The cortical ROIs typically represent the medial wall
 #'  mask, with values of 1 for in-ROI (non-medial wall) vertices and 0 for
@@ -108,14 +110,14 @@ separate_cifti_wrapper <- function(
 #'  the subcortical \[volume/labels\] to. Provide both or neither.
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
-#'  \code{"*[/.labels].nii"}, where * is the file name component of
-#'  \code{cifti_fname}.
+#'  \code{"sep[/.labels].nii"}. (\code{separate_cifti} also prepends
+#'  the name of the CIFTI file, without its extension, to each file name.)
 #' @param ROIsubcortVol_fname (Optional) NIFTI file names to save
 #'  the subcortical ROI to.
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
-#'  \code{"*ROI.nii"}, where * is the file name component of
-#'  \code{cifti_fname}.
+#'  \code{"sep.ROI.nii"}. (\code{separate_cifti} also prepends
+#'  the name of the CIFTI file, without its extension, to the file name.)
 #'
 #'  The subcortical ROI typically represents the volumetric
 #'  mask for the entire subcortical structure, with values of 1 for in-ROI
@@ -292,8 +294,8 @@ separate_cifti_files <- function(
 #'  Connectome Workbench command \code{-cifti-separate}.
 #'
 #' Time unit, start, and step (dtseries files) will not be written to the GIFTI/NIFTIs.
-#'  Column names (dscalar files) will not be written to the GIFTIs, as well as label
-#'  names and colors (dlabel files).
+#'  Column names (dscalar and dlabel files) and label names and colors (dlabel
+#'  files) will be written to the GIFTIs.
 #'
 #'  ROI/medial wall behavior: If there are 32k vertices in the left cortex with
 #'  3k representing the medial wall, then both \code{cortexL_fname} and

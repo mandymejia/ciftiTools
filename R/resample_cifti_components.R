@@ -15,20 +15,25 @@
 #' @inheritParams resamp_method_Param
 #' @inheritParams area_original_Param
 #' @inheritParams area_target_Param
+#' @param sphereL_original_fname,sphereR_original_fname,sphereL_target_fname,sphereR_target_fname
+#'  (Optional) File paths to the sphere surfaces in the original and target
+#'  resolutions, for the left and right cortex. Used to resample the cortex
+#'  data (not the surface geometry). If not provided, spheres are generated
+#'  based on \code{original_res} and \code{resamp_res}.
 #' @param cortexL_original_fname,cortexR_original_fname (Optional) File path of
 #'  GIFTI data for \[left/right\] cortex to resample.
 #' @param cortexL_target_fname,cortexR_target_fname (Optional) File path to
 #'  save the resampled GIFTI data for \[left/right\] cortex as.
 #'  If NULL (default) and \code{cortex[L/R]_original_fname} was provided, it
-#'  will be named by \code{\link{cifti_component_suffix}}.
+#'  will be named by \code{\link{resample_cifti_default_fname}}.
 #' @param ROIcortexL_original_fname,ROIcortexR_original_fname (Optional) File
 #'  path of GIFTI ROI corresponding to \code{cortex[L/R]_original_fname} to
 #'  resample.
 #' @param ROIcortexL_target_fname,ROIcortexR_target_fname (Optional) File path
 #'  to save the resampled GIFTI ROI corresponding to
 #'  \code{cortex[L/R]_target_fname} as.
-#'  If NULL (default) and \code{cortex[L/R]_original_fname} was provided, it
-#'  will be named by \code{\link{cifti_component_suffix}}.
+#'  If NULL (default) and \code{ROIcortex[L/R]_original_fname} was provided, it
+#'  will be named by \code{\link{resample_cifti_default_fname}}.
 #' @inheritParams surfL_original_fname_Param
 #' @inheritParams surfR_original_fname_Param
 #' @inheritParams surfL_target_fname_Param

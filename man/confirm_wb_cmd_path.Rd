@@ -11,7 +11,7 @@ confirm_wb_cmd_path(wb_path)
 executable.}
 }
 \value{
-\code{NULL}, invisibly
+\code{NULL}
 }
 \description{
 Confirm that the path to the Connectome Workbench executable is valid.

@@ -14,9 +14,8 @@
 #'  and then reading it in. Should the GIFTI file be kept? If \code{FALSE}
 #'  (default), write it in a temporary directory regardless of \code{write_dir}.
 #' @param gifti_fname File path of GIFTI-format data to save the CIFTI as. 
-#'  Should end with ".func.gii" for dscalar and dtseries CIFTI, and ".label.gii"
-#'  for dlabel CIFTI. Default: \code{cifti_fname} but with the CIFTI extension
-#'  replaced with the appropriate GIFTI extension.
+#'  Should end with ".func.gii". Default: \code{cifti_fname} but with the
+#'  CIFTI extension replaced with ".func.gii" (for dlabel CIFTI too).
 #' @inheritParams idx_Param
 #' @param write_dir The directory in which to save the GIFTI, if it is being 
 #'  kept. If \code{NULL} (default), use the current working directory.

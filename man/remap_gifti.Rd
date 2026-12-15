@@ -22,8 +22,9 @@ remap_gifti(
 
 \item{target_fname}{Where to save the remapped file.}
 
-\item{hemisphere}{\code{"left"} (default) or \code{"right"}. An error will
-occur if the hemisphere indicated in the GIFTI metadata does not match.}
+\item{hemisphere}{\code{"left"} (default) or \code{"right"}. The hemisphere
+indicated in the metadata of a metric or label GIFTI is not checked against
+this argument.}
 
 \item{remap_method}{\code{"adaptive"} (default) or \code{"barycentric"}
 resampling. These options correspond to the Workbench command options
@@ -45,7 +46,9 @@ write the remapped ROI file.}
 surfaces in the original and target spaces.}
 }
 \value{
-The remapped GIFTI file name, invisibly
+A named character vector, invisibly: the remapped GIFTI file name
+(named by the file type), and the remapped ROI file name (\code{"ROI"}) if
+\code{ROIcortex_original_fname} was provided.
 }
 \description{
 Remap GIFTI metric or label data between two different spaces, such as

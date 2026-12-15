@@ -155,7 +155,7 @@ parc_vals_to_xifti <- function(parc, vals){
 #'  value) except medial wall locations will have all zeroes.
 #'
 #'  Multiplying the result of \code{parc_mean_mat} with a \eqn{V \times T} matrix
-#'  of timeseries data, e.g. from \code{as.matrix(dlabel_xii)}, will yield the
+#'  of timeseries data, e.g. from \code{as.matrix(dtseries_xii)}, will yield the
 #'  average value for each Key.
 #'
 #' @param parc A single-column "dlabel" \code{"xifti"} object.

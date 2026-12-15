@@ -26,6 +26,8 @@
 #'  \code{"hertz"}, \code{"meter"}, or \code{"radian"}. If \code{NULL}, use
 #'  the Connectome Workbench default (second).
 #'
+#' @return The \code{cifti_fname}, invisibly
+#'
 #' @keywords internal
 #'
 write_cifti_from_separate <- function(

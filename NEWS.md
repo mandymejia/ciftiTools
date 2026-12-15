@@ -164,7 +164,7 @@ Behind-the-scenes improvements
 * Revamped subcortical visualization with `view_xifti_volume`! Added tests for it.
 * `plot` will now show both the cortex and subcortex, if both are present. The plots will share the color mode, color palette, and zlim.
 * Revamped `summary`/`print` for `"xifti"` objects
-* Faster border computation in `read_xifti_surface`
+* Faster border computation in `view_xifti_surface`
 
 # 5.0 (August 31, 2021)
 
@@ -355,7 +355,7 @@ None
 * Make `ROY_BIG_BL` have an extra value to fix legend range. 
 * Handle constant-valued data in `view_xifti_surface`
 * Export color functions
-* Add "hemisphere" metadata to \code{"surf"} objects, and check that it matches if it exists. For example, `as.xifti(surfL=surfR_gii)` will cause an error
+* Add "hemisphere" metadata to `"surf"` objects, and check that it matches if it exists. For example, `as.xifti(surfL=surfR_gii)` will cause an error
 * Move `rgl` and `fields` to Suggests
 * Add a few new tests based on these changes
 

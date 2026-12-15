@@ -25,9 +25,11 @@ add HCP fs_LR surfaces.}
 \code{xifti}, indicating which locations in \code{xifti} to impute.
 (Locations that are \code{TRUE} will be imputed.)
 
-If \code{NULL} (default), will use the mask of locations with at least one
-\code{NA} or \code{NaN} value across the columns of \code{xifti}. The
-\code{NA} and \code{NaN} locations will be replaced with numeric values
+If \code{NULL} (default), will impute every \code{NA} or \code{NaN} value
+in \code{xifti}, separately for each column. (If a location is \code{NA} or
+\code{NaN} in only some columns, it is only imputed in those columns: the
+other values at the same location are left alone.) The
+\code{NA} and \code{NaN} values will be replaced with numeric values
 (except in the case of any voxels with no immediate neighbors).
 
 On the other hand, if \code{mask} is provided, the \code{NA} and \code{NaN}

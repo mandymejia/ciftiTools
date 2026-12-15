@@ -65,8 +65,9 @@ resamplegii(
 
 \item{target_fname}{Where to save the resampled file.}
 
-\item{hemisphere}{\code{"left"} (default) or \code{"right"}. An error will
-occur if the hemisphere indicated in the GIFTI metadata does not match.}
+\item{hemisphere}{\code{"left"} (default) or \code{"right"}. For surface
+GIFTI files, an error will occur if the hemisphere indicated in the GIFTI
+metadata does not match. (Metric and label files are not checked.)}
 
 \item{file_type}{\code{"metric"}, \code{"label"}, \code{"surf"}, or \code{NULL}
 (default) to infer from \code{original_fname}.}
@@ -128,7 +129,9 @@ needed.}
 (default), do not append any directory to the path.}
 }
 \value{
-The resampled GIFTI file name, invisibly
+A named character vector, invisibly: the resampled GIFTI file name
+(named by the file type), and the resampled ROI file name (\code{"ROI"}) if
+\code{ROIcortex_original_fname} was provided.
 }
 \description{
 Perform spatial resampling of GIFTI data on the cortical surface (metric

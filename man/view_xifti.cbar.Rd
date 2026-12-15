@@ -15,7 +15,7 @@ view_xifti.cbar(pal_base, pal, color_mode, text_color, digits, scientific = NA)
 
 \item{text_color}{Color of text}
 
-\item{digits}{See \code{\link{view_xifti_surface}}}
+\item{digits, scientific}{See \code{\link{view_xifti_surface}}}
 }
 \value{
 A list of keyword arguments to \code{\link[fields]{image.plot}}

@@ -30,18 +30,21 @@ these file names should be relative to \code{read_dir}.}
 \item{remap_fnames}{Where to write the resampled files. This is a named list
 where each entry's name is a file type label, and each entry's value
 is a file name indicating where to write the corresponding resampled file.
-The recognized file type labels are: "cortexL", "cortexR",
-"ROIcortexL", "ROIcortexR", "validROIcortexL", and "validROIcortexR".
+The recognized file type labels are: "areaL", "areaR", "cortexL",
+"cortexR", "ROIcortexL", "ROIcortexR", "sphereL", "sphereR", "surfL",
+and "surfR". (The "area" and "sphere" entries are not files to write:
+they are existing files in the target space, passed on as
+\code{area[L/R]_target_fname} and \code{sphere[L/R]_target_fname}.)
 
 Entry values can be \code{NULL}, in which case a default file name will be
 used: see \code{\link{resample_cifti_default_fname}}. Default file names
 will also be used for files that need to be resampled/written but without a
 corresponding entry in \code{remap_fnames}.
 
-Entries in \code{remap_fnames} will be ignored if they are not needed
-based on \code{[ROI_]brainstructures}. For example, if
-\code{brainstructures="left"}, then \code{remap_fnames$cortexR} will be
-ignored if specified.
+Entries in \code{remap_fnames} for a file to write will be ignored if the
+corresponding original file was not provided. For example, if only
+\code{original_fnames$cortexL} is provided, then
+\code{remap_fnames$cortexR} will be ignored if specified.
 
 The \code{write_dir} argument can be used to place each resampled file in
 the same directory.}
@@ -69,6 +72,9 @@ For remapping: \code{area[L/R]_target_fname} must be directly provided.}
 to use for vertex area correction during adaptive resampling. (Only used if
 resampling with the adaptive method.) \code{area[L/R]_target_fname} should
 match the target resolution of the data.}
+
+\item{sphereL_original_fname, sphereR_original_fname, sphereL_target_fname, sphereR_target_fname}{File paths to the sphere surfaces in the original and target spaces, for
+the left and right cortex.}
 
 \item{read_dir}{Directory to append to the path of every file being read,
 e.g. \code{cortexL_original_fname}. If \code{NULL} (default), do not append

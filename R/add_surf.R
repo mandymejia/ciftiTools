@@ -1,7 +1,8 @@
-#' Add HCP surface(s) to a \code{"xifti"}
+#' Add surface(s) to a \code{"xifti"}
 #'
-#' Add left or right cortical surface geometry from the HCP S1200 release 
-#'  to a \code{"xifti"} object.
+#' Add left and/or right cortical surface geometry to a \code{"xifti"} object.
+#'  The surfaces can be provided by the user, or can be one of the fs_LR
+#'  surfaces from the HCP S1200 release included in \code{ciftiTools}.
 #'
 #' \code{surfL} will be added to \code{xifti$surf$cortex_left} and \code{surfR}
 #'  will be added to \code{xifti$surf$cortex_right}. Any existing surfaces will

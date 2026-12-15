@@ -24,7 +24,7 @@ unmask_subcortex <- function(xifti, fill=NA) {
 #' @param x A 3D array, e.g. \code{unvec_vol(xifti$data$subcort, xifti$meta$subcort$mask)}.
 #' @param padding A \eqn{d \times 2} matrix indicating the number of
 #'  slices to add at the beginning and end of each of the d dimensions, e.g.
-#'  \code{xifti$meta$subcort$mask_padding}.
+#'  the \code{padding} entry returned by \code{crop_vol}.
 #' @param fill Values to pad with. Default: \code{NA}.
 #'
 #' @return The padded array
@@ -105,6 +105,10 @@ coordlist_to_vol <- function(coords, fill=FALSE){
 #'
 #' @param x The 3D array to crop.
 #'
+#' @return A list with entries \code{data}, the cropped array, and
+#'  \code{padding}, a \eqn{d \times 2} matrix with the number of slices removed
+#'  from the beginning and end of each dimension.
+#'
 #' @keywords internal
 #'
 crop_vol <- function(x) {
@@ -141,7 +145,7 @@ crop_vol <- function(x) {
 #'  voxel locations in 3D space.
 #'
 #' @param mask,trans_mat,trans_units The subcortical metadata
-#' @return A list: \code{coords} and \code{units}
+#' @return A list: \code{coords} and \code{trans_units}
 #'
 #' @keywords internal
 #'

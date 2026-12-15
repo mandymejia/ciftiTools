@@ -61,28 +61,27 @@ dtseries and dscalar files should use "func", whereas dlabel files should
 use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*[L/R].[func/label].gii"}, where * is the file name component of
-\code{cifti_fname}.}
+\code{"sep.[L/R].[func/label].gii"}. (\code{separate_cifti} also prepends
+the name of the CIFTI file, without its extension, to each file name.)}
 
 \item{subcortVol_fname, subcortLabs_fname}{(Optional) NIFTI file names to save
 the subcortical [volume/labels] to. Provide both or neither.
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*[/.labels].nii"}, where * is the file name component of
-\code{cifti_fname}.}
+\code{"sep[/.labels].nii"}. (\code{separate_cifti} also prepends
+the name of the CIFTI file, without its extension, to each file name.)}
 
 \item{ROI_brainstructures}{Which ROIs should be obtained? \code{"all"}
 (default) to obtain ROIs for each of the \code{brainstructures}. \code{NULL}
 to not obtain any ROIs. This should be a subset of \code{brainstructures}.}
 
 \item{ROIcortexL_fname, ROIcortexR_fname}{(Optional) GIFTI file names
-(*.[func/label].gii) to save the [left/right] cortex ROI to.
-dtseries and dscalar files should use "func", whereas dlabel files should
-use "label".
+(*.func.gii) to save the [left/right] cortex ROI to. The ROIs are
+metric GIFTIs, so they should use "func" even for dlabel files.
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*ROI_[L/R].[func/label].gii"}, where * is the file name component of
-\code{cifti_fname}.
+\code{"sep.ROI_[L/R].func.gii"}. (\code{separate_cifti} also prepends
+the name of the CIFTI file, without its extension, to each file name.)
 
 The cortical ROIs typically represent the medial wall
 mask, with values of 1 for in-ROI (non-medial wall) vertices and 0 for
@@ -92,8 +91,8 @@ out-of-ROI (medial wall) vertices. Will be written in \code{write_dir}.}
 the subcortical ROI to.
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
-\code{"*ROI.nii"}, where * is the file name component of
-\code{cifti_fname}.
+\code{"sep.ROI.nii"}. (\code{separate_cifti} also prepends
+the name of the CIFTI file, without its extension, to the file name.)
 
 The subcortical ROI typically represents the volumetric
 mask for the entire subcortical structure, with values of 1 for in-ROI
@@ -118,8 +117,8 @@ Connectome Workbench command \code{-cifti-separate}.
 }
 \details{
 Time unit, start, and step (dtseries files) will not be written to the GIFTI/NIFTIs.
-Column names (dscalar files) will not be written to the GIFTIs, as well as label
-names and colors (dlabel files).
+Column names (dscalar and dlabel files) and label names and colors (dlabel
+files) will be written to the GIFTIs.
 
 ROI/medial wall behavior: If there are 32k vertices in the left cortex with
 3k representing the medial wall, then both \code{cortexL_fname} and

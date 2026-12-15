@@ -18,8 +18,8 @@
 #'  label table can be saved.
 #'
 #' @param subcortVol A vectorized data matrix: V voxels by T measurements
-#' @param subcortLabs Numeric (0 and 3-22) or factor vector corresponding to
-#'  subcortical structure labels. See \code{\link{substructure_table}}.
+#' @param subcortLabs Numeric (3-22) or factor vector with the subcortical
+#'  structure label of each in-mask voxel. See \code{\link{substructure_table}}.
 #' @param subcortMask Logical volumetric mask. Values of 0 represent out-of-mask
 #'  voxels (not subcortical), and values of 1 represent in-mask voxels
 #'  (subcortical).

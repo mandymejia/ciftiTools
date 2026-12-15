@@ -4,10 +4,10 @@
 #'  to \code{\link{view_xifti_surface}}.
 #' 
 #' @param surf The \code{"surf"} object: see \code{\link{is.surf}}.
-#' @param r1,r2,r3 Angle to rotate along the first, second, and third column's
+#' @param r1,r2,r3 Angle to rotate along the third, second, and first column's
 #'  axis, in \code{units} (e.g. changing \code{r1} will change the vertex positions
-#'  in the second and third dimensions/columns, since the mesh is being rotated
-#'  with respect to the first column's axis). Default: \code{0}.
+#'  in the first and second dimensions/columns, since the mesh is being rotated
+#'  with respect to the third column's axis). Default: \code{0}.
 #' 
 #'  With \code{view_xifti_surface} and other mesh rendering functions that 
 #'  use \code{rgl}, these rotations seem to correspond to yaw, pitch, and 

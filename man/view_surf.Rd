@@ -25,7 +25,11 @@ view_surf(
 }
 \arguments{
 \item{...}{One of: A \code{"surf"} object; two \code{"surf"} objects;
-or, a \code{"xifti"} object. If a \code{"surf"} object has an empty
+or, a \code{"xifti"} object. (A surface can also be given as a GIFTI surface
+file path or \code{"gifti"} object.) A surface argument named \code{surfL} or
+\code{surfR} will be taken as the left or right hemisphere, respectively
+(an error will occur if its \code{"hemisphere"} metadata entry says
+otherwise). Otherwise, if a \code{"surf"} object has an empty
 \code{"hemisphere"} metadata entry, it will be set to the opposite side
 of the other's if known; otherwise, it will be set to the left side. If both
 are unknown, the first will be taken as the left and the second as the
@@ -38,7 +42,10 @@ separate panel row.}
 \item{widget}{Display the plot in an htmlwidget? Should be logical or
 \code{NULL} (default), in which case a widget will be used only if needed
 (\code{length(idx)>1 & isFALSE(fname)}, \code{fname} is a file path to an
-.html file, or if \code{rgl.useNULL()}).}
+.html file, \code{isFALSE(fname)} with the web render backend, or
+\code{rgl.useNULL()} without the web render backend). With the web render
+backend a widget is not used when .png files are being saved, although
+\code{rgl.useNULL()} is \code{TRUE}.}
 
 \item{title}{Optional title(s) for the plot(s). It will be printed at the top
 in a separate subplot with 1/5 the height of the brain cortex subplots.
@@ -63,20 +70,24 @@ with an interactive widget will be written.
 If neither of the cases above apply, a png image will be written for each
 \code{idx}. If \code{isTRUE(fname)} the files will be named by the
 data column names (underscores will replace spaces). Or, set \code{fname} to a
-length 1 character vector to name files by this suffix followed by the
-\code{fname_suffix}. Or, set \code{fname} to a character vector with the same
+length 1 character vector to name files by this prefix followed by the
+\code{fname_suffix} (if there is more than one \code{idx}). Or, set
+\code{fname} to a character vector with the same
 length as \code{idx} to name the files exactly.}
 
 \item{cex.title}{Font size multiplier for the title. \code{NULL} (default)
-will use \code{2} for titles less than 20 characters long, and smaller
-sizes for increasingly longer titles.}
+will use the width in pixels of a brain hemisphere subplot divided by 250
+(e.g. \code{2} for a 500 pixel wide subplot, as in the default OpenGL
+window showing both hemispheres and both views) for titles up to 20
+characters long, and smaller sizes for increasingly longer titles.}
 
 \item{text_color}{Color for text in title and colorbar legend. Default:
 \code{"black"}.}
 
-\item{bg}{Background color. \code{NULL} will use \code{"white"}. Does not affect
-the color legend or color bar if printed separately: those will always have
-white backgrounds.}
+\item{bg}{Background color. \code{NULL} (default) will use \code{"white"}.
+Also used as the background of the color bar if it is saved to a separate
+file. Does not affect the color legend (qualitative data) if printed
+separately: it will always have a white background.}
 
 \item{alpha}{Transparency value for mesh coloring, between 0 and 1. Default:
 \code{1.0} (no transparency).}

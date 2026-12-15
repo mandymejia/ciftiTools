@@ -45,8 +45,8 @@ memory, but will be slower than reading in the entire file due to the
 required intermediate steps.}
 
 \item{resamp_res}{(Optional) Target resolution for resampling (number of
-cortical surface vertices per hemisphere). If \code{NULL} (default) or
-\code{FALSE}, do not perform resampling.}
+cortical surface vertices per hemisphere). If \code{NULL} (default), do not
+perform resampling.}
 
 \item{resamp_method}{\code{"barycentric"} (default) or \code{"adaptive"}
 resampling for the metric or label data. These options correspond to the

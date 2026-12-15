@@ -13,7 +13,11 @@
 #' @inheritSection rgl_static_plots_Description Embedding the Static Plots
 #' 
 #' @param ... One of: A \code{"surf"} object; two \code{"surf"} objects;
-#'  or, a \code{"xifti"} object. If a \code{"surf"} object has an empty
+#'  or, a \code{"xifti"} object. (A surface can also be given as a GIFTI surface
+#'  file path or \code{"gifti"} object.) A surface argument named \code{surfL} or
+#'  \code{surfR} will be taken as the left or right hemisphere, respectively
+#'  (an error will occur if its \code{"hemisphere"} metadata entry says
+#'  otherwise). Otherwise, if a \code{"surf"} object has an empty
 #'  \code{"hemisphere"} metadata entry, it will be set to the opposite side 
 #'  of the other's if known; otherwise, it will be set to the left side. If both
 #'  are unknown, the first will be taken as the left and the second as the

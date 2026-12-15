@@ -63,7 +63,7 @@ GIFTI files only support a single label table. So this label table should be
 applicable to each data column.}
 }
 \value{
-Whether the GIFTI was successfully written
+\code{NULL}, invisibly
 }
 \description{
 Write the data for the left or right cortex to a metric GIFTI file.

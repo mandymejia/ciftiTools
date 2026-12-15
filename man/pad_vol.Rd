@@ -14,7 +14,7 @@ uncrop_vol(x, padding, fill = NA)
 
 \item{padding}{A \eqn{d \times 2} matrix indicating the number of
 slices to add at the beginning and end of each of the d dimensions, e.g.
-\code{xifti$meta$subcort$mask_padding}.}
+the \code{padding} entry returned by \code{crop_vol}.}
 
 \item{fill}{Values to pad with. Default: \code{NA}.}
 }

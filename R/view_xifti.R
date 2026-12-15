@@ -222,7 +222,7 @@ view_xifti.zlim <- function(values, color_mode, digits=NULL) {
 #' @param pal Full palette
 #' @param color_mode See \code{\link{view_xifti_surface}}
 #' @param text_color Color of text
-#' @param digits See \code{\link{view_xifti_surface}}
+#' @param digits,scientific See \code{\link{view_xifti_surface}}
 #'
 #' @return A list of keyword arguments to \code{\link[fields]{image.plot}}
 #'
@@ -300,7 +300,9 @@ view_xifti.cbar <- function(pal_base, pal, color_mode, text_color, digits, scien
 #' @param pal_base Base palette + labels for each row
 #' @param leg_ncol Number of columns in legend.
 #' @param text_color Color of text
-#' @param scale of text
+#' @param scale Scale of the text and points. Default: \code{1}.
+#' @param title_sub Use "Labels (subcortex)" instead of "Labels" as the legend
+#'  title? Default: \code{FALSE}.
 #'
 #' @return A color legend from ggplot2
 #'
@@ -353,13 +355,15 @@ view_xifti.cleg <- function(pal_base, leg_ncol, text_color, scale=1, title_sub=F
 #' @inheritParams xifti_Param
 #' @param what \code{"surface"}, \code{"volume"}, or \code{"both"}. \code{NULL}
 #'  will infer based on the contents of the \code{"xifti"}: if there is data,
-#'  plot the surface cortex data if present, and the volumetric subcortical data
-#'  otherwise. If there is no data, plot the surface geometry if present, and
-#'  do nothing otherwise.
+#'  plot the surface cortex data and the volumetric subcortical data, whichever
+#'  are present (\code{"both"} if both are). If there is no data, plot the
+#'  surface geometry if present, and do nothing otherwise.
 #' @param ... Additional arguments to pass to either view function.
 #'
 #' @return The return value of \code{view_xifti_surface} or
-#'  \code{view_xifti_volume}.
+#'  \code{view_xifti_volume}. If both were called, a list of the two return
+#'  values named \code{"surface"} and \code{"volume"}. \code{NULL} if there was
+#'  nothing to plot.
 #'
 #' @family common
 #' @family visualizing

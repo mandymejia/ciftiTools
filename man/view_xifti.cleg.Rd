@@ -13,7 +13,10 @@ view_xifti.cleg(pal_base, leg_ncol, text_color, scale = 1, title_sub = FALSE)
 
 \item{text_color}{Color of text}
 
-\item{scale}{of text}
+\item{scale}{Scale of the text and points. Default: \code{1}.}
+
+\item{title_sub}{Use "Labels (subcortex)" instead of "Labels" as the legend
+title? Default: \code{FALSE}.}
 }
 \value{
 A color legend from ggplot2

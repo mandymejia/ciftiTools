@@ -19,11 +19,12 @@ view_xifti_surface.draw_mesh(
 
 \item{mesh_color}{The color at each vertex}
 
-\item{alpha, vertex_color, vertex_size, edge_color}{See
+\item{alpha, vertex_color, vertex_size, edge_color, material}{See
 \code{\link{view_xifti_surface}}}
 }
 \value{
-\code{NULL}, invisibly
+A list of the RGL object IDs for the mesh (\code{"mesh_col"}) and, if
+drawn, the vertices (\code{"mesh_vert"}) and edges (\code{"mesh_edge"})
 }
 \description{
 See \code{\link{view_xifti_surface}} for details.

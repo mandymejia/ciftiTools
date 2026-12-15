@@ -5,8 +5,8 @@
 \title{resamp_res: optional}
 \arguments{
 \item{resamp_res}{(Optional) Target resolution for resampling (number of
-cortical surface vertices per hemisphere). If \code{NULL} (default) or
-\code{FALSE}, do not perform resampling.}
+cortical surface vertices per hemisphere). If \code{NULL} (default), do not
+perform resampling.}
 }
 \description{
 resamp_res: optional

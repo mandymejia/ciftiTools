@@ -20,9 +20,8 @@ and then reading it in. Should the GIFTI file be kept? If \code{FALSE}
 (default), write it in a temporary directory regardless of \code{write_dir}.}
 
 \item{gifti_fname}{File path of GIFTI-format data to save the CIFTI as.
-Should end with ".func.gii" for dscalar and dtseries CIFTI, and ".label.gii"
-for dlabel CIFTI. Default: \code{cifti_fname} but with the CIFTI extension
-replaced with the appropriate GIFTI extension.}
+Should end with ".func.gii". Default: \code{cifti_fname} but with the
+CIFTI extension replaced with ".func.gii" (for dlabel CIFTI too).}
 
 \item{idx}{Numeric vector indicating the data indices (columns) to read. If
 \code{NULL} (default), read in all the data. Must be a subset of the indices

@@ -170,7 +170,11 @@ to use a blank image.}
 \item{color_mode}{(Optional) \code{"sequential"}, \code{"qualitative"},
 \code{"diverging"}, or \code{"auto"} (default). Auto mode will use the
 qualitative color mode if the \code{"xifti"} object represents a .dlabel
-CIFTI (intent 3007). Otherwise, it will use the diverging mode if the 5th
+CIFTI (intent 3007). Otherwise, if \code{zlim} has length 3 it will use the
+diverging mode, and if \code{zlim} has length 2 it will use the diverging
+mode if the limits have opposite signs and the sequential mode if not. If
+\code{zlim} is not provided (or has any other length), it will use the
+diverging mode if the 5th
 percentile of the data is negative and the 95th percentile is positive, and
 the sequential mode if not (i.e. if at least 95\\% of the values are
 non-negative, or at least 95\\% are non-positive). See
@@ -187,7 +191,8 @@ the name of a ColorBrewer palette (see \code{RColorBrewer::brewer.pal.info}
 and colorbrewer2.org), the name of a viridisLite palette, or a data.frame
 with columns \code{"color"} and \code{"value"} (will override \code{zlim}).
 If \code{NULL}
-(default), will use the positive half of \code{"ROY_BIG_BL"} (sequential),
+(default), will use the positive half of \code{"ROY_BIG_BL"}, or its negative
+half if the 5th percentile of the data is negative (sequential),
 \code{"Set2"} (qualitative), or the full \code{"ROY_BIG_BL"} (diverging). An
 exception to these defaults is if the \code{"xifti"} object represents a
 .dlabel CIFTI (intent 3007), in which case the colors in the label table
@@ -243,7 +248,8 @@ subcortex as possible. Ignored if \code{widget}.}
 override \code{n_slices}. Should be a numeric vector with integer values
 between one and the number of slices in \code{plane}. Ignored if \code{widget}.}
 
-\item{together}{Only applies if saving image files (\code{!isFALSE(fname)}).
+\item{together}{If \code{isFALSE(fname)}, the composite image will be
+displayed instead of saved.
 Use this argument to create and save a composite image which combines
 multiple plots. \code{NULL} (default) will not combine any plots. Otherwise,
 this argument should be a character vector with one or more of the
@@ -256,7 +262,7 @@ Overrides/ignores \code{legend_embed}.
 If the data is not qualitative, a shared color bar will be added to the bottom
 of the composite. If the data is qualitative, a shared color legend will be
 added to the bottom only if \code{"leg"} is in \code{together}.
-For greater control see \code{view_comp} or \code{grid::arrangeGrob}.}
+For greater control see \code{view_comp} or \code{gridExtra::arrangeGrob}.}
 
 \item{together_ncol}{If \code{"idx" \%in\% together}, this determines the number
 of columns to use in the array of subplots for different indices.
@@ -282,10 +288,13 @@ If \code{isFALSE(fname)} (default), no files will be written.
 
 If \code{widget}, these arguments are ignored.
 
-If neither of the cases above apply, a png image will be written for each
+If \code{fname} is a character vector ending in ".pdf", a single pdf file
+will be written, with a page for each \code{idx}.
+
+If none of the cases above apply, a png image will be written for each
 \code{idx}. If \code{isTRUE(fname)} the files will be named by the
 data column names (underscores will replace spaces). Or, set \code{fname} to a
-length 1 character vector to name files by this suffix followed by the
+length 1 character vector to name files by this prefix followed by the
 \code{fname_suffix}: either the data column names (\code{"names"}) or the
 index value (\code{"idx"}). Or, set \code{fname} to a character vector with the same
 length as \code{idx} to name the files exactly.}
@@ -316,8 +325,10 @@ It will be positioned at the bottom. Default: \code{NULL}, which is
 treated as \code{TRUE} for the color bar. If \code{FALSE}, print/save it
 separately instead.
 
-Only applies if the color bar is used (sequential or diverging data).
-The color legend (qualitative data) cannot be embedded at the moment.}
+Applies to the color bar (sequential or diverging data).
+The color legend (qualitative data) cannot be embedded at the moment: if
+\code{TRUE} for qualitative data, a color bar showing the colors in order
+will be embedded instead, with a warning.}
 
 \item{digits}{The number of digits for the colorbar legend ticks.
 If \code{NULL} (default), let \code{\link{format}} decide.}

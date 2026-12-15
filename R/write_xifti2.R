@@ -9,7 +9,7 @@
 #' @inheritParams separate_cifti_files
 #' @inheritParams verbose_Param_FALSE
 #'
-#' @return List of written files
+#' @return Named character vector of the written files, invisibly
 #' @importFrom RNifti writeNifti
 #'
 #' @family writing

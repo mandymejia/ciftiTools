@@ -19,8 +19,10 @@
 #'  a univariate function like \code{log} or \code{sqrt}. If
 #'  \code{xifti2} is provided, it should take in two arguments, like \code{`+`}
 #'  or \code{pmax}.
-#' @param xifti2 The second \code{"xifti"}, if applicable. Otherwise,
-#'  \code{NULL} (default).
+#' @param xifti2 The second \code{"xifti"}, if applicable. Can also be a
+#'  single number, or a numeric matrix with the same dimensions as \code{xifti}.
+#'  (Likewise, \code{xifti} can be a single number or such a matrix if
+#'  \code{xifti2} is a \code{"xifti"}.) Otherwise, \code{NULL} (default).
 #' @param idx The column indices for which to apply the transformation.
 #'  If \code{NULL} (default), apply to all columns. If two \code{"xifti"} objects
 #'  were provided, the values in the first (\code{xifti}) will be retained for columns

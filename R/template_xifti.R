@@ -3,7 +3,10 @@
 #' Make a \code{"xifti"} object with all terminal entries \code{NULL}. Useful for
 #'  seeing the structure of a \code{"xifti"} object or creating a new one.
 #' 
-#' Additional metadata depends on the type of CIFTI file:
+#' \code{meta$cifti} may also have the optional entries \code{misc} (a list of
+#'  miscellaneous metadata) and \code{small_ROI} (\code{TRUE} to disable the
+#'  warning about a medial wall mask with more \code{FALSE} than \code{TRUE}
+#'  values). Additional metadata depends on the type of CIFTI file:
 #' 
 #'  \describe{
 #'    \item{"dtseries"}{

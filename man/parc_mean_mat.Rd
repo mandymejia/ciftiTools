@@ -25,7 +25,7 @@ have exactly one non-zero value (because each location only has one Key
 value) except medial wall locations will have all zeroes.
 
 Multiplying the result of \code{parc_mean_mat} with a \eqn{V \times T} matrix
-of timeseries data, e.g. from \code{as.matrix(dlabel_xii)}, will yield the
+of timeseries data, e.g. from \code{as.matrix(dtseries_xii)}, will yield the
 average value for each Key.
 }
 \keyword{internal}

@@ -16,7 +16,7 @@
 #' @param ... Additional arguments to \code{FUN}
 #' 
 #' @return A \code{"xifti"} if \code{margin == 1}, or a numeric matrix if 
-#'  \code{margin == 2}
+#'  \code{margin == 2} (a numeric vector if \code{FUN} returns a single value)
 #' 
 #' @family manipulating xifti
 #' @export

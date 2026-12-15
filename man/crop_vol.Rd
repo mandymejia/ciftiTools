@@ -9,6 +9,11 @@ crop_vol(x)
 \arguments{
 \item{x}{The 3D array to crop.}
 }
+\value{
+A list with entries \code{data}, the cropped array, and
+\code{padding}, a \eqn{d \times 2} matrix with the number of slices removed
+from the beginning and end of each dimension.
+}
 \description{
 Remove empty (zero-valued) edge slices from a 3D array.
 }

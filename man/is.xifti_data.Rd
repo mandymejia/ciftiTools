@@ -22,8 +22,8 @@ This is a helper function for \code{\link{is.xifti}}.
 Requirements: a list with entries "cortex_left", "cortex_right", and
 "subcort". Each must be either \code{NULL} or a numeric matrix with
 grayordinates along the rows and measurements along the columns.
-The cortical matrices should have the same number of rows (vertices), and
-all should have the same number of columns (measurements). At least one data
-entry should be present.
+All entries which are present should have the same number of columns
+(measurements). All entries may be \code{NULL}, as in
+\code{\link{template_xifti}}.
 }
 \keyword{internal}

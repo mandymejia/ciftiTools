@@ -12,7 +12,10 @@ crop_image(x, dims = seq(2))
 \item{dims}{The dimensions to crop. Default: \code{seq(2)}.}
 }
 \value{
-The cropped image
+The cropped image. If \code{x} was a file path, the file is
+overwritten with the cropped image and the file path is returned instead
+(except if the image is entirely white: then nothing is cropped or written,
+and the image itself is returned).
 }
 \description{
 Crop whitespace from image

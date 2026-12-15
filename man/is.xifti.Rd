@@ -25,8 +25,10 @@ Check if object is valid for a \code{"xifti"} object.
 Requirements: it is a list with the same structure as
 \code{\link{template_xifti}}. The size of each data entry must be
 compatible with its corresponding mask (medial wall for the cortex and
-volumetric mask for the subcortex). Metadata should be present if and only
-if the corresponding data is also present. The surfaces can be present
+volumetric mask for the subcortex). Masks and subcortical labels should be
+present only if the corresponding data is also present. Subcortical data
+requires its mask and labels, whereas cortical data does not require a
+medial wall mask. The surfaces can be present
 whether or not the cortex data are present.
 
 See the "Label Levels" section for the requirements of

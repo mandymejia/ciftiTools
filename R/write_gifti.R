@@ -39,7 +39,7 @@
 #'  GIFTI files only support a single label table. So this label table should be
 #'  applicable to each data column.
 #'
-#' @return Whether the GIFTI was successfully written
+#' @return \code{NULL}, invisibly
 #'
 #' @importFrom gifti writegii
 #' @family writing
@@ -176,7 +176,7 @@ write_metric_gifti <- function(
 #'  a GIFTI.
 #' @param endian "LittleEndian" (default) or "BigEndian".
 #'
-#' @return Whether the GIFTI was successfully written
+#' @return \code{NULL}, invisibly
 #'
 #' @importFrom gifti writegii
 #' @family writing

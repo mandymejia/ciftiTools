@@ -48,6 +48,9 @@ this is the unit of \code{timestep} and \code{timestart}: \code{"second"},
 \code{"hertz"}, \code{"meter"}, or \code{"radian"}. If \code{NULL}, use
 the Connectome Workbench default (second).}
 }
+\value{
+The \code{cifti_fname}, invisibly
+}
 \description{
 Make a CIFTI file from component NIFTI/GIFTI files using the
 \code{-cifti-create-...} Connectome Workbench commands.

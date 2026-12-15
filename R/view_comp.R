@@ -4,7 +4,10 @@
 #' 
 #' @param x An image read by \code{png::readPNG}, or file path to that
 #' @param dims The dimensions to crop. Default: \code{seq(2)}.
-#' @return The cropped image
+#' @return The cropped image. If \code{x} was a file path, the file is
+#'  overwritten with the cropped image and the file path is returned instead
+#'  (except if the image is entirely white: then nothing is cropped or written,
+#'  and the image itself is returned).
 #' 
 #' @keywords internal
 #' 
@@ -73,7 +76,8 @@ crop_image <- function(x, dims=seq(2)){
 #' @param newpage Call \code{grid::grid.newpage} before rendering? 
 #'  Default: \code{is.null(fname)}.
 #' @param fname If \code{NULL} (default), print the result. Otherwise, save to
-#'  a PNG file at this location. Will override \code{newpage} to \code{FALSE}.
+#'  a PNG or PDF file at this location (it must end with "png" or "pdf").
+#'  \code{newpage} will be ignored (with a warning if it is \code{TRUE}).
 #' @param ... Additional arguments to \code{gridExtra::arrangeGrob}. The
 #'  arguments \code{grobs} and \code{layout_matrix} should be avoided because 
 #'  they are determined based on \code{img}. Adjusting \code{widths} may be useful, 
@@ -82,7 +86,8 @@ crop_image <- function(x, dims=seq(2)){
 #' @family visualizing
 #' @export
 #' 
-#' @return The composite plot
+#' @return If \code{fname} is \code{NULL}, the composite plot (a \code{gtable}
+#'  grob), invisibly. Otherwise, \code{fname}, invisibly.
 view_comp <- function(
   img, ncol=NULL, nrow=NULL, 
   legend=NULL, title=NULL, 

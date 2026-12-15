@@ -9,8 +9,8 @@
 #'  \code{x} is a CIFTI file name. If \code{NULL} (default), will use the same
 #'  file name as \code{x} but with the extension updated, in the current working
 #'  directory.
-#' @param ... Only used if \code{x} is a \code{"xifti"} object. Additional
-#'  options specific to the target type and intent, e.g. for
+#' @param ... Additional options specific to the target intent, passed to
+#'  \code{convert_to_dscalar}, \code{convert_to_dtseries}, or
 #'  \code{convert_to_dlabel}.
 #'
 #' @return If \code{to} is \code{"dlabel"} and \code{return_conversion_table}

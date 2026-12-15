@@ -28,6 +28,6 @@ If all brain structures are present, and if
 \code{is.null(medial_wall)} and \code{subcort_order=="alphabetical"}
 (the default arguments), then the result will be identical to the matrix
 obtained with the Connectome Workbench command
-\code{-cifti-export-dense-mapping}.
+\code{-cifti-convert -to-gifti-ext} (see \code{\link{read_cifti_flat}}).
 }
 \keyword{internal}

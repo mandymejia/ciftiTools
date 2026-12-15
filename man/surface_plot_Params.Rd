@@ -11,7 +11,10 @@ separate panel row.}
 \item{widget}{Display the plot in an htmlwidget? Should be logical or
 \code{NULL} (default), in which case a widget will be used only if needed
 (\code{length(idx)>1 & isFALSE(fname)}, \code{fname} is a file path to an
-.html file, or if \code{rgl.useNULL()}).}
+.html file, \code{isFALSE(fname)} with the web render backend, or
+\code{rgl.useNULL()} without the web render backend). With the web render
+backend a widget is not used when .png files are being saved, although
+\code{rgl.useNULL()} is \code{TRUE}.}
 
 \item{title}{Optional title(s) for the plot(s). It will be printed at the top
 in a separate subplot with 1/5 the height of the brain cortex subplots.
@@ -36,23 +39,27 @@ with an interactive widget will be written.
 If neither of the cases above apply, a png image will be written for each
 \code{idx}. If \code{isTRUE(fname)} the files will be named by the
 data column names (underscores will replace spaces). Or, set \code{fname} to a
-length 1 character vector to name files by this suffix followed by the
-\code{fname_suffix}. Or, set \code{fname} to a character vector with the same
+length 1 character vector to name files by this prefix followed by the
+\code{fname_suffix} (if there is more than one \code{idx}). Or, set
+\code{fname} to a character vector with the same
 length as \code{idx} to name the files exactly.}
 
 \item{fname_suffix}{Either the data column names (\code{"names"}) or the
 index value (\code{"idx"}).}
 
 \item{cex.title}{Font size multiplier for the title. \code{NULL} (default)
-will use \code{2} for titles less than 20 characters long, and smaller
-sizes for increasingly longer titles.}
+will use the width in pixels of a brain hemisphere subplot divided by 250
+(e.g. \code{2} for a 500 pixel wide subplot, as in the default OpenGL
+window showing both hemispheres and both views) for titles up to 20
+characters long, and smaller sizes for increasingly longer titles.}
 
 \item{text_color}{Color for text in title and colorbar legend. Default:
 \code{"black"}.}
 
-\item{bg}{Background color. \code{NULL} will use \code{"white"}. Does not affect
-the color legend or color bar if printed separately: those will always have
-white backgrounds.}
+\item{bg}{Background color. \code{NULL} (default) will use \code{"white"}.
+Also used as the background of the color bar if it is saved to a separate
+file. Does not affect the color legend (qualitative data) if printed
+separately: it will always have a white background.}
 
 \item{NA_color}{The color for the medial wall and \code{NA} values. Default:
 \code{"white"}.}

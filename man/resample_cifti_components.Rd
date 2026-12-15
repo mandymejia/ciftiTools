@@ -73,7 +73,7 @@ GIFTI data for [left/right] cortex to resample.}
 \item{cortexL_target_fname, cortexR_target_fname}{(Optional) File path to
 save the resampled GIFTI data for [left/right] cortex as.
 If NULL (default) and \code{cortex[L/R]_original_fname} was provided, it
-will be named by \code{\link{cifti_component_suffix}}.}
+will be named by \code{\link{resample_cifti_default_fname}}.}
 
 \item{ROIcortexL_original_fname, ROIcortexR_original_fname}{(Optional) File
 path of GIFTI ROI corresponding to \code{cortex[L/R]_original_fname} to
@@ -82,8 +82,13 @@ resample.}
 \item{ROIcortexL_target_fname, ROIcortexR_target_fname}{(Optional) File path
 to save the resampled GIFTI ROI corresponding to
 \code{cortex[L/R]_target_fname} as.
-If NULL (default) and \code{cortex[L/R]_original_fname} was provided, it
-will be named by \code{\link{cifti_component_suffix}}.}
+If NULL (default) and \code{ROIcortex[L/R]_original_fname} was provided, it
+will be named by \code{\link{resample_cifti_default_fname}}.}
+
+\item{sphereL_original_fname, sphereR_original_fname, sphereL_target_fname, sphereR_target_fname}{(Optional) File paths to the sphere surfaces in the original and target
+resolutions, for the left and right cortex. Used to resample the cortex
+data (not the surface geometry). If not provided, spheres are generated
+based on \code{original_res} and \code{resamp_res}.}
 
 \item{surfL_original_fname}{(Optional) File path to a GIFTI surface geometry
 file representing the left cortex.}

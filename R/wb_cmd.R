@@ -125,7 +125,7 @@ get_wb_cmd_path <- function(wb_path) {
 #' 
 #' @param wb_path Path to the Connectome Workbench folder or 
 #'  executable. 
-#' @return \code{NULL}, invisibly
+#' @return \code{NULL}
 #'
 #' @keywords internal
 #'
@@ -171,7 +171,9 @@ confirm_wb_cmd_path <- function(wb_path) {
 #'  writes to it is shown with \code{\link[base]{message}} when the command
 #'  finishes.
 #'
-#' @return If \code{intern==TRUE}, the printed output of the command.
+#' @return If \code{intern==TRUE}, the printed output of the command (an empty
+#'  character vector if the standard output is ignored, which is the case by
+#'  default because the \code{"suppress_msgs"} option defaults to \code{TRUE}).
 #'  If \code{intern==FALSE}, \code{TRUE}. In both cases the value is returned
 #'  invisibly. An error is raised if the command fails, i.e. if its exit status
 #'  is not zero.
