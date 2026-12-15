@@ -9,7 +9,8 @@ separate_cifti_wrapper(
   brainstructures = "existing",
   ROI_brainstructures = "all",
   sep_fnames = NULL,
-  write_dir = NULL
+  write_dir = NULL,
+  cifti_info = NULL
 )
 }
 \arguments{
@@ -56,6 +57,10 @@ the same directory.}
 (default) will write them to the current working directory.
 
 \code{write_dir} must already exist, or an error will occur.}
+
+\item{cifti_info}{(Optional) The result of \code{\link{info_cifti}} for
+\code{cifti_fname}, if it has already been obtained, to avoid reading the
+metadata again.}
 }
 \value{
 The return value of the \code{separate_cifti} call

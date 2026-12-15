@@ -32,13 +32,17 @@
 #'
 #'  \code{write_dir} must already exist, or an error will occur.
 #'
+#' @param cifti_info (Optional) The result of \code{\link{info_cifti}} for
+#'  \code{cifti_fname}, if it has already been obtained, to avoid reading the
+#'  metadata again.
+#'
 #' @return The return value of the \code{separate_cifti} call
 #'
 #' @keywords internal
 #'
 separate_cifti_wrapper <- function(
   cifti_fname, brainstructures="existing", ROI_brainstructures="all",
-  sep_fnames=NULL, write_dir=NULL) {
+  sep_fnames=NULL, write_dir=NULL, cifti_info=NULL) {
 
   # Get kwargs.
   sep_kwargs <- list(
@@ -59,7 +63,8 @@ separate_cifti_wrapper <- function(
   }
   # Do separate_cifti.
   sep_kwargs[vapply(sep_kwargs, is.null, FALSE)] <- NULL
-  do.call(separate_cifti, sep_kwargs)
+  sep_kwargs$cifti_info <- cifti_info
+  do.call(separate_cifti_internal, sep_kwargs)
 }
 
 #' Separate CIFTI: file names
@@ -322,6 +327,41 @@ separate_cifti <- function(cifti_fname,
   ROIsubcortVol_fname=NULL,
   write_dir=NULL) {
 
+  separate_cifti_internal(
+    cifti_fname=cifti_fname, brainstructures=brainstructures,
+    cortexL_fname=cortexL_fname, cortexR_fname=cortexR_fname,
+    subcortVol_fname=subcortVol_fname, subcortLabs_fname=subcortLabs_fname,
+    ROI_brainstructures=ROI_brainstructures,
+    ROIcortexL_fname=ROIcortexL_fname, ROIcortexR_fname=ROIcortexR_fname,
+    ROIsubcortVol_fname=ROIsubcortVol_fname,
+    write_dir=write_dir
+  )
+}
+
+#' \code{separate_cifti} with known metadata
+#'
+#' The implementation of \code{\link{separate_cifti}}. The metadata of the
+#'  CIFTI file can be provided if it has already been obtained, to avoid
+#'  reading it again.
+#'
+#' @inheritParams separate_cifti
+#' @param cifti_info (Optional) The result of \code{\link{info_cifti}} for
+#'  \code{cifti_fname}. If \code{NULL} (default), it is obtained.
+#'
+#' @return A named character vector with the file paths to the written
+#'  NIFTI and GIFTI files
+#'
+#' @keywords internal
+#'
+separate_cifti_internal <- function(cifti_fname,
+  brainstructures="existing",
+  cortexL_fname=NULL, cortexR_fname=NULL,
+  subcortVol_fname=NULL, subcortLabs_fname=NULL,
+  ROI_brainstructures="all",
+  ROIcortexL_fname=NULL, ROIcortexR_fname=NULL,
+  ROIsubcortVol_fname=NULL,
+  write_dir=NULL, cifti_info=NULL) {
+
   # [DEV NOTE] This function is written in a similar way to `write_xifti2`.
   # If making changes here, consider making parallel changes there.
 
@@ -332,7 +372,7 @@ separate_cifti <- function(cifti_fname,
   }
 
   # Read metadata.
-  cifti_info <- info_cifti(cifti_fname)
+  if (is.null(cifti_info)) { cifti_info <- info_cifti(cifti_fname) }
   # Get the components of the CIFTI file path.
   bname_cifti <- basename(cifti_fname)
   extn_cifti <- get_cifti_extn(bname_cifti)

@@ -127,3 +127,28 @@ test_that("resample_cifti keeps the time unit of a dtseries", {
   )
   expect_equal(info_cifti(out_fname[["cifti"]])$cifti$time_unit, "hertz")
 })
+
+test_that("read_cifti_separate reads the CIFTI metadata only once", {
+  check_wb()
+  cifti_fname <- ciftiTools.files()$cifti["dscalar_ones"]
+  x <- read_cifti(cifti_fname, brainstructures="all", resamp_res=1000)
+
+  # `separate_cifti` used to call `info_cifti` again.
+  local_mocked_bindings(
+    info_cifti = function(...) { stop("`info_cifti` was called again.") }
+  )
+  y <- read_cifti(cifti_fname, brainstructures="all", resamp_res=1000)
+  expect_equal(y, x)
+})
+
+test_that("separate_cifti still works on its own", {
+  check_wb()
+  tdir <- tempfile("audit_io2_"); dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE))
+  sep <- separate_cifti(
+    ciftiTools.files()$cifti["dscalar_ones"], brainstructures="left",
+    write_dir=tdir
+  )
+  expect_equal(names(sep), c("cortexL", "ROIcortexL"))
+  expect_true(all(file.exists(sep)))
+})

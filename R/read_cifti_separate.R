@@ -98,7 +98,7 @@ read_cifti_separate <- function(
   to_read <- separate_cifti_wrapper(
     cifti_fname=cifti_fname,
     brainstructures=brainstructures, ROI_brainstructures=ROI_brainstructures,
-    sep_fnames=NULL, write_dir=write_dir_sep
+    sep_fnames=NULL, write_dir=write_dir_sep, cifti_info=cifti_info
   )
 
   if (verbose) {
