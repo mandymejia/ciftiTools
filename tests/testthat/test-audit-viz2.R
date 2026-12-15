@@ -153,3 +153,37 @@ test_that("view_xifti accepts legend_embed=NULL when plotting both", {
   suppressMessages(view_xifti(xii, fname = fname, legend_embed = FALSE))
   expect_equal(dirname(calls$volume$legend_fname), tempdir())
 })
+
+test_that("view_xifti_volume plots data which are all `NA`", {
+  skip_if_not_installed("png")
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  # Colored pixels: not gray (nor black or white).
+  n_colored <- function(fname) {
+    im <- png::readPNG(fname)
+    sum(abs(im[, , 1] - im[, , 2]) > .1 | abs(im[, , 2] - im[, , 3]) > .1)
+  }
+
+  # No data at all.
+  xii <- viz2_sub_xifti()
+  xii$data$subcort[] <- NA
+  expect_no_warning(out <- suppressMessages(view_xifti_volume(
+    xii, fname = file.path(d, "none.png"), structural_img = NULL
+  )))
+  expect_equal(basename(out), "none.png")
+  expect_true(file.exists(out))
+  expect_equal(n_colored(out), 0)
+  out <- suppressMessages(view_xifti_volume(xii, fname = file.path(d, "none2.png")))
+  expect_true(file.exists(out))
+
+  # No data in one of the columns: no colors there, besides the color bar.
+  xii <- viz2_sub_xifti(ncol = 2)
+  xii$data$subcort[] <- xii$data$subcort[] + 2 # 1 to 3
+  xii$data$subcort[, 2] <- NA
+  out <- suppressMessages(view_xifti_volume(
+    xii, idx = 1:2, fname = file.path(d, "col"), legend_embed = FALSE,
+    zlim = c(0, 3), colors = c("red", "yellow")
+  ))
+  expect_gt(n_colored(out[1]), 100)
+  expect_equal(n_colored(out[2]), 0)
+})

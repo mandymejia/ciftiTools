@@ -541,7 +541,10 @@ view_xifti_volume <- function(
   unique_vals <- NULL
   if (all(is.na(values))) {
     values <- NULL
-    pal <- pal_base <- pal_even <- NULL
+    pal <- pal_base <- NULL
+    # Placeholders: no color will be drawn, since there is no data.
+    pal_even <- data.frame(color="#000000", value=0)
+    zlim <- c(0, 1)
   } else {
 
     # [TO DO]: have digits control color bar tick labels?
@@ -827,7 +830,7 @@ view_xifti_volume <- function(
     }
     img_overlay <- img_labels <- img*0
   } else {
-    img <- oro.nifti::as.nifti(vol[,,,1]*0)
+    img <- oro.nifti::as.nifti(array(0, dim(vol)[seq(3)]))
     img@.Data <- xifti$meta$subcort$mask
     img_overlay <- img_labels <- img
   }
@@ -865,9 +868,6 @@ view_xifti_volume <- function(
     img_overlay@.Data[labs_bs==0] <- NA
     img_labels@.Data <- labs_bs
     img_labels@.Data[labs_bs==0] <- NA
-
-    # Avoid error if all NA
-    if (all(is.na(img_overlay@.Data))) { img_overlay@.Data[] <- 0}
 
     if (crop && (!all(is.na(img_overlay@.Data)))) {
       crop_x <- which(apply(!is.na(img_overlay@.Data), 1, any))
