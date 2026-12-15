@@ -93,7 +93,16 @@ write_xifti2 <- function(
     }
     cdat <- unmask_cortex(xifti$data$cortex_left, mwall)
     # `NA` values create another variable level without a Key--bad!
-    if (!is.null(intent_gii) && intent_gii=="label" && ROI_do["left"]) {
+    # (And they make the GIFTI invalid, so do this even if the ROI is not
+    #   written. In that case the medial wall cannot be recovered.)
+    if (!is.null(intent_gii) && intent_gii=="label") {
+      if (!ROI_do["left"] && !all(mwall)) {
+        warning(
+          "The left cortex ROI is not being written, so the medial wall ",
+          "vertices cannot be distinguished in the label GIFTI: they will ",
+          "have the label of the first data vertex."
+        )
+      }
       cdat[!mwall] <- cdat[mwall][1]
     }
     # Write data and ROI.
@@ -120,7 +129,16 @@ write_xifti2 <- function(
     }
     cdat <- unmask_cortex(xifti$data$cortex_right, mwall)
     # `NA` values create another variable level without a Key--bad!
-    if (!is.null(intent_gii) && intent_gii=="label" && ROI_do["right"]) {
+    # (And they make the GIFTI invalid, so do this even if the ROI is not
+    #   written. In that case the medial wall cannot be recovered.)
+    if (!is.null(intent_gii) && intent_gii=="label") {
+      if (!ROI_do["right"] && !all(mwall)) {
+        warning(
+          "The right cortex ROI is not being written, so the medial wall ",
+          "vertices cannot be distinguished in the label GIFTI: they will ",
+          "have the label of the first data vertex."
+        )
+      }
       cdat[!mwall] <- cdat[mwall][1]
     }
 
