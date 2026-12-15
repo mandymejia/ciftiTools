@@ -90,9 +90,14 @@ test_that("view_xifti_surface passes on its arguments if there is no `xifti`", {
 # Replace the two viewers by functions with the same arguments, which record
 # the arguments they were called with in `calls`.
 viz2_mock_viewers <- function(calls = new.env(), env = parent.frame()) {
-  mock_surface <- function() { calls$surface <- as.list(match.call())[-1]; "surface" }
+  get_args <- function(the_call, env) { lapply(as.list(the_call)[-1], eval, env) }
+  mock_surface <- function() {
+    calls$surface <- get_args(match.call(), parent.frame()); "surface"
+  }
   formals(mock_surface) <- formals(view_xifti_surface)
-  mock_volume <- function() { calls$volume <- as.list(match.call())[-1]; "volume" }
+  mock_volume <- function() {
+    calls$volume <- get_args(match.call(), parent.frame()); "volume"
+  }
   formals(mock_volume) <- formals(view_xifti_volume)
   local_mocked_bindings(
     view_xifti_surface = mock_surface, view_xifti_volume = mock_volume,
@@ -121,4 +126,17 @@ test_that("view_xifti passes the arguments of one viewer to that viewer only", {
   expect_false(any(c("crop", "structural_img_colors") %in% names(calls$surface)))
   expect_true(all(c("crop", "structural_img_colors") %in% names(calls$volume)))
   expect_false(any(c("NA_color", "shadows") %in% names(calls$volume)))
+})
+
+test_that("view_xifti uses `fname_sub` for the volume plot", {
+  calls <- viz2_mock_viewers()
+  xii <- viz2_both_xifti()
+  fname <- file.path(tempdir(), "sub")
+  view_xifti(xii, what = "volume", fname = fname, fname_sub = TRUE)
+  expect_true(calls$volume$fname_sub)
+  view_xifti(xii, what = "volume", fname = fname)
+  expect_false(calls$volume$fname_sub)
+  # Always used if both are plotted, so that the file names differ.
+  suppressMessages(view_xifti(xii, what = "both", fname = fname))
+  expect_true(calls$volume$fname_sub)
 })

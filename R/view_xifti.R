@@ -446,7 +446,7 @@ view_xifti <- function(xifti, what=NULL, ...) {
 
   # If `both`, show cortex only if making a widget, and do not write out overlapping
   # file names. ----------------------------------------------------------------
-  args[["fname_sub"]] <- FALSE
+  if (is.null(args[["fname_sub"]])) { args[["fname_sub"]] <- FALSE }
   if (what == "both") {
     if (isTRUE(args$widget)) {
       warning(
