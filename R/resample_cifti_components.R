@@ -38,6 +38,8 @@
 #'
 #' @return A named character vector of file paths to each resampled file
 #'
+#' @importFrom gifti readgii
+#'
 #' @keywords internal
 #'
 resample_cifti_components <- function(
@@ -131,6 +133,38 @@ resample_cifti_components <- function(
 
   # [TO DO]: error if a file name is absolute?
 
+  # Step 1: Generate the spheres. Each resolution is generated only once,
+  #   rather than in every `resample_gifti` call.
+  sphere_dir <- tempfile("ciftiTools_spheres_")
+  dir.create(sphere_dir)
+  on.exit(unlink(sphere_dir, recursive=TRUE), add=TRUE)
+  spheres <- list()
+  get_sphere <- function(res, is_left, is_original) {
+    res_name <- format(res, scientific=FALSE)
+    if (is.null(spheres[[res_name]])) {
+      q <- write_spheres(
+        paste0("sphereL_", res_name, ".surf.gii"),
+        paste0("sphereR_", res_name, ".surf.gii"),
+        res, write_dir=sphere_dir
+      )
+      q$res <- nrow(readgii(q$sphereL_fname)$data$pointset)
+      spheres[[res_name]] <<- q
+    }
+    q <- spheres[[res_name]]
+    # Check that the sphere is of compatible resolution.
+    if (is_original && q$res != res) {
+      stop(paste(
+        "Unable to create sphere with matching resolution to input GIFTI.",
+        "Please provide `sphere_original_fname` (and `sphere_target_fname`)",
+        "instead of `original_res` (and `resamp_res`)."
+      ))
+    }
+    if (is_left) { q$sphereL_fname } else { q$sphereR_fname }
+  }
+  is_res <- function(res) {
+    length(res)==1 && is.numeric(res) && !is.na(res) && res > 0
+  }
+
   # Step 2 and 3: Use -metric-resample or -surface-rsample to resample
   #   cortex, ROI, and surface files into target resolution.
 
@@ -175,11 +209,30 @@ resample_cifti_components <- function(
             sphere_original_fname=original_fnames[[sphere_lab]]
           )
         )
+      } else {
+        # `original_res` has one entry, or one for each hemisphere.
+        lab_res <- original_res
+        if (length(lab_res) == 2) { lab_res <- lab_res[[ifelse(is_left, 1, 2)]] }
+        # (If the resolution is not known, `resample_gifti` will infer it.)
+        if (is_res(lab_res)) {
+          resample_kwargs <- c(
+            resample_kwargs, list(
+              original_res=lab_res,
+              sphere_original_fname=get_sphere(lab_res, is_left, TRUE)
+            )
+          )
+        }
       }
       if (sphere_lab %in% names(target_fnames)) {
         resample_kwargs <- c(
           resample_kwargs, list(
             sphere_target_fname=target_fnames[[sphere_lab]]
+          )
+        )
+      } else if (is_res(resamp_res)) {
+        resample_kwargs <- c(
+          resample_kwargs, list(
+            sphere_target_fname=get_sphere(resamp_res, is_left, FALSE)
           )
         )
       }
@@ -200,6 +253,23 @@ resample_cifti_components <- function(
 
     # Resample surfaces.
     } else if (lab %in% c("surfL", "surfR")) {
+      # The surface may have a different resolution than the data.
+      lab_res <- nrow(readgii(original_fnames[[lab]])$data$pointset)
+      if (is_res(lab_res)) {
+        resample_kwargs <- c(
+          resample_kwargs, list(
+            original_res=lab_res,
+            sphere_original_fname=get_sphere(lab_res, is_left, TRUE)
+          )
+        )
+      }
+      if (is_res(resamp_res)) {
+        resample_kwargs <- c(
+          resample_kwargs, list(
+            sphere_target_fname=get_sphere(resamp_res, is_left, FALSE)
+          )
+        )
+      }
       do.call(resample_gifti, c(resample_kwargs, list(file_type="surface")))
     }
   }
