@@ -272,3 +272,24 @@ test_that("view_xifti_volume writes the legend for qualitative data", {
   expect_length(out, 2)
   expect_true(all(file.exists(out)))
 })
+
+test_that("the separately saved volume color bar has a white background", {
+  skip_if_not_installed("png")
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  out <- suppressMessages(view_xifti_volume(
+    viz_sub_xifti(), fname = file.path(d, "cbar.png"), legend_embed = FALSE,
+    structural_img = NULL
+  ))
+  expect_length(out, 2)
+  img <- png::readPNG(out[2])
+  expect_equal(img[1, 1, 1:3], c(1, 1, 1))
+  # But in a composite figure it has the background color of the figure.
+  out <- suppressMessages(view_xifti_volume(
+    viz_sub_xifti(), fname = file.path(d, "tog.png"), together = "leg",
+    structural_img = NULL
+  ))
+  img <- png::readPNG(out[1])
+  expect_equal(img[nrow(img), 1, 1:3], c(0, 0, 0))
+  expect_lt(mean(img[seq(floor(nrow(img) * .85), nrow(img)), , 1:3] == 1), .2)
+})

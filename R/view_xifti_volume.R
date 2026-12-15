@@ -1001,7 +1001,8 @@ view_xifti_volume <- function(
       }
       if (!isFALSE(fname) && !isFALSE(legend_fname)) {
         lfac <- ifelse(!together && makePDF, 2/.02, 1) * width
-        png(legend_fname, bg=ifelse(comp_dummy, "white", bg), width=lfac, height=ceiling(lfac*.4))
+        # Match the background to the text color chosen above.
+        png(legend_fname, bg=ifelse(together && !comp_dummy, bg, "white"), width=lfac, height=ceiling(lfac*.4))
       } else {
         plot.new()
       }
