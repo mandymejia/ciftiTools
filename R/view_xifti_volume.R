@@ -387,8 +387,8 @@ view_xifti_volume <- function(
         fname <- paste0(tempfile(as.character(seq(length(idx)))), ".png")
         comp_fname <- paste0(comp_fname, ifelse(makePDF, sufPDF, sufPNG))
       } else {
-        # Add suffix if multiple `idx`.
-        if (length(fname) == 1 && length(idx) > 1) {
+        # Add suffix if multiple `idx`. (A single pdf file has a page for each.)
+        if (makePNG && length(fname) == 1 && length(idx) > 1) {
           fname_suffix <- match.arg(fname_suffix, c("names", "idx"))
           if (fname_suffix == "names" && fname_use_names) {
             fname <- paste0(fname, "_", xifti$meta$cifti$names[idx])

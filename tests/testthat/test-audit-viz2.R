@@ -53,3 +53,17 @@ test_that("view_xifti_surface does not return the name of a legend it did not wr
   expect_equal(basename(out), "parc.png")
   expect_true(file.exists(out))
 })
+
+test_that("view_xifti_volume writes one pdf file with a page for each `idx`", {
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  out <- suppressMessages(view_xifti_volume(
+    viz2_sub_xifti(ncol = 2), idx = 1:2, fname = file.path(d, "vol.pdf"),
+    structural_img = NULL
+  ))
+  expect_equal(basename(out), "vol.pdf")
+  expect_equal(list.files(d), "vol.pdf")
+  pdf_lines <- suppressWarnings(readLines(out, warn = FALSE, encoding = "bytes"))
+  expect_equal(sum(grepl("/Type /Page ", pdf_lines, fixed = TRUE, useBytes = TRUE)), 2)
+  expect_null(grDevices::dev.list())
+})
