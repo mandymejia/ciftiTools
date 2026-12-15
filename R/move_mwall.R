@@ -56,7 +56,7 @@ move_to_mwall <- function(xifti, values=c(NA, NaN), drop=FALSE){
   if (!updated) { ciftiTools_warn("No data locations moved."); return(xifti) }
 
   if (drop) {
-    if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == "3007") {
+    if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
       for (ii in seq(ncol(xifti))) {
         if (any(as.matrix(xifti)[,ii] %in% values)) { next }
         labtab <- xifti$meta$cifti$labels[[ii]]
