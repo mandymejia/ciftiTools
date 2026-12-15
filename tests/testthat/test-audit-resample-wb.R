@@ -53,3 +53,20 @@ test_that("resample_surf uses per-call temporary files", {
   expect_equal(nrow(out$vertices), 1002)
   expect_length(list.files(tempdir(), pattern = fixed_names), 0)
 })
+
+test_that("resample_cifti uses per-call temporary files", {
+  check_wb()
+  fnames <- ciftiTools.files()
+  fixed_names <- "^(to_resample|resampled|left\\.surf|right\\.surf)"
+  unlink(list.files(tempdir(), pattern = fixed_names, full.names = TRUE))
+  x <- read_cifti(
+    fnames$cifti["dscalar"], brainstructures = c("left", "right"),
+    surfL_fname = fnames$surf["left"], surfR_fname = fnames$surf["right"]
+  )
+  out <- resample_xifti(x, resamp_res = 1000, verbose = FALSE)
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_equal(infer_resolution(out), c(left = 1002, right = 1002))
+  expect_equal(nrow(out$surf$cortex_left$vertices), 1002)
+  expect_equal(nrow(out$surf$cortex_right$vertices), 1002)
+  expect_length(list.files(tempdir(), pattern = fixed_names), 0)
+})

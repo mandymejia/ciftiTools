@@ -180,7 +180,11 @@ resample_cifti <- function(
   }
 
   # Args check -----------------------------------------------------------------
-  if (is.null(write_dir) & input_is_xifti) { write_dir <- tempdir() }
+  # (A per-call directory, so that concurrent calls do not share the files.)
+  tdir <- tempfile("ciftiTools_")
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
+  if (is.null(write_dir) & input_is_xifti) { write_dir <- tdir }
   stopifnot(resamp_res > 0)
   surfL_return <- surfR_return <- FALSE
 
@@ -198,7 +202,7 @@ resample_cifti <- function(
     }
 
     # Write out the CIFTI.
-    cifti_original_fname <- file.path(tempdir(), paste0("to_resample.", x_extn))
+    cifti_original_fname <- file.path(tdir, paste0("to_resample.", x_extn))
     write_cifti(x, cifti_original_fname, verbose=FALSE)
 
     # Set the target CIFTI file name.
@@ -210,11 +214,11 @@ resample_cifti <- function(
 
     # Get the surfaces present.
     if (is.null(surfL_original_fname) && !is.null(x$surf$cortex_left)) {
-      surfL_original_fname <- file.path(tempdir(), "left.surf.gii")
+      surfL_original_fname <- file.path(tdir, "left.surf.gii")
       write_surf_gifti(x$surf$cortex_left, surfL_original_fname, hemisphere="left")
     }
     if (is.null(surfR_original_fname) && !is.null(x$surf$cortex_right)) {
-      surfR_original_fname <- file.path(tempdir(), "right.surf.gii")
+      surfR_original_fname <- file.path(tdir, "right.surf.gii")
       write_surf_gifti(x$surf$cortex_right, surfR_original_fname, hemisphere="right")
     }
     # Return the resampled surfaces with the `xifti`, whether they were part
@@ -268,7 +272,7 @@ resample_cifti <- function(
   to_cif <- separate_cifti_wrapper(
     cifti_fname=cifti_original_fname,
     brainstructures=brainstructures, ROI_brainstructures=ROI_brainstructures,
-    sep_fnames=NULL, write_dir=tempdir()
+    sep_fnames=NULL, write_dir=tdir
   )
 
   if (verbose) {
@@ -312,7 +316,7 @@ resample_cifti <- function(
     surfR_original_fname=surfR_original_fname,
     surfL_target_fname=surfL_target_fname,
     surfR_target_fname=surfR_target_fname,
-    read_dir=NULL, write_dir=tempdir()
+    read_dir=NULL, write_dir=tdir
   )
 
   # Replace resampled files.
