@@ -320,12 +320,18 @@ resample_cifti <- function(
   if (!is.null(surfL_original_fname)) {
     surfL_target_fname_old <- resamp_result["surfL"]
     surfL_target_fname <- format_path(basename(surfL_target_fname_old), write_dir, mode=2)
-    file.copy(surfL_target_fname_old, surfL_target_fname)
+    # (Copying a file onto itself would empty it.)
+    if (normalizePath(surfL_target_fname_old, mustWork=FALSE) != normalizePath(surfL_target_fname, mustWork=FALSE)) {
+      file.copy(surfL_target_fname_old, surfL_target_fname, overwrite=TRUE)
+    }
   }
   if (!is.null(surfR_original_fname)) {
     surfR_target_fname_old <- resamp_result["surfR"]
     surfR_target_fname <- format_path(basename(surfR_target_fname_old), write_dir, mode=2)
-    file.copy(surfR_target_fname_old, surfR_target_fname)
+    # (Copying a file onto itself would empty it.)
+    if (normalizePath(surfR_target_fname_old, mustWork=FALSE) != normalizePath(surfR_target_fname, mustWork=FALSE)) {
+      file.copy(surfR_target_fname_old, surfR_target_fname, overwrite=TRUE)
+    }
   }
 
   if (verbose) {

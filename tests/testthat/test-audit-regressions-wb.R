@@ -26,3 +26,20 @@ test_that("resample_cifti keeps the dtseries time metadata", {
   expect_equal(out$meta$cifti$time_start, 3)
   expect_equal(out$meta$cifti$time_step, 0.72)
 })
+
+test_that("resample_cifti overwrites an existing resampled surface", {
+  check_wb()
+  f <- ciftiTools.files()
+  wd <- tempfile("resamp_"); dir.create(wd)
+  on.exit(unlink(wd, recursive = TRUE))
+  run <- function() {
+    resample_cifti(
+      f$cifti["dscalar"], "out.dscalar.nii", surfL_original_fname = f$surf["left"],
+      resamp_res = 1000, write_dir = wd, verbose = FALSE
+    )
+  }
+  out <- run()
+  writeLines("not a surface", out["surfL"])
+  out <- run()
+  expect_true(is.surf(read_surf(out["surfL"])))
+})
