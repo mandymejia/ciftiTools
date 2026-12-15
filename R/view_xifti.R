@@ -516,7 +516,7 @@ view_xifti <- function(xifti, what=NULL, ...) {
   }
   if (what == "both" | what == "volume") {
     args2 <- args
-    write_dummy_legend <- what == "both" && args2$color_mode != "qualitative" && "legend_embed" %in% names(args2) && args2$legend_embed==FALSE
+    write_dummy_legend <- what == "both" && args2$color_mode != "qualitative" && isFALSE(args2$legend_embed)
     if (write_dummy_legend) {
       dummy_legend_fname <- tempfile(fileext=".png")
       args2$legend_fname <- dummy_legend_fname

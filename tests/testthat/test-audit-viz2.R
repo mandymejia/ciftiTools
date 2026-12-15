@@ -140,3 +140,16 @@ test_that("view_xifti uses `fname_sub` for the volume plot", {
   suppressMessages(view_xifti(xii, what = "both", fname = fname))
   expect_true(calls$volume$fname_sub)
 })
+
+test_that("view_xifti accepts legend_embed=NULL when plotting both", {
+  calls <- viz2_mock_viewers()
+  xii <- viz2_both_xifti()
+  fname <- file.path(tempdir(), "leg")
+  out <- suppressMessages(view_xifti(xii, fname = fname, legend_embed = NULL))
+  expect_equal(out, list(surface = "surface", volume = "volume"))
+  expect_equal(calls$volume$legend_fname, "[fname]_legend")
+  # The volume legend is still only written to a temporary file if the
+  # surface legend is saved.
+  suppressMessages(view_xifti(xii, fname = fname, legend_embed = FALSE))
+  expect_equal(dirname(calls$volume$legend_fname), tempdir())
+})
