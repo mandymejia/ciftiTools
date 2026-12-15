@@ -142,7 +142,11 @@ write_metric_gifti <- function(
       }
     }
 
+    label_keys <- as.numeric(label_table[,colnames(label_table) == "Key"])
     label_table[,] <- as.matrix(apply(label_table, 2, as.character))
+    label_table[,colnames(label_table) == "Key"] <- format(
+      label_keys, scientific=FALSE, trim=TRUE
+    )
     x$label <- label_table
   }
 

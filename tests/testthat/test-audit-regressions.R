@@ -734,3 +734,14 @@ test_that("unvec_vol keeps the dimensions of the mask", {
   expect_identical(out[mask], c(1, 2, 3))
   expect_identical(sum(out[!mask]), 0)
 })
+
+test_that("large label keys are not written in scientific notation", {
+  label_table <- data.frame(
+    Key = c(0, 100000), Red = c(1, 0), Green = c(1, 0.5), Blue = c(1, 0),
+    Alpha = c(0, 1), row.names = c("None", "Big")
+  )
+  fname <- tempfile(fileext = ".txt")
+  on.exit(unlink(fname))
+  write_label_table(label_table, fname)
+  expect_identical(readLines(fname), c("None", "0 255 255 255 0", "Big", "100000 0 128 0 255"))
+})

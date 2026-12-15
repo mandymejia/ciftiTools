@@ -178,7 +178,9 @@ write_label_table <- function(label_table, fname){
   # Color values must be integers from to 255
   label_table[,c("Red", "Green", "Blue", "Alpha")] <- round(label_table[,c("Red", "Green", "Blue", "Alpha")]*255)
 
-  label_table <- apply(label_table, 1, paste0, collapse=" ")
+  label_table <- apply(label_table, 1, function(q){
+    paste0(format(q, scientific=FALSE, trim=TRUE), collapse=" ")
+  })
   out <- c(rbind(names(label_table), label_table))
   writeLines(out, fname)
 }
