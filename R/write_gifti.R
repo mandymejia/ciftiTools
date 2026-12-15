@@ -71,9 +71,8 @@ write_metric_gifti <- function(
 
     x <- as.metric_gifti(x, intent=intent)
 
-    if (is.null(data_type)) {
-      data_type <- ifelse(all_integers(do.call(cbind, x$data)), "INT32", "FLOAT32")
-    }
+    # `as.metric_gifti` inferred the data type.
+    if (is.null(data_type)) { data_type <- x$data_info$DataType[1] }
     if (is.null(encoding)) {
       encoding <- ifelse(grepl("INT", data_type), "ASCII", "GZipBase64Binary")
     }

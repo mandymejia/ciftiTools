@@ -83,12 +83,15 @@ as.metric_gifti <- function(
   }
 
   # Get data type.
+  # (Integers too large for INT32 would become `NA`: use FLOAT32 for those.)
   if (is.null(data_type)) {
+    data_mat <- do.call(cbind, data)
     data_type <- ifelse(
-      all_integers(do.call(cbind, data)),
+      all_integers(data_mat) && all(abs(data_mat) <= .Machine$integer.max),
       "NIFTI_TYPE_INT32",
       "NIFTI_TYPE_FLOAT32"
     )
+    rm(data_mat)
   }
   stopifnot(length(data_type) == 1)
   if (!startsWith(data_type, "NIFTI_TYPE_")) { 

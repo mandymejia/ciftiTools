@@ -47,3 +47,22 @@ test_that("read_surf reads a GIFTI whose first vertex is not in any face", {
   # A "surf" is left as-is.
   expect_equal(read_surf(surf)$faces, surf$faces)
 })
+
+test_that("Integers too large for INT32 are written to a GIFTI as FLOAT32", {
+  dat <- matrix(c(3e9, 1, 2, -2^31, 5, 6), ncol=2)
+  expect_warning(gii <- ciftiTools:::as.metric_gifti(dat), NA)
+  expect_true(all(gii$data_info$DataType == "NIFTI_TYPE_FLOAT32"))
+  expect_false(anyNA(unlist(gii$data)))
+
+  out_fname <- tempfile(fileext = ".func.gii")
+  on.exit(unlink(out_fname))
+  expect_warning(write_metric_gifti(dat, out_fname), NA)
+  expect_equal(
+    do.call(cbind, gifti::readgii(out_fname)$data), dat, ignore_attr=TRUE
+  )
+
+  # Smaller integers are still INT32.
+  gii <- ciftiTools:::as.metric_gifti(matrix(c(1, 2, .Machine$integer.max)))
+  expect_true(all(gii$data_info$DataType == "NIFTI_TYPE_INT32"))
+  expect_equal(as.vector(gii$data[[1]]), c(1L, 2L, .Machine$integer.max))
+})
