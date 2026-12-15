@@ -148,7 +148,12 @@ view_comp <- function(
     stopifnot(
       (is.numeric(title_height) && length(title_height)==1) && title_height>0
     )
-    title_size <- grid::get.gpar("fontsize")$fontsize * title_fsize
+    # Use the font size of the device. If writing a file its device is not open
+    # yet, and it will have the default font size. (Do not query it now, since
+    # that would open another device, if none is open.)
+    title_size <- title_fsize * ifelse(
+      write_comp, 12, grid::get.gpar("fontsize")$fontsize
+    )
     title <- grid::textGrob(title, gp=grid::gpar(fontsize=title_size))
     if (write_comp) { img_dim2[1] <- img_dim2[1] + img_dim2[1]*title_height }
   } else {

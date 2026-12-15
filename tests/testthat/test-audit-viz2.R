@@ -187,3 +187,23 @@ test_that("view_xifti_volume plots data which are all `NA`", {
   expect_gt(n_colored(out[1]), 100)
   expect_equal(n_colored(out[2]), 0)
 })
+
+# Write `n` PNG images, 100 pixels tall and 200 pixels wide, to `dir`.
+viz2_write_imgs <- function(dir, n = 2) {
+  fnames <- file.path(dir, paste0("img", seq(n), ".png"))
+  for (fname in fnames) { png::writePNG(array(.5, c(100, 200, 3)), fname) }
+  fnames
+}
+
+test_that("view_comp does not leave a graphics device open", {
+  skip_if_not_installed("png")
+  skip_if_not_installed("gridExtra")
+  d <- tempfile("viz_"); dir.create(d)
+  old_wd <- setwd(d)
+  on.exit({ setwd(old_wd); unlink(d, recursive = TRUE) })
+  grDevices::graphics.off()
+  out <- view_comp(viz2_write_imgs(d), title = "Title", fname = "comp.png")
+  expect_true(file.exists(out))
+  expect_null(grDevices::dev.list())
+  expect_false(file.exists("Rplots.pdf"))
+})
