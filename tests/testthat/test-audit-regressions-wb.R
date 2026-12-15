@@ -73,3 +73,11 @@ test_that("smooth_cifti handles dlabel files in a directory named like the exten
   expect_true(file.exists(out))
   expect_equal(dim(read_cifti(out)), dim(x))
 })
+
+test_that("smooth_xifti keeps the surfaces of the input", {
+  check_wb()
+  x <- read_cifti(ciftiTools.files()$cifti["dscalar_ones"], brainstructures = "left")
+  x$surf$cortex_left <- load_surf("left", resamp_res = nrow(x$data$cortex_left))
+  out <- smooth_xifti(x)
+  expect_identical(out$surf, x$surf)
+})

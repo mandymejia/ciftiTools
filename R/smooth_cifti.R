@@ -246,7 +246,10 @@ smooth_cifti <- function(
     )
     if (surfL_delete) { file.remove(surfL_fname) }
     if (surfR_delete) { file.remove(surfR_fname) }
-    return(do.call(read_xifti, read_xifti_args))
+    out <- do.call(read_xifti, read_xifti_args)
+    # Keep the surfaces of the input.
+    out$surf <- x$surf
+    return(out)
   } else {
     return(invisible(cifti_target_fname))
   }
