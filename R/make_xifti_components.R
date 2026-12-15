@@ -357,7 +357,8 @@ make_subcort <- function(
   labs_from_fname <- is.fname(labs)
   if (labs_from_fname) {
     labs_trans_mat <- try(make_trans_mat(labs), silent=TRUE)
-    labs_table_fname <- file.path(tempdir(), "temp.txt")
+    labs_table_fname <- tempfile(fileext=".txt")
+    on.exit(unlink(labs_table_fname), add=TRUE)
     run_wb_cmd(
       paste(
         "-volume-label-export-table", sys_path(labs), 1,

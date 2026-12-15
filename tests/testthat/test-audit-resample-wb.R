@@ -138,3 +138,18 @@ test_that("make_cortex writes the selected columns to a per-call file", {
   expect_equal(c(out$data), c(full$data[, 2]))
   expect_length(list.files(tempdir(), pattern = "sel_idx"), 0)
 })
+
+test_that("make_subcort exports the label table to a per-call file", {
+  check_wb()
+  unlink(file.path(tempdir(), "temp.txt"))
+  sdir <- tempfile()
+  dir.create(sdir)
+  on.exit(unlink(sdir, recursive = TRUE))
+  cii_fname <- ciftiTools.files()$cifti["dscalar_ones"]
+  sep <- separate_cifti(cii_fname, brainstructures = "subcortical", write_dir = sdir)
+  out <- make_subcort(sep["subcortVol"], sep["subcortLabs"])
+  x <- read_cifti(cii_fname, brainstructures = "subcortical")
+  expect_equal(out$data, x$data$subcort, ignore_attr = TRUE)
+  expect_equal(as.character(out$labels), as.character(x$meta$subcort$labels))
+  expect_false(file.exists(file.path(tempdir(), "temp.txt")))
+})
