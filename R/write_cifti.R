@@ -103,6 +103,7 @@ write_cifti <- function(
       cifti_fname=cifti_fname,
       timestep = xifti$meta$cifti$time_step,
       timestart = xifti$meta$cifti$time_start,
+      timeunit = xifti$meta$cifti$time_unit,
       names = xifti$meta$cifti$names
     )
     if ("cortexL" %in% names(sep_fnames)) {

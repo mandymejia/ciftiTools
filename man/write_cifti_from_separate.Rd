@@ -14,7 +14,8 @@ write_cifti_from_separate(
   subcortLabs_fname = NULL,
   timestep = NULL,
   timestart = NULL,
-  names = NULL
+  names = NULL,
+  timeunit = NULL
 )
 }
 \arguments{
@@ -41,6 +42,11 @@ this is starting time. If \code{NULL}, use the Connectome Workbench default
 (0.0).}
 
 \item{names}{For "dscalar.nii" or "dlabel.nii", these are the column names.}
+
+\item{timeunit}{If a dense time series ("dtseries.nii") file is being written,
+this is the unit of \code{timestep} and \code{timestart}: \code{"second"},
+\code{"hertz"}, \code{"meter"}, or \code{"radian"}. If \code{NULL}, use
+the Connectome Workbench default (second).}
 }
 \description{
 Make a CIFTI file from component NIFTI/GIFTI files using the

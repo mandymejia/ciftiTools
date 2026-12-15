@@ -98,3 +98,32 @@ test_that("write_subcort_nifti column-wise path keeps names and labels", {
     "compressed"
   )
 })
+
+test_that("write_cifti keeps the time unit of a dtseries", {
+  check_wb()
+  x <- read_cifti(ciftiTools.files()$cifti["dtseries"])
+  x$meta$cifti$time_unit <- "hertz"
+  x$meta$cifti$time_step <- 2
+  out_fname <- tempfile(fileext = ".dtseries.nii")
+  on.exit(unlink(out_fname))
+  write_cifti(x, out_fname, verbose=FALSE)
+  y <- read_cifti(out_fname)
+  expect_equal(y$meta$cifti$time_unit, "hertz")
+  expect_equal(y$meta$cifti$time_step, 2)
+  expect_equal(y$meta$cifti$time_start, x$meta$cifti$time_start)
+})
+
+test_that("resample_cifti keeps the time unit of a dtseries", {
+  check_wb()
+  x <- read_cifti(ciftiTools.files()$cifti["dtseries"])
+  x$meta$cifti$time_unit <- "hertz"
+  tdir <- tempfile("audit_io2_"); dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE))
+  in_fname <- file.path(tdir, "in.dtseries.nii")
+  write_cifti(x, in_fname, verbose=FALSE)
+  out_fname <- resample_cifti(
+    in_fname, "out.dtseries.nii",
+    resamp_res=1000, write_dir=tdir, verbose=FALSE
+  )
+  expect_equal(info_cifti(out_fname[["cifti"]])$cifti$time_unit, "hertz")
+})

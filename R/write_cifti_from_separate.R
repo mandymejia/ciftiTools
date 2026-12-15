@@ -21,6 +21,10 @@
 #'  this is starting time. If \code{NULL}, use the Connectome Workbench default
 #'  (0.0).
 #' @param names For "dscalar.nii" or "dlabel.nii", these are the column names.
+#' @param timeunit If a dense time series ("dtseries.nii") file is being written,
+#'  this is the unit of \code{timestep} and \code{timestart}: \code{"second"},
+#'  \code{"hertz"}, \code{"meter"}, or \code{"radian"}. If \code{NULL}, use
+#'  the Connectome Workbench default (second).
 #'
 #' @keywords internal
 #'
@@ -29,7 +33,7 @@ write_cifti_from_separate <- function(
   cortexL_fname=NULL, ROIcortexL_fname=NULL,
   cortexR_fname=NULL, ROIcortexR_fname=NULL,
   subcortVol_fname=NULL, subcortLabs_fname=NULL,
-  timestep=NULL, timestart=NULL, names=NULL){
+  timestep=NULL, timestart=NULL, names=NULL, timeunit=NULL){
 
   # Determine what kind of CIFTI is being written.
   # Must be one of the following after the check in `cifti_info`
@@ -82,6 +86,7 @@ write_cifti_from_separate <- function(
   if (create_cmd == "-cifti-create-dense-timeseries") {
     if (!is.null(timestep)) { cmd <- paste(cmd, "-timestep", timestep) }
     if (!is.null(timestart)) { cmd <- paste(cmd, "-timestart", timestart) }
+    if (!is.null(timeunit)) { cmd <- paste(cmd, "-unit", toupper(timeunit)) }
   }
 
   # Warning for dlabel:

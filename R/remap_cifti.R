@@ -320,6 +320,9 @@ remap_cifti <- function(
   # Keep the time metadata, which is used for dtseries files.
   wcfs_kwargs$timestep <- cifti_info$cifti$time_step
   wcfs_kwargs$timestart <- cifti_info$cifti$time_start
+  if (isTRUE(cifti_info$cifti$time_unit %in% c("second", "hertz", "meter", "radian"))) {
+    wcfs_kwargs$timeunit <- cifti_info$cifti$time_unit
+  }
   do.call(write_cifti_from_separate, wcfs_kwargs)
 
   if (verbose) {
