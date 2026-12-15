@@ -597,6 +597,45 @@ view_xifti_surface <- function(
   width=NULL, height=NULL, zoom=NULL
   ) {
 
+  # `surfL`, `surfR`
+  if (is.character(surfL) && length(surfL)==1 && surfL %in% c("inflated", "very inflated", "midthickness")) {
+    surfL <- load_surf("left", surfL)
+  }
+  if (is.character(surfR) && length(surfR)==1 && surfR %in% c("inflated", "very inflated", "midthickness")) {
+    surfR <- load_surf("right", surfR)
+  }
+
+  # If there is no `xifti`, plot the surfaces alone. Do this first, so that the
+  # arguments are passed on as they were provided.
+  if (is.null(xifti)) {
+    if (is.null(surfL) && is.null(surfR)) {
+      warning("Nothing to plot in `view_xifti_surface`.\n")
+      return(NULL)
+    } else {
+      if (!is.null(idx) && (length(idx)>1 || idx!=1)) {
+        warning("Ignoring `idx` argument, since there is no data to plot.\n")
+      }
+      return(
+        view_xifti_surface(
+          xifti=make_xifti(surfL=surfL, surfR=surfR),
+          colors=colors, hemisphere=hemisphere,
+          together=together, together_ncol=together_ncol,
+          together_title=together_title,
+          view=view, widget=widget,
+          title=title, slider_title=slider_title,
+          fname=fname, fname_suffix=fname_suffix, legend_fname=legend_fname,
+          legend_ncol=legend_ncol, legend_embed=legend_embed, digits=digits,
+          cex.title=cex.title, text_color=text_color, bg=bg,
+          NA_color=NA_color, borders=borders, alpha=alpha,
+          edge_color=edge_color,
+          vertex_color=vertex_color, vertex_size=vertex_size,
+          material=material, shadows=shadows,
+          width=width, height=height, zoom=zoom
+        )
+      )
+    }
+  }
+
   # Try to avoid this error with colorbar:
   #   Error in par(old.par) :
   #   invalid value specified for graphical parameter "pin"
@@ -890,35 +929,6 @@ view_xifti_surface <- function(
   }
 
   # `xifti`, `surfL`, `surfR`
-  if (is.character(surfL) && length(surfL)==1 && surfL %in% c("inflated", "very inflated", "midthickness")) {
-    surfL <- load_surf("left", surfL)
-  }
-  if (is.character(surfR) && length(surfR)==1 && surfR %in% c("inflated", "very inflated", "midthickness")) {
-    surfR <- load_surf("right", surfR)
-  }
-  if (is.null(xifti)) {
-    if (is.null(surfL) && is.null(surfR)) {
-      warning("Nothing to plot in `view_xifti_surface`.\n")
-      return(NULL)
-    } else {
-      if (!is.null(idx) && (length(idx)>1 || idx!=1)) {
-        warning("Ignoring `idx` argument, since there is no data to plot.\n")
-      }
-      return(
-        view_xifti_surface(
-          xifti=make_xifti(surfL=surfL, surfR=surfR),
-          colors=colors, hemisphere=hemisphere, view=view, widget=widget,
-          title=title, slider_title=slider_title,
-          fname=fname, fname_suffix=fname_suffix,
-          legend_ncol=legend_ncol, legend_embed=legend_embed, digits=digits,
-          cex.title=cex.title, text_color=text_color, bg=bg,
-          borders=borders, alpha=alpha, edge_color=edge_color,
-          vertex_color=vertex_color, vertex_size=vertex_size,
-          width=width, height=height, zoom=zoom
-        )
-      )
-    }
-  }
   stopifnot(is.xifti(xifti))
   x <- view_xifti_surface.surf_hemi(xifti, surfL, surfR, hemisphere)
   surfL <- x$surfL; surfR <- x$surfR; hemisphere <- x$hemisphere
