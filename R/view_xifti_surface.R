@@ -1418,7 +1418,7 @@ view_xifti_surface <- function(
     if (use_slider_title) {
       if (jj==1) {
         rglIDs[[jj]][["slider_title"]] <- view_xifti_surface.draw_title(
-          slider_title, xifti$meta, this_idx, cex.title, text_color, widget
+          slider_title, xifti$meta, this_idx, cex.title, text_color, indiv_panel_width
         )
       }
       rgl::next3d(current = NA, clear = FALSE, reuse = FALSE)
