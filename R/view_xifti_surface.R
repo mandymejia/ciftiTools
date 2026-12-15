@@ -1390,7 +1390,8 @@ view_xifti_surface <- function(
               }
             }
 
-          } else {
+          # (There is no color bar if the color legend was skipped.)
+          } else if (!is.null(colorbar_kwargs)) {
             if (!requireNamespace("fields", quietly = TRUE)) {
               stop("Package \"fields\" needed to render the color bar for `view_xifti_surface`. Please install it.", call. = FALSE)
             }
@@ -1439,7 +1440,10 @@ view_xifti_surface <- function(
 
   fname_all <- fname
   if (!isFALSE(legend_fname) && !legend_embed) {
-    if (use_cleg || any_colors){ fname_all <- c(fname, legend_fname) }
+    # The legend is not written if it was skipped (e.g. too many labels).
+    if (use_cleg || (any_colors && !is.null(colorbar_kwargs))) {
+      fname_all <- c(fname, legend_fname)
+    }
   }
 
   if (widget) {
