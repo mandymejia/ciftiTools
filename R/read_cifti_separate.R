@@ -80,6 +80,9 @@ read_cifti_separate <- function(
     ))
     brainstructures <- ROI_brainstructures <- brainstructures[bs_present]
   }
+  if (length(brainstructures) < 1) {
+    stop("None of the requested brainstructures are present in the CIFTI file.")
+  }
 
   # Determine the original cortical resolution.
   original_res <- infer_resolution(cifti_info)

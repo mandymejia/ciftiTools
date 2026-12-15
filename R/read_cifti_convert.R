@@ -58,6 +58,9 @@ read_cifti_convert <- function(
     ))
     brainstructures <- brainstructures[bs_present]
   }
+  if (length(brainstructures) < 1) {
+    stop("None of the requested brainstructures are present in the CIFTI file.")
+  }
 
   # Select metadata columns if only some data columns will be read in.
   if (!is.null(idx)) {

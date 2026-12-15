@@ -81,3 +81,16 @@ test_that("smooth_xifti keeps the surfaces of the input", {
   out <- smooth_xifti(x)
   expect_identical(out$surf, x$surf)
 })
+
+test_that("read_cifti stops if no requested brainstructure is present", {
+  check_wb()
+  fname <- ciftiTools.files()$cifti["dscalar"]
+  expect_error(
+    suppressWarnings(read_cifti(fname, brainstructures = "subcortical")),
+    "None of the requested"
+  )
+  expect_error(
+    suppressWarnings(read_cifti(fname, brainstructures = "subcortical", resamp_res = 1000)),
+    "None of the requested"
+  )
+})
