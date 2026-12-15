@@ -256,3 +256,19 @@ test_that("view_xifti_surface accepts view=NULL and draws borders", {
   ))
   expect_false(is.null(w))
 })
+
+test_that("view_xifti_volume writes the legend for qualitative data", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggpubr")
+  xii <- viz_sub_xifti(c(2, 3))
+  xii$meta$cifti$intent <- 3007
+  xii$meta$cifti$names <- NULL
+  xii$meta$cifti$labels <- list(lab = viz_label_table(c(0, 1, 2, 3)))
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  out <- suppressWarnings(suppressMessages(view_xifti_volume(
+    xii, fname = file.path(d, "lab.png"), structural_img = NULL
+  )))
+  expect_length(out, 2)
+  expect_true(all(file.exists(out)))
+})

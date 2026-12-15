@@ -976,13 +976,13 @@ view_xifti_volume <- function(
 
   if (!together && makePDF) { dev.off() }
 
-  if (use_cleg && ((together && !comp_dummy) || together_leg)) {
+  if (use_cleg && !isFALSE(fname) && (!comp_dummy || together_leg)) {
     if (!isFALSE(fname)) {
       if (!isFALSE(legend_fname)) {
         cleg_h_per_row <- 1/3 #inches
         cleg_w_factor <- mean(nchar(cleg_labs)*1/4) + 3
         ggplot2::ggsave(
-          filename = legend_fname,
+          filename = legend_fname, plot = cleg,
           height = (2 + colorlegend_nrow) * cleg_h_per_row, # add 2 for title
           width = (legend_ncol) * cleg_h_per_row * cleg_w_factor
         )
@@ -1017,7 +1017,7 @@ view_xifti_volume <- function(
 
   fname_all <- fname
   if (!isFALSE(legend_fname) && !legend_embed) {
-    if (use_cleg || any_colors){
+    if ((use_cleg || any_colors) && file.exists(legend_fname)) {
       fname_all <- c(fname, legend_fname)
     }
   }
