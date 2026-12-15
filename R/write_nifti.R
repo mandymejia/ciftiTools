@@ -72,6 +72,13 @@ write_subcort_nifti <- function(
   # Size check for `subcortVol`.
   subcortVol_GB <- nC * prod(nV) * 8 / 1024^3
   do_columnwise <- subcortVol_GB > 3
+  if (do_columnwise && grepl("\\.gz$", subcortVol_fname)) {
+    stop(
+      "The subcortical data is too large to write in one piece, and writing ",
+      "it one column at a time is not supported for compressed NIFTI files. ",
+      "Use a `subcortVol_fname` ending in \".nii\" instead."
+    )
+  }
 
   # If the full array would be too big to construct, we will just construct
   ##  the first volume, write that, and then concatenate the rest of the data
@@ -103,6 +110,76 @@ write_subcort_nifti <- function(
     subcortVol_initial <- RNifti::`pixunits<-`(subcortVol_initial, trans_units)
   }
   RNifti::writeNifti(subcortVol_initial, subcortVol_fname)
+
+  ## Write the rest of the volumes directly into the file if needed. -----------
+  # Do this before the Workbench commands below, which need all the volumes.
+  if (do_columnwise) {
+    ### Begin: Adapted from Claude! --------------------------------------------
+    # Get bytes per vox. Verify datatype and endianness.
+    hdr <- RNifti::niftiHeader(subcortVol_fname)
+    datatype <- hdr$datatype
+    if (datatype == 16) {
+      bytes_per_vox <- 4
+      convert_fun <- function(x) as.single(x)
+    } else if (datatype == 64) {
+      bytes_per_vox <- 8
+      convert_fun <- function(x) as.double(x)
+    } else {
+      stop("Unsupported datatype (", datatype, ") in written NIfTI. Expected 16 (float32) or 64 (float64).")
+    }
+    endian <- ifelse(hdr$sizeof_hdr == 348, "little", "big")
+    vox_offset <- hdr$vox_offset
+
+    # Patch header to reflect target number of timepoints.
+    ## Use read-modify-write on raw bytes. Note: `seek` did not seem to work.
+
+    ## Read and check before.
+    con <- file(subcortVol_fname, open="rb")
+    header_raw <- readBin(con, raw(), n=vox_offset)
+    close(con)
+    sizeof_hdr <- readBin(header_raw[1:4], integer(), size=4, endian=endian)
+    if (sizeof_hdr != 348) {
+      stop("sizeof_hdr is ", sizeof_hdr, " not 348 -- file may be corrupt or wrong endianness.")
+    }
+
+    ## Overwrite the relevant metadata.
+    ### dims. yes, this is needed for RNifti
+    header_raw[41:42] <- writeBin(as.integer(4), raw(), size=2, endian=endian)
+    ### the number of volumes.
+    header_raw[49:50] <- writeBin(as.integer(nC), raw(), size=2, endian=endian)
+
+    ## Check after.
+    sizeof_hdr_after <- readBin(header_raw[1:4], integer(), size=4, endian=endian)
+    if (sizeof_hdr_after != 348) {
+      stop("sizeof_hdr was corrupted during dim[4] patch.")
+    }
+
+    ## Write the header.
+    con <- file(subcortVol_fname, open="r+b")
+    writeBin(header_raw, con, size=1)
+    close(con)
+
+    ## Verify dim[4].
+    con <- file(subcortVol_fname, open="rb")
+    dim4_check <- readBin(readBin(con, raw(), n=50)[49:50], integer(), size=2, endian=endian)
+    close(con)
+    if (dim4_check != nC) {
+      stop("dim[4] write failed: expected ", nC, " but got ", dim4_check, ".")
+    }
+
+    # Append remaining volumes.
+    if (nC > 1) {
+      con <- file(subcortVol_fname, open="ab")
+      for (ii in 2:nC) {
+        vol_ii <- array(fill, dim=dim(subcortMask))
+        vol_ii[subcortMask] <- subcortVol[, ii]
+        writeBin(convert_fun(as.vector(vol_ii)), con, size=bytes_per_vox, endian=endian)
+        rm(vol_ii)
+      }
+      close(con)
+    }
+    ### End: Adapted from Claude! ----------------------------------------------
+  }
 
   ## Add back names: if `dlabel` or `dscalar`. ---------------------------------
   if (!is.null(col_names)) {
@@ -194,75 +271,6 @@ write_subcort_nifti <- function(
     sys_path(subcortLabs_fname)
   )
   run_wb_cmd(cmd, ignore.stderr=FALSE)
-
-  ## Write the rest of the volumes directly into the file if needed. -----------
-  if (do_columnwise) {
-    ### Begin: Adapted from Claude! --------------------------------------------
-    # Get bytes per vox. Verify datatype and endianness.
-    hdr <- RNifti::niftiHeader(subcortVol_fname)
-    datatype <- hdr$datatype
-    if (datatype == 16) {
-      bytes_per_vox <- 4
-      convert_fun <- function(x) as.single(x)
-    } else if (datatype == 64) {
-      bytes_per_vox <- 8
-      convert_fun <- function(x) as.double(x)
-    } else {
-      stop("Unsupported datatype (", datatype, ") in written NIfTI. Expected 16 (float32) or 64 (float64).")
-    }
-    endian <- ifelse(hdr$sizeof_hdr == 348, "little", "big")
-    vox_offset <- hdr$vox_offset
-
-    # Patch header to reflect target number of timepoints.
-    ## Use read-modify-write on raw bytes. Note: `seek` did not seem to work.
-
-    ## Read and check before.
-    con <- file(subcortVol_fname, open="rb")
-    header_raw <- readBin(con, raw(), n=vox_offset)
-    close(con)
-    sizeof_hdr <- readBin(header_raw[1:4], integer(), size=4, endian=endian)
-    if (sizeof_hdr != 348) {
-      stop("sizeof_hdr is ", sizeof_hdr, " not 348 -- file may be corrupt or wrong endianness.")
-    }
-
-    ## Overwrite the relevant metadata.
-    ### dims. yes, this is needed for RNifti
-    header_raw[41:42] <- writeBin(as.integer(4), raw(), size=2, endian=endian)
-    ### the number of volumes.
-    header_raw[49:50] <- writeBin(as.integer(nC), raw(), size=2, endian=endian)
-
-    ## Check after.
-    sizeof_hdr_after <- readBin(header_raw[1:4], integer(), size=4, endian=endian)
-    if (sizeof_hdr_after != 348) {
-      stop("sizeof_hdr was corrupted during dim[4] patch.")
-    }
-
-    ## Write the header.
-    con <- file(subcortVol_fname, open="r+b")
-    writeBin(header_raw, con, size=1)
-    close(con)
-
-    ## Verify dim[4].
-    con <- file(subcortVol_fname, open="rb")
-    dim4_check <- readBin(readBin(con, raw(), n=50)[49:50], integer(), size=2, endian=endian)
-    close(con)
-    if (dim4_check != nC) {
-      stop("dim[4] write failed: expected ", nC, " but got ", dim4_check, ".")
-    }
-
-    # Append remaining volumes.
-    if (nC > 1) {
-      con <- file(subcortVol_fname, open="ab")
-      for (ii in 2:nC) {
-        vol_ii <- array(fill, dim=dim(subcortMask))
-        vol_ii[subcortMask] <- subcortVol[, ii]
-        writeBin(convert_fun(as.vector(vol_ii)), con, size=bytes_per_vox, endian=endian)
-        rm(vol_ii)
-      }
-      close(con)
-    }
-    ### End: Adapted from Claude! ----------------------------------------------
-  }
 
   # Mask (as numeric). --------------------------------------------------------
   subcortMask <- subcortMask + 0
