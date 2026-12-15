@@ -123,10 +123,7 @@ smooth_cifti <- function(
       "indices. Coercing `cifti_target_fname` to a \".dscalar\" file.\n"
     ))
     fix_dlabel <- TRUE
-    cifti_target_fname <- gsub(
-      "dlabel.nii", "dscalar.nii",
-      cifti_target_fname, fixed=TRUE
-    )
+    cifti_target_fname <- sub("dlabel\\.nii$", "dscalar.nii", cifti_target_fname)
   }
 
   # Build the Connectome Workbench command.
@@ -232,12 +229,10 @@ smooth_cifti <- function(
 
   # Fix .dlabel output ---------------------------------------------------------
   if (fix_dlabel) {
-    old_target_fname <- cifti_target_fname
-    cifti_target_fname <- gsub("dlabel", "dscalar", old_target_fname)
     names_fname <- tempfile()
     cat(names(cifti_info$cifti$labels), file = names_fname, sep = "\n")
     run_wb_cmd(paste(
-      "-cifti-change-mapping", sys_path(old_target_fname),
+      "-cifti-change-mapping", sys_path(cifti_target_fname),
       "ROW", sys_path(cifti_target_fname),
       "-scalar", "-name-file", sys_path(names_fname)
     ))
