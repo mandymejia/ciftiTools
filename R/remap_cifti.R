@@ -150,7 +150,11 @@ remap_cifti <- function(
   input_is_xifti <- is.xifti(x, messages=FALSE)
 
   # Args check -----------------------------------------------------------------
-  if (is.null(write_dir) & input_is_xifti) { write_dir <- tempdir() }
+  # (A per-call directory, so that concurrent calls do not share the files.)
+  tdir <- tempfile("ciftiTools_")
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
+  if (is.null(write_dir) & input_is_xifti) { write_dir <- tdir }
   surfL_return <- surfR_return <- FALSE
 
   if (verbose) { exec_time <- Sys.time() }
@@ -177,7 +181,7 @@ remap_cifti <- function(
     }
 
     # Write out the CIFTI.
-    cifti_original_fname <- file.path(tempdir(), paste0("to_remap.", x_extn))
+    cifti_original_fname <- file.path(tdir, paste0("to_remap.", x_extn))
     write_cifti(x, cifti_original_fname, verbose=FALSE)
 
     # Set the target CIFTI file name.
@@ -255,7 +259,7 @@ remap_cifti <- function(
   to_cif <- separate_cifti_wrapper(
     cifti_fname=cifti_original_fname,
     brainstructures=brainstructures, ROI_brainstructures=ROI_brainstructures,
-    sep_fnames=NULL, write_dir=tempdir()
+    sep_fnames=NULL, write_dir=tdir
   )
 
   if (verbose) {
@@ -300,7 +304,7 @@ remap_cifti <- function(
     sphereL_target_fname=sphereL_target_fname,
     sphereR_target_fname=sphereR_target_fname,
     original_fnames=to_resample, remap_fnames=NULL,
-    read_dir=NULL, write_dir=tempdir()
+    read_dir=NULL, write_dir=tdir
   )
 
   # Replace remapped files.

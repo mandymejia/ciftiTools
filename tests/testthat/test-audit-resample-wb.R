@@ -70,3 +70,26 @@ test_that("resample_cifti uses per-call temporary files", {
   expect_equal(nrow(out$surf$cortex_right$vertices), 1002)
   expect_length(list.files(tempdir(), pattern = fixed_names), 0)
 })
+
+test_that("remap_cifti uses per-call temporary files", {
+  check_wb()
+  fixed_names <- "^(to_remap|remapped|resampled)"
+  unlink(list.files(tempdir(), pattern = fixed_names, full.names = TRUE))
+  sdir <- tempfile()
+  dir.create(sdir)
+  on.exit(unlink(sdir, recursive = TRUE))
+  s_og <- write_spheres("L_og.surf.gii", "R_og.surf.gii", 5762, write_dir = sdir)
+  s_tg <- write_spheres("L_tg.surf.gii", "R_tg.surf.gii", 1002, write_dir = sdir)
+  x <- read_cifti(ciftiTools.files()$cifti["dscalar"], brainstructures = c("left", "right"))
+  out <- remap_cifti(
+    x, remap_method = "barycentric",
+    sphereL_original_fname = s_og$sphereL_fname,
+    sphereR_original_fname = s_og$sphereR_fname,
+    sphereL_target_fname = s_tg$sphereL_fname,
+    sphereR_target_fname = s_tg$sphereR_fname,
+    verbose = FALSE
+  )
+  expect_true(is.xifti(out, messages = FALSE))
+  expect_equal(infer_resolution(out), c(left = 1002, right = 1002))
+  expect_length(list.files(tempdir(), pattern = fixed_names), 0)
+})
