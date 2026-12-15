@@ -174,7 +174,9 @@ view_comp <- function(
     if (endsWith(fname, "png")) { 
       png(fname, height=img_dim2[1], width=img_dim2[2])
     } else if (endsWith(fname, "pdf")) {
-      pdf(fname, height=img_dim2[1], width=img_dim2[2])
+      # The dimensions are in pixels, but those of a PDF file are in inches.
+      # Use the default resolution of `png`: 72 pixels per inch.
+      pdf(fname, height=img_dim2[1]/72, width=img_dim2[2]/72)
     } else {
       stop("`fname` should end with 'png' or 'pdf'.")
     }

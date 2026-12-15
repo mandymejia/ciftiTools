@@ -221,3 +221,15 @@ test_that("view_comp adds the title and legend heights relative to the plots", {
   )
   expect_equal(dim(png::readPNG(out))[1:2], c(200 * (1 + .3 + .1), 200))
 })
+
+test_that("view_comp sizes a PDF file like the PNG file", {
+  skip_if_not_installed("png")
+  skip_if_not_installed("gridExtra")
+  d <- tempfile("viz_"); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE))
+  out <- view_comp(viz2_write_imgs(d), nrow = 2, fname = file.path(d, "comp.pdf"))
+  # The PDF page size is in points: 72 per inch. The plots are 200 by 200 pixels.
+  pdf_lines <- suppressWarnings(readLines(out, warn = FALSE, encoding = "bytes"))
+  media_box <- grep("/MediaBox", pdf_lines, fixed = TRUE, useBytes = TRUE, value = TRUE)
+  expect_match(media_box, "/MediaBox [0 0 200 200]", fixed = TRUE, useBytes = TRUE)
+})
