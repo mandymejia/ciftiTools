@@ -42,10 +42,11 @@ replace_NA_with_label <- function(
   }
 
   # Replace NA values with the new value
-  q <- q2 <- as.matrix(xifti)
-  q[is.na(q)] <- NA_value
-  q2[,idx] <- q[,idx]
-  xifti <- newdata_xifti(xifti, q2)
+  for (bs in names(xifti$data)) {
+    if (!is.null(xifti$data[[bs]])) {
+      xifti$data[[bs]][,idx][is.na(xifti$data[[bs]][,idx,drop=FALSE])] <- NA_value
+    }
+  }
 
   stopifnot(is.xifti(xifti))
   xifti
