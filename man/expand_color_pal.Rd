@@ -8,8 +8,8 @@ expand_color_pal(pal, COLOR_RES = 255)
 }
 \arguments{
 \item{pal}{The color palette to expand, as a data.frame with two columns:
-\code{"color"} (character: color hex codes) and \code{"value"} (numeric,
-ascending).}
+\code{"color"} (character: color hex codes) and \code{"value"} (numeric).
+If the values are not ascending, the palette will be sorted by value.}
 
 \item{COLOR_RES}{The number of entries to have in the output palette.}
 }

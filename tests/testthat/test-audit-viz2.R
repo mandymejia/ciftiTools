@@ -256,3 +256,13 @@ test_that("expand_color_pal returns the requested number of colors", {
   expect_equal(nrow(pal), 255)
   expect_equal(use_color_pal(c(-1, 0, 1), pal), c("#000000", "#FF0000", "yellow"))
 })
+
+test_that("expand_color_pal sorts a palette whose values are not ascending", {
+  pal <- data.frame(color = c("#FF0000", "#00FF00", "#0000FF"), value = c(0, 1, 2))
+  expected <- expand_color_pal(pal, 9)
+  # Descending, and unsorted.
+  for (ii in list(c(3, 2, 1), c(2, 3, 1))) {
+    expect_equal(expand_color_pal(pal[ii, ], 9), expected)
+    expect_equal(expand_color_pal(pal[ii, ], 3), pal, ignore_attr = TRUE)
+  }
+})

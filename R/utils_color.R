@@ -414,8 +414,8 @@ make_color_pal <- function(
 #'  with COLOR_RES entries.
 #'
 #' @param pal The color palette to expand, as a data.frame with two columns:
-#'  \code{"color"} (character: color hex codes) and \code{"value"} (numeric,
-#'    ascending).
+#'  \code{"color"} (character: color hex codes) and \code{"value"} (numeric).
+#'  If the values are not ascending, the palette will be sorted by value.
 #' @param COLOR_RES The number of entries to have in the output palette.
 #'
 #' @return A data.frame with two columns: \code{"color"} (character: color hex
@@ -427,6 +427,10 @@ make_color_pal <- function(
 #' @export
 #'
 expand_color_pal <- function(pal, COLOR_RES=255) {
+  if (is.unsorted(pal$value)) {
+    pal <- pal[order(pal$value),]
+    rownames(pal) <- NULL
+  }
   if (nrow(pal) >= COLOR_RES) { return(pal) }
 
   range <- max(pal$value) - min(pal$value)
