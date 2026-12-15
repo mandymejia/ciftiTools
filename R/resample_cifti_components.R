@@ -90,26 +90,12 @@ resample_cifti_components <- function(
         !vapply(original_fnames, file.exists, FALSE)]), collapse="\n")
     ))
   }
-  # Use default names for target files if none provided.
-  if (is.null(target_fnames)) {
-    target_fnames <- vector("list", length(original_fnames))
-    names(target_fnames) <- names(original_fnames)
-    # Add valid ROI if cortex and ROIcortex are present.
-    if (all(c("cortexL", "ROIcortexL") %in% names(original_fnames))) {
-      target_fnames$validROIcortexL <- NULL
-    }
-    if (all(c("cortexR", "ROIcortexR") %in% names(original_fnames))) {
-      target_fnames$validROIcortexR <- NULL
-    }
-  }
 
   # Check target files.
   stopifnot(is.list(target_fnames))
   if (length(target_fnames) > 0) {
     stopifnot(all(names(target_fnames) %in% all_labels))
-    missing_original <- !(names(target_fnames) %in% c(
-      c("validROIcortexL", "validROIcortexR"), names(original_fnames)
-    ))
+    missing_original <- !(names(target_fnames) %in% names(original_fnames))
     if (sum(missing_original) > 0) {
       ciftiTools_warn(paste0(
         "Ignoring these resampling targets because",
@@ -120,14 +106,6 @@ resample_cifti_components <- function(
       ))
     }
   }
-  stopifnot(!(
-    "validROIcortexL" %in% target_fnames && !all(
-      c("cortexL", "ROIcortexL") %in% original_fnames)
-  ))
-  stopifnot(!(
-    "validROIcortexR" %in% target_fnames && !all(
-      c("cortexR", "ROIcortexR") %in% original_fnames)
-  ))
   if (length(unique(as.character(target_fnames))) != length(target_fnames)) {
     print(target_fnames)
     stop(paste0(
@@ -142,21 +120,11 @@ resample_cifti_components <- function(
   # Use default file names for targets without a specified file name.
   for (ii in seq_len(length(original_fnames))) {
     if (names(original_fnames)[ii] %in% c("areaL", "areaR", "sphereL", "sphereR")) { next }
-    rr_suffix <- ifelse(is.null(resamp_res), "remap", resamp_res)
     lab <- names(original_fnames)[ii]
     if (is.null(target_fnames[[lab]])) {
-      if (grepl("validROI", lab)) {
-        # [TO DO]: check if this works. use cifti_component_suffix?
-        target_fnames[[lab]] <- paste0(
-          "validROI_", resample_cifti_default_fname(
-            original_fnames[[gsub("validROI", "", lab)]], rr_suffix)
-        )
-      } else {
-        rr_suffix <- ifelse(is.null(resamp_res), "remap", resamp_res)
-        target_fnames[[lab]] <- resample_cifti_default_fname(
-          original_fnames[[lab]], resamp_res
-        )
-      }
+      target_fnames[[lab]] <- resample_cifti_default_fname(
+        original_fnames[[lab]], resamp_res
+      )
     }
     target_fnames[[lab]] <- format_path(target_fnames[[lab]], write_dir, mode=2)
   }
