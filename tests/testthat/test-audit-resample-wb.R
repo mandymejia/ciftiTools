@@ -43,3 +43,13 @@ test_that("resample_gifti writes its spheres to a per-call directory", {
   expect_equal(nrow(read_surf(out_fname)$vertices), 1002)
   expect_length(list.files(tempdir(), pattern = fixed_names), 0)
 })
+
+test_that("resample_surf uses per-call temporary files", {
+  check_wb()
+  fixed_names <- "^(to_resample|to_read)\\.surf\\.gii$"
+  unlink(list.files(tempdir(), pattern = fixed_names, full.names = TRUE))
+  surf <- read_surf(ciftiTools.files()$surf["left"])
+  out <- resample_surf(surf, 1000, "left")
+  expect_equal(nrow(out$vertices), 1002)
+  expect_length(list.files(tempdir(), pattern = fixed_names), 0)
+})

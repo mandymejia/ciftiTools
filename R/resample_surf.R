@@ -28,7 +28,10 @@ resample_surf <- function(
 
   original_res <- nrow(surf$vertices)
 
-  tdir <- tempdir()
+  # (A per-call directory, so that concurrent calls do not share the files.)
+  tdir <- tempfile("ciftiTools_")
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
 
   # Write the surface to a GIFTI.
   gii_pre <- format_path("to_resample.surf.gii", tdir, 2)
@@ -36,8 +39,6 @@ resample_surf <- function(
 
   # Resample.
   gii_post <- format_path("to_read.surf.gii", tdir, 2)
-  # Delete because if the following command fails, the pre-existing file would be used.
-  if (file.exists(gii_post)) { file.remove(gii_post) }
   resample_gifti(
     gii_pre, gii_post, hemisphere=hemisphere,
     original_res = original_res, 
