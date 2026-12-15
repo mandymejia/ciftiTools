@@ -40,7 +40,7 @@ fix_gifti_mwall <- function(
     if (!all(new_mwall)) {
       warn_msg <- paste(warn_msg, "A new medial wall mask will be inferred from the vertices with values matching `mwall_values`.")
       # Revise ROI
-      gii_ROIcortex$data$normal[,] <- as.numeric(new_mwall)
+      gii_ROIcortex$data[[1]][,] <- as.numeric(new_mwall)
       writegii(gii_ROIcortex, fixed_ROI_fname)
       ## Set mwall values to zero. Not sure if this is necessary.
       for (ii in seq_len(length(gii_cortex$data))) {
