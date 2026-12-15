@@ -188,6 +188,13 @@ transform_xifti <- function(xifti, FUN, xifti2=NULL, idx=NULL, ...) {
             }
           }
         }
+        if (bs == "subcort") {
+          smask1 <- xifti$meta$subcort$mask
+          smask2 <- xifti2$meta$subcort$mask
+          if (!is.null(smask1) && !is.null(smask2) && !identical(unname(smask1), unname(smask2))) {
+            stop("The xiftis have different subcortical masks.")
+          }
+        }
         if (nrow(xifti$data[[bs]]) != nrow(xifti2$data[[bs]])) {
           stop("The xiftis have different number of vertices/voxels for the ", bs, " brainstructure.")
         }

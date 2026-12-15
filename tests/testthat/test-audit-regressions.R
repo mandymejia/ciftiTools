@@ -788,3 +788,13 @@ test_that("is.surf rejects a length-two hemisphere", {
   s$hemisphere <- "left"
   expect_true(is.surf(s))
 })
+
+test_that("transform_xifti rejects different subcortical masks", {
+  m1 <- array(FALSE, c(3, 3, 3)); m1[1:2, 1, 1] <- TRUE
+  m2 <- array(FALSE, c(3, 3, 3)); m2[2:3, 3, 3] <- TRUE
+  labs <- factor(rep("Thalamus-L", 2), levels = substructure_table()$ciftiTools_Name)
+  mk <- function(m) as.xifti(subcortVol = matrix(1:2, 2, 1), subcortLabs = labs, subcortMask = m)
+  expect_error(transform_xifti(mk(m1), `+`, mk(m2)), "different subcortical masks")
+  out <- transform_xifti(mk(m1), `+`, mk(m1))
+  expect_equal(c(out$data$subcort), c(2, 4))
+})
