@@ -798,3 +798,16 @@ test_that("transform_xifti rejects different subcortical masks", {
   out <- transform_xifti(mk(m1), `+`, mk(m1))
   expect_equal(c(out$data$subcort), c(2, 4))
 })
+
+test_that("write_metric_gifti keeps the hemisphere of a gifti", {
+  skip_if_not_installed("gifti")
+  f1 <- tempfile(fileext = ".func.gii"); f2 <- tempfile(fileext = ".func.gii")
+  f3 <- tempfile(fileext = ".func.gii")
+  write_metric_gifti(matrix(rnorm(8), 4, 2), f1, hemisphere = "right")
+  g <- gifti::readgii(f1)
+  expect_equal(unname(g$file_meta["AnatomicalStructurePrimary"]), "CortexRight")
+  write_metric_gifti(g, f2)
+  expect_equal(unname(gifti::readgii(f2)$file_meta["AnatomicalStructurePrimary"]), "CortexRight")
+  write_metric_gifti(g, f3, hemisphere = "left")
+  expect_equal(unname(gifti::readgii(f3)$file_meta["AnatomicalStructurePrimary"]), "CortexLeft")
+})

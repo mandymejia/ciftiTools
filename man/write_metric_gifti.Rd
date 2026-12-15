@@ -23,8 +23,9 @@ be an object from \code{gifti::readgii}, or a length \eqn{T} list of length
 
 \item{gifti_fname}{Where to write the GIFTI file.}
 
-\item{hemisphere}{\code{"left"} (default) or \code{"right"}. Ignored if
-\code{x} is already a \code{"gifti"} object.}
+\item{hemisphere}{\code{"left"} (default) or \code{"right"}. If \code{x} is
+already a \code{"gifti"} object, its hemisphere is kept unless this argument
+is provided.}
 
 \item{intent}{"NIFTI_INTENT_*". \code{NULL} (default) will use
 metadata if \code{x} is a \code{"gifti"} object, or "NONE" if it cannot be

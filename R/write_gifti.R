@@ -6,8 +6,9 @@
 #'  be an object from \code{gifti::readgii}, or a length \eqn{T} list of length
 #'  \eqn{V} vectors.
 #' @param gifti_fname Where to write the GIFTI file.
-#' @param hemisphere \code{"left"} (default) or \code{"right"}. Ignored if
-#'  \code{x} is already a \code{"gifti"} object.
+#' @param hemisphere \code{"left"} (default) or \code{"right"}. If \code{x} is
+#'  already a \code{"gifti"} object, its hemisphere is kept unless this argument
+#'  is provided.
 #' @param intent "NIFTI_INTENT_*". \code{NULL} (default) will use
 #'  metadata if \code{x} is a \code{"gifti"} object, or "NONE" if it cannot be
 #'  inferred. If not \code{NULL} and \code{x} is a \code{"gifti"} object, it will
@@ -48,6 +49,10 @@ write_metric_gifti <- function(
   intent=NULL, data_type=NULL, encoding=NULL, endian=c("LittleEndian", "BigEndian"),
   col_names=NULL, label_table=NULL){
 
+  # Keep the hemisphere of a "gifti", unless `hemisphere` was provided.
+  keep_hemisphere <- is.gifti(x) && missing(hemisphere) &&
+    ("AnatomicalStructurePrimary" %in% names(x$file_meta))
+
   # Match args.
   hemisphere <- match.arg(hemisphere, c("left", "right"))
   endian <- match.arg(endian, c("LittleEndian", "BigEndian"))
@@ -86,8 +91,10 @@ write_metric_gifti <- function(
   x$data_info$DataType <- paste0("NIFTI_TYPE_", gsub("NIFTI_TYPE_", "", toupper(data_type)))
   x$data_info$Encoding <- encoding
   x$data_info$Endian <- endian
-  hemisphere_idx <- which(names(x$file_meta)=="AnatomicalStructurePrimary")[1]
-  x$file_meta[hemisphere_idx] <- list(left="CortexLeft", right="CortexRight")[hemisphere]
+  if (!keep_hemisphere) {
+    hemisphere_idx <- which(names(x$file_meta)=="AnatomicalStructurePrimary")[1]
+    x$file_meta[hemisphere_idx] <- list(left="CortexLeft", right="CortexRight")[hemisphere]
+  }
 
   # Column Names
   if (!is.null(col_names)) {
