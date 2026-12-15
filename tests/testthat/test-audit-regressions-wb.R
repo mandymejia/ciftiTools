@@ -94,3 +94,15 @@ test_that("read_cifti stops if no requested brainstructure is present", {
     "None of the requested"
   )
 })
+
+test_that("separate_cifti keeps a CIFTI file without an extension", {
+  check_wb()
+  td <- tempfile(); dir.create(td)
+  f <- file.path(td, "mycifti")
+  file.copy(ciftiTools.files()$cifti["dscalar_ones"], f)
+  sz <- file.size(f)
+  out <- suppressWarnings(separate_cifti(f, brainstructures = "left", write_dir = td))
+  expect_equal(file.size(f), sz)
+  expect_false(any(normalizePath(out) == normalizePath(f)))
+  expect_true(all(file.exists(out)))
+})

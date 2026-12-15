@@ -370,7 +370,11 @@ separate_cifti <- function(cifti_fname,
   # Modify output file names.
   fix_sep_fname <- function(x){ file.path(
     dirname(x),
-    gsub(extn_cifti, basename(x), bname_cifti, fixed=TRUE)
+    if (endsWith(bname_cifti, extn_cifti)) {
+      paste0(substr(bname_cifti, 1, nchar(bname_cifti) - nchar(extn_cifti)), basename(x))
+    } else {
+      paste0(bname_cifti, ".", basename(x))
+    }
   ) }
   sep_fnames <- vapply(sep_fnames, fix_sep_fname, "")
 
