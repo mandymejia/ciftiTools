@@ -47,7 +47,8 @@ smooth_gifti <- function(
 
     x_res <- nrow(readgii(original_fname)$data[[1]])
     surf <- load_surf(hemisphere=hemisphere, name="midth", resamp_res=x_res)
-    surf_fname <- file.path(tempdir(), paste0(hemisphere, ".surf.gii"))
+    surf_fname <- tempfile(paste0(hemisphere, "_"), fileext=".surf.gii")
+    on.exit(unlink(surf_fname), add=TRUE)
     write_surf(surf, surf_fname, hemisphere)
   }
 

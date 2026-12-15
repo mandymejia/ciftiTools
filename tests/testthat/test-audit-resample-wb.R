@@ -105,3 +105,21 @@ test_that("smooth_cifti uses per-call temporary files", {
   expect_equal(dim(out), dim(x))
   expect_length(list.files(tempdir(), pattern = fixed_names), 0)
 })
+
+test_that("smooth_gifti writes the default surface to a per-call file", {
+  check_wb()
+  fixed_names <- "^(left|right)\\.surf\\.gii$"
+  unlink(list.files(tempdir(), pattern = fixed_names, full.names = TRUE))
+  x <- read_cifti(ciftiTools.files()$cifti["dscalar_ones"], brainstructures = "left")
+  x <- move_from_mwall(x)
+  x$data$cortex_left[] <- seq(nrow(x$data$cortex_left))
+  og_fname <- tempfile(fileext = ".func.gii")
+  out_fname <- tempfile(fileext = ".func.gii")
+  on.exit(unlink(c(og_fname, out_fname)))
+  write_metric_gifti(x$data$cortex_left, og_fname, hemisphere = "left")
+  suppressWarnings(smooth_gifti(og_fname, out_fname, hemisphere = "left"))
+  out <- gifti::readgii(out_fname)$data[[1]]
+  expect_equal(nrow(out), nrow(x$data$cortex_left))
+  expect_false(isTRUE(all.equal(c(out), c(x$data$cortex_left))))
+  expect_length(list.files(tempdir(), pattern = fixed_names), 0)
+})
