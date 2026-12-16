@@ -94,6 +94,7 @@ dv_user_devs <- function(code) {
 }
 
 test_that("view_xifti_volume does not draw a legend which is not embedded or saved", {
+  skip_on_cran() # slow
   skip_if_not_installed("fields")
   skip_if_not_installed("ggpubr")
   skip_if_not_installed("gridExtra")
@@ -132,6 +133,7 @@ test_that("view_xifti_volume does not draw a legend which is not embedded or sav
 })
 
 test_that("view_xifti_volume still draws the legend if no file is written", {
+  skip_on_cran() # slow
   skip_if_not_installed("fields")
   skip_if_not_installed("ggpubr")
   skip_if_not_installed("gridExtra")
@@ -168,6 +170,7 @@ test_that("view_xifti_volume still draws the legend if no file is written", {
 })
 
 test_that("view_xifti_surface does not draw a legend which is not embedded or saved", {
+  skip_on_cran() # slow
   skip_if_not_installed("fields")
   skip_if_not_installed("ggpubr")
   skip_if_not_installed("gridExtra")
@@ -205,6 +208,7 @@ test_that("view_xifti_surface does not draw a legend which is not embedded or sa
 })
 
 test_that("view_xifti_surface still draws the legend if no file is written", {
+  skip_on_cran() # slow
   skip_if_not_installed("fields")
   skip_if_not_installed("ggpubr")
   skip_if_not_installed("rmarkdown")
@@ -222,6 +226,7 @@ test_that("view_xifti_surface still draws the legend if no file is written", {
 })
 
 test_that("view_xifti_volume leaves the user's graphics devices alone", {
+  skip_on_cran() # slow
   skip_if_not_installed("fields")
   skip_if_not_installed("ggpubr")
   skip_if_not_installed("gridExtra")
@@ -258,6 +263,7 @@ test_that("view_xifti_volume leaves the user's graphics devices alone", {
 })
 
 test_that("view_xifti_surface leaves the user's graphics devices alone", {
+  skip_on_cran() # slow
   skip_if_not_installed("fields")
   skip_if_not_installed("ggpubr")
   skip_if_not_installed("gridExtra")
