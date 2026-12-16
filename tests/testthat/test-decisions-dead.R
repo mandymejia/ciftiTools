@@ -87,3 +87,55 @@ test_that("crop_vol rejects empty arrays and other inputs", {
   expect_error(crop_vol(seq(3)), "3D or 4D")
   expect_error(crop_vol(array("a", dim=c(2, 2, 2))), "numeric or logical")
 })
+
+test_that("uncrop_vol and pad_vol undo crop_vol", {
+  set.seed(0)
+  x <- array(0, dim=c(7, 8, 9))
+  x[3:5, 2:8, 4] <- rnorm(21)
+  x1 <- array(0, dim=c(7, 8, 9)); x1[7, 1, 5] <- 1
+  x4 <- array(0, dim=c(4, 5, 6, 3)); x4[2:3, 2, 3:6, 2:3] <- rnorm(16)
+  for (vol in list(x, x > 0, x1, array(1, dim=c(2, 2, 2)), x4)) {
+    fill <- if (is.logical(vol)) { FALSE } else { 0 }
+    cropped <- crop_vol(vol)
+    expect_identical(uncrop_vol(cropped$data, cropped$padding, fill=fill), vol)
+    expect_identical(pad_vol(cropped$data, cropped$padding, fill=fill), vol)
+    # And cropping the padded array gives the same crop.
+    expect_identical(crop_vol(pad_vol(cropped$data, cropped$padding, fill=fill)), cropped)
+  }
+
+  # With the default fill, the padding is `NA`.
+  cropped <- crop_vol(x)
+  y <- uncrop_vol(cropped$data, cropped$padding)
+  expect_equal(dim(y), dim(x))
+  expect_identical(y[3:5, 2:8, 4], x[3:5, 2:8, 4])
+  expect_equal(sum(is.na(y)), length(x) - 21)
+})
+
+test_that("pad_vol pads each side of each dimension as asked", {
+  x <- array(seq(24), dim=c(2, 3, 4))
+  padding <- cbind(c(1, 0, 2), c(0, 3, 1))
+  y <- pad_vol(x, padding, fill=-1)
+  expect_equal(dim(y), c(3, 6, 7))
+  expect_identical(y[2:3, 1:3, 3:6], array(as.numeric(seq(24)), dim=c(2, 3, 4)))
+  expect_equal(sum(y == -1), 3*6*7 - 24)
+  expect_equal(uncrop_vol(x, padding, fill=-1), y)
+
+  # No padding.
+  expect_equal(pad_vol(x, matrix(0, nrow=3, ncol=2)), x)
+
+  # 4D: the fourth dimension is not padded.
+  x4 <- array(seq(48), dim=c(2, 3, 4, 2))
+  y4 <- pad_vol(x4, padding, fill=0)
+  expect_equal(dim(y4), c(3, 6, 7, 2))
+  expect_equal(y4[,,,2], pad_vol(x4[,,,2], padding, fill=0))
+})
+
+test_that("pad_vol checks its arguments", {
+  x <- array(1, dim=c(2, 2, 2))
+  expect_error(pad_vol(matrix(1, 2, 2), matrix(0, 3, 2)), "3D or 4D")
+  expect_error(pad_vol(x, 1), "three rows and two columns")
+  expect_error(pad_vol(x, matrix(0, 2, 3)), "three rows and two columns")
+  expect_error(pad_vol(x, cbind(c(-1, 0, 0), 0)), "non-negative integers")
+  expect_error(pad_vol(x, cbind(c(0.5, 0, 0), 0)), "non-negative integers")
+  expect_error(uncrop_vol(x, cbind(c(NA, 0, 0), 0)), "non-negative integers")
+})

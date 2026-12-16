@@ -19,30 +19,46 @@ unmask_subcortex <- function(xifti, fill=NA) {
 #' Pad a 3D Array
 #'
 #' Pad a 3D array by a certain amount in each direction, along each dimension.
-#'  This effectively undoes a crop.
+#'  This effectively undoes a crop: \code{uncrop_vol} is the same function as
+#'  \code{pad_vol}, named for use after \code{\link{crop_vol}}.
 #'
-#' @param x A 3D array, e.g. \code{unvec_vol(xifti$data$subcort, xifti$meta$subcort$mask)}.
-#' @param padding A \eqn{d \times 2} matrix indicating the number of
-#'  slices to add at the beginning and end of each of the d dimensions, e.g.
-#'  the \code{padding} entry returned by \code{crop_vol}.
+#' A 4D array is padded along its first three (spatial) dimensions only.
+#'
+#' @param x A 3D (or 4D) array, e.g.
+#'  \code{unvec_vol(xifti$data$subcort, xifti$meta$subcort$mask)}.
+#' @param padding A \eqn{3 \times 2} matrix indicating the number of
+#'  slices to add at the beginning (first column) and end (second column) of
+#'  each of the three spatial dimensions, e.g. the \code{padding} entry
+#'  returned by \code{crop_vol}. The numbers must be non-negative integers.
 #' @param fill Values to pad with. Default: \code{NA}.
 #'
-#' @return The padded array
+#' @return The padded array. It has the same number of dimensions as \code{x},
+#'  and the size of spatial dimension \code{ii} is
+#'  \code{dim(x)[ii] + sum(padding[ii,])}.
 #'
 #' @keywords internal
 #'
 pad_vol <- function(x, padding, fill=NA){
-  stopifnot(length(dim(x))==3)
-  new_dim <- vector("numeric", 3)
+  d <- length(dim(x))
+  if (!(d %in% c(3, 4))) { stop("`x` must be a 3D or 4D array.") }
+  if (!is.matrix(padding) || !is.numeric(padding) || !all(dim(padding) == c(3, 2))) {
+    stop("`padding` must be a numeric matrix with three rows and two columns.")
+  }
+  if (anyNA(padding) || any(padding < 0) || any(padding != round(padding))) {
+    stop("`padding` must have non-negative integers.")
+  }
+
+  new_dim <- dim(x)
   for (ii in seq_len(3)) {
     new_dim[ii] <- dim(x)[ii] + padding[ii,1] + padding[ii,2]
   }
   y <- array(fill, dim=new_dim)
-  y[
-    seq(padding[1,1]+1, padding[1,1]+dim(x)[1]),
-    seq(padding[2,1]+1, padding[2,1]+dim(x)[2]),
-    seq(padding[3,1]+1, padding[3,1]+dim(x)[3])
-  ] <- x
+  idx <- lapply(seq_len(3), function(ii){ padding[ii,1] + seq_len(dim(x)[ii]) })
+  if (d == 3) {
+    y[idx[[1]], idx[[2]], idx[[3]]] <- x
+  } else {
+    y[idx[[1]], idx[[2]], idx[[3]], ] <- x
+  }
   y
 }
 
