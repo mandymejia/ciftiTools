@@ -2,12 +2,9 @@
 % Please edit documentation in R/utils_volume.R
 \name{pad_vol}
 \alias{pad_vol}
-\alias{uncrop_vol}
 \title{Pad a 3D Array}
 \usage{
 pad_vol(x, padding, fill = NA)
-
-uncrop_vol(x, padding, fill = NA)
 }
 \arguments{
 \item{x}{A 3D (or 4D) array, e.g.
@@ -15,8 +12,8 @@ uncrop_vol(x, padding, fill = NA)
 
 \item{padding}{A \eqn{3 \times 2} matrix indicating the number of
 slices to add at the beginning (first column) and end (second column) of
-each of the three spatial dimensions, e.g. the \code{padding} entry
-returned by \code{crop_vol}. The numbers must be non-negative integers.}
+each of the three spatial dimensions. The numbers must be non-negative
+integers.}
 
 \item{fill}{Values to pad with. Default: \code{NA}.}
 }
@@ -27,10 +24,14 @@ and the size of spatial dimension \code{ii} is
 }
 \description{
 Pad a 3D array by a certain amount in each direction, along each dimension.
-This effectively undoes a crop: \code{uncrop_vol} is the same function as
-\code{pad_vol}, named for use after \code{\link{crop_vol}}.
+This effectively undoes a crop.
 }
 \details{
 A 4D array is padded along its first three (spatial) dimensions only.
+
+The exported version of this function is \code{pad_vol} in the
+\code{fMRItools} package, along with \code{crop_vol}, \code{uncrop_vol}
+and \code{vox_locations}. This internal copy is kept in \code{ciftiTools}
+only because \code{\link{info_cifti}} uses it.
 }
 \keyword{internal}

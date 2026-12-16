@@ -22,6 +22,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 * `transform_xifti` stops if the two inputs have different subcortical masks. `write_cifti` stops if non-label data is written to a ".dlabel.nii" file. `write_xifti2` warns if a medial wall exists but the ROI is not written.
 * `ciftiTools.setOption("wb_path", ...)` only looks within the given path, rather than also in "~/Applications".
 * `mask_with_boundary_surf` and `radial_order_surf` (internal, unused) are removed.
+* `crop_vol`, `uncrop_vol`, and `vox_locations` (internal, unused) are moved to the `fMRItools` package, which exports them.
 
 ## Bug fixes
 
