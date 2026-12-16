@@ -317,6 +317,8 @@ test_that("view_xifti_volume warnings name the arguments of the user", {
     )),
     "first entry of `n_slices`"
   )
+  skip_if_not_installed("png")
+  skip_if_not_installed("gridExtra")
   xii$data$subcort[] <- NA
   expect_warning(
     suppressMessages(view_xifti_volume(
