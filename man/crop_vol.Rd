@@ -7,14 +7,26 @@
 crop_vol(x)
 }
 \arguments{
-\item{x}{The 3D array to crop.}
+\item{x}{The 3D (or 4D) numeric or logical array to crop. It must have at
+least one non-empty voxel.}
 }
 \value{
-A list with entries \code{data}, the cropped array, and
-\code{padding}, a \eqn{d \times 2} matrix with the number of slices removed
-from the beginning and end of each dimension.
+A list with entries \code{data}, the cropped array (with the same
+number of dimensions as \code{x}), and \code{padding}, a \eqn{3 \times 2}
+matrix with the number of slices removed from the beginning (first column)
+and end (second column) of each spatial dimension (rows \code{"i"},
+\code{"j"} and \code{"k"}).
 }
 \description{
-Remove empty (zero-valued) edge slices from a 3D array.
+Remove the empty edge slices from a 3D array: crop it to the smallest box
+which contains all of its non-empty voxels. A voxel is empty if its value
+is \code{0}, \code{FALSE} or \code{NA}. Empty slices which are between
+non-empty slices are not removed.
+}
+\details{
+A 4D array is cropped along its first three (spatial) dimensions only: a
+slice is removed if it is empty in every volume of the fourth dimension.
+
+The crop can be undone with \code{\link{uncrop_vol}}.
 }
 \keyword{internal}

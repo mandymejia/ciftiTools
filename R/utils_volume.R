@@ -101,40 +101,53 @@ coordlist_to_vol <- function(coords, fill=FALSE){
 
 #' Crop a 3D array
 #'
-#' Remove empty (zero-valued) edge slices from a 3D array.
+#' Remove the empty edge slices from a 3D array: crop it to the smallest box
+#'  which contains all of its non-empty voxels. A voxel is empty if its value
+#'  is \code{0}, \code{FALSE} or \code{NA}. Empty slices which are between
+#'  non-empty slices are not removed.
 #'
-#' @param x The 3D array to crop.
+#' A 4D array is cropped along its first three (spatial) dimensions only: a
+#'  slice is removed if it is empty in every volume of the fourth dimension.
 #'
-#' @return A list with entries \code{data}, the cropped array, and
-#'  \code{padding}, a \eqn{d \times 2} matrix with the number of slices removed
-#'  from the beginning and end of each dimension.
+#' The crop can be undone with \code{\link{uncrop_vol}}.
+#'
+#' @param x The 3D (or 4D) numeric or logical array to crop. It must have at
+#'  least one non-empty voxel.
+#'
+#' @return A list with entries \code{data}, the cropped array (with the same
+#'  number of dimensions as \code{x}), and \code{padding}, a \eqn{3 \times 2}
+#'  matrix with the number of slices removed from the beginning (first column)
+#'  and end (second column) of each spatial dimension (rows \code{"i"},
+#'  \code{"j"} and \code{"k"}).
 #'
 #' @keywords internal
 #'
 crop_vol <- function(x) {
   d <- length(dim(x))
-
-  if (all(unique(as.vector(x)) %in% c(NA, 0))) { stop("The array is empty.") }
-
-  padding <- matrix(NA, nrow=d, ncol=2)
-  rownames(padding) <- strsplit(rep("ijklmnopqrstuvwxyz", ceiling(d/15)), "")[[1]][1:d]
-  empty_slice <- vector("list", d)
-  for (ii in 1:d) {
-    empty_slice[[ii]] <- apply(x, ii, sum, na.rm=TRUE) == 0
-    first_slice <- min(which(!empty_slice[[ii]]))
-    last_slice <- max(which(!empty_slice[[ii]]))
-    padding[ii,1] <- ifelse(
-      first_slice != 1,
-      first_slice - 1,
-      0
-    )
-    padding[ii,2] <- ifelse(
-      last_slice != length(empty_slice[[ii]]),
-      length(empty_slice[[ii]]) - last_slice,
-      0
-    )
+  if (!(d %in% c(3, 4))) { stop("`x` must be a 3D or 4D array.") }
+  if (!(is.numeric(x) || is.logical(x))) {
+    stop("`x` must be a numeric or logical array.")
   }
-  x <- x[!empty_slice[[1]], !empty_slice[[2]], !empty_slice[[3]]]
+
+  not_empty <- !is.na(x) & (x != 0)
+  if (!any(not_empty)) { stop("The array is empty.") }
+
+  padding <- matrix(NA, nrow=3, ncol=2)
+  rownames(padding) <- c("i", "j", "k")
+  keep_slice <- vector("list", 3)
+  for (ii in 1:3) {
+    not_empty_slice <- which(apply(not_empty, ii, any))
+    first_slice <- min(not_empty_slice)
+    last_slice <- max(not_empty_slice)
+    padding[ii,1] <- first_slice - 1
+    padding[ii,2] <- dim(x)[ii] - last_slice
+    keep_slice[[ii]] <- seq(first_slice, last_slice)
+  }
+  if (d == 3) {
+    x <- x[keep_slice[[1]], keep_slice[[2]], keep_slice[[3]], drop=FALSE]
+  } else {
+    x <- x[keep_slice[[1]], keep_slice[[2]], keep_slice[[3]], , drop=FALSE]
+  }
 
   return(list(data=x, padding=padding))
 }
