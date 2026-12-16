@@ -84,7 +84,7 @@ write_xifti2 <- function(
 
   # Left cortex
   if (do["left"]){
-    if (verbose) {cat("Writing left cortex.\n")}
+    if (verbose) {message("Writing left cortex.")}
     # Add back medial wall.
     if (is.null(xifti$meta$cortex$medial_wall_mask$left)) {
       mwall <- rep(TRUE, nrow(xifti$data$cortex_left))
@@ -120,7 +120,7 @@ write_xifti2 <- function(
 
   # Right cortex
   if (do["right"]){
-    if (verbose) {cat("Writing right cortex.\n")}
+    if (verbose) {message("Writing right cortex.")}
     # Add back medial wall.
     if (is.null(xifti$meta$cortex$medial_wall_mask$right)) {
       mwall <- rep(TRUE, nrow(xifti$data$cortex_right))
@@ -157,7 +157,7 @@ write_xifti2 <- function(
 
   ## Subcortex: unmask to get volumetric array.
   if (do["subVol"] | do["subLab"]) {
-    if (verbose) {cat("Writing subcortical data and labels.\n")}
+    if (verbose) {message("Writing subcortical data and labels.")}
 
     # Handle case where just one of these files are requested.
     sep_fnames2 <- sep_fnames

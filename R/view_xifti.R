@@ -459,7 +459,7 @@ view_xifti <- function(xifti, what=NULL, ...) {
     } else if (has_surfL | has_surfR) {
       what <- "surface"
     } else {
-      cat("Nothing to plot: the `xifti` is empty.\n")
+      message("Nothing to plot: the `xifti` is empty.")
       return(NULL)
     }
   } else {

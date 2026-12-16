@@ -93,7 +93,7 @@ read_cifti_separate <- function(
 
   # separate_cifti() -----------------------------------------------------------
 
-  if (verbose) { cat("Separating CIFTI file.\n") }
+  if (verbose) { message("Separating CIFTI file.") }
 
   to_read <- separate_cifti_wrapper(
     cifti_fname=cifti_fname,
@@ -102,7 +102,7 @@ read_cifti_separate <- function(
   )
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 
@@ -134,7 +134,7 @@ read_cifti_separate <- function(
 
   do_resamp <- do_resamp && length(to_resample) > 0
   if (do_resamp) {
-    if (verbose) { cat("Resampling CIFTI file.\n") }
+    if (verbose) { message("Resampling CIFTI file.") }
 
     # Do resample_cifti_separate.
     resamp_result <- resample_cifti_wrapper(
@@ -154,7 +154,7 @@ read_cifti_separate <- function(
     #if (!is.null(surfR_fname)) { surfR_fname <- resamp_result["surfR"] }
 
     if (verbose) {
-      print(Sys.time() - exec_time)
+      message("Time difference of ", format(Sys.time() - exec_time))
       exec_time <- Sys.time()
     }
   }
@@ -172,7 +172,7 @@ read_cifti_separate <- function(
   names(to_read)[names(to_read) == "ROIsubcortVol"] <- "subcortMask"
 
   # Read the CIFTI file from the separated files.
-  if (verbose) { cat("Reading GIFTI and/or NIFTI files to form the CIFTI.\n") }
+  if (verbose) { message("Reading GIFTI and/or NIFTI files to form the CIFTI.") }
 
   if (!is.null(idx)) {
     to_read$idx <- idx
@@ -188,7 +188,7 @@ read_cifti_separate <- function(
   xifti <- do.call(make_xifti, to_read)
 
   if (!is.null(surfL_fname) | !is.null(surfR_fname)) { 
-    if(verbose) { cat("Adding surface(s).\n") }
+    if(verbose) { message("Adding surface(s).") }
   }
   if (!is.null(surfL_fname)) { xifti <- add_surf(xifti, surfL=surfL_fname) }
   if (!is.null(surfR_fname)) { xifti <- add_surf(xifti, surfR=surfR_fname) }
@@ -201,7 +201,7 @@ read_cifti_separate <- function(
   }
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 

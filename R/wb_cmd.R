@@ -310,7 +310,7 @@ get_wb_cmd_path <- function(wb_path) {
       ))
       wb_cmd_path <- possible_paths[1]
     } else {
-      cat(paste0("Using this Workbench path: '", possible_paths, "'.\n"))
+      message("Using this Workbench path: '", possible_paths, "'.")
       wb_cmd_path <- possible_paths
     }
   }
@@ -338,20 +338,20 @@ confirm_wb_cmd_path <- function(wb_path) {
   #   witheld from printed output of a subfunction in RStudio, and only
   #   visible with a call to `warning()`.
   if (!file.exists(wb_path)) {
-    cat(paste0(
+    message(paste0(
       "WARNING: The `wb_path` option value '",
       wb_path, "' does not seem to reference an existing directory or file. ",
       "If `wb_path` is relative and the current working directory has changed, ",
       "the new path needs to be given with `ciftiTools.setOption('wb_path', ...)`. ",
       "Using an absolute path instead of a relative path could avoid this problem.\n\n",
-      "Will try to use `wb_path` anyway, but the command will most likely fail.\n"
+      "Will try to use `wb_path` anyway, but the command will most likely fail."
     ))
   # Complain if `wb_path` doesn't seem to be the command.
   } else if (!grepl("wb_command$|wb_command\\.exe$", wb_path)) {
-    cat(paste0(
+    message(paste0(
       "WARNING: The `wb_path` option value '", wb_path, "' appears invalid. Set it ",
       "again with `ciftiTools.setOption('wb_path', ...)`.\n\n",
-      "Will try to use `wb_path` anyway, but the command will most likely fail.\n"
+      "Will try to use `wb_path` anyway, but the command will most likely fail."
     ))
   }
   NULL

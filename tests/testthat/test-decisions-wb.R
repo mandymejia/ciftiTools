@@ -204,16 +204,33 @@ test_that("the Workbench which was found is announced once, unless suppressed", 
       }
     )
     expect_equal(out, "mock wb_command -a")
+    # (Every call also has the message "Using the Connectome Workbench.")
+    using_msg <- "^Using the Connectome Workbench\\.\n$"
+    msgs <- msgs[!grepl(using_msg, msgs)]
     expect_length(msgs, 1)
     expect_match(msgs, "found the Connectome Workbench using the environment variable `CIFTITOOLS_WB_PATH`")
     expect_match(msgs, mock1$wb_cmd, fixed = TRUE)
     # Not the second time.
-    expect_no_message(capture.output(run_wb_cmd("-a", ignore.stdout = FALSE)))
+    expect_no_message(
+      withCallingHandlers(
+        run_wb_cmd("-a", ignore.stdout = FALSE),
+        message = function(m) {
+          if (grepl(using_msg, conditionMessage(m))) { invokeRestart("muffleMessage") }
+        }
+      )
+    )
 
     # Not if the path was set by the user.
     rm(list = "told", envir = ciftiTools:::.wb_found)
     options(ciftiTools_wb_path = mock1$wb_cmd)
-    expect_no_message(capture.output(run_wb_cmd("-a", ignore.stdout = FALSE)))
+    expect_no_message(
+      withCallingHandlers(
+        run_wb_cmd("-a", ignore.stdout = FALSE),
+        message = function(m) {
+          if (grepl(using_msg, conditionMessage(m))) { invokeRestart("muffleMessage") }
+        }
+      )
+    )
   })
 })
 

@@ -306,7 +306,7 @@ match_exactly <- function(
 #' 
 ciftiTools_msg <- function(msg){
   if (!ciftiTools.getOption("suppress_msgs")) { 
-    cat(msg); cat("\n") 
+    message(msg)
   }
   invisible(NULL)
 }

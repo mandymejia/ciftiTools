@@ -177,11 +177,11 @@ remap_cifti <- function(
 
     # Drop the surfaces, if any. 
     if (!is.null(x$surf$cortex_left)) {
-      if (verbose) { cat("Removing left cortex surface from `x`.\n") }
+      if (verbose) { message("Removing left cortex surface from `x`.") }
       x <- remove_xifti(x, "surf_left")
     }
     if (!is.null(x$surf$cortex_right)) {
-      if (verbose) { cat("Removing right cortex surface from `x`.\n") }
+      if (verbose) { message("Removing right cortex surface from `x`.") }
       x <- remove_xifti(x, "surf_right")
     }
 
@@ -259,7 +259,7 @@ remap_cifti <- function(
 
   # Separate the CIFTI ---------------------------------------------------------
 
-  if (verbose) { cat("Separating CIFTI file.\n") }
+  if (verbose) { message("Separating CIFTI file.") }
 
   to_cif <- separate_cifti_wrapper(
     cifti_fname=cifti_original_fname,
@@ -268,7 +268,7 @@ remap_cifti <- function(
   )
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 
@@ -295,7 +295,7 @@ remap_cifti <- function(
 
   # Do not resample the subcortical data.
   to_resample <- to_cif[!grepl("subcort", names(to_cif))]
-  if (verbose) { cat("Resampling CIFTI file.\n") }
+  if (verbose) { message("Resampling CIFTI file.") }
 
   # Do resample_cifti_components.
   remap_result <- remap_cifti_wrapper(
@@ -316,14 +316,14 @@ remap_cifti <- function(
   to_cif[names(to_cif) %in% names(remap_result)] <- remap_result[names(to_cif)[names(to_cif) %in% names(remap_result)]]
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 
   # Put together ---------------------------------------------------------------
 
   # Create target CIFTI dense timeseries.
-  if (verbose) cat("Merging components into a CIFTI file... \n")
+  if (verbose) message("Merging components into a CIFTI file...")
   to_cif <- to_cif[names(to_cif) != "ROIsubcortVol"]
   wcfs_kwargs <- c(list(cifti_fname=cifti_target_fname), as.list(to_cif))
   # Keep the time metadata, which is used for dtseries files.
@@ -335,7 +335,7 @@ remap_cifti <- function(
   do.call(write_cifti_from_separate, wcfs_kwargs)
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 

@@ -270,7 +270,7 @@ resample_cifti <- function(
 
   # Separate the CIFTI ---------------------------------------------------------
 
-  if (verbose) { cat("Separating CIFTI file.\n") }
+  if (verbose) { message("Separating CIFTI file.") }
 
   to_cif <- separate_cifti_wrapper(
     cifti_fname=cifti_original_fname,
@@ -279,7 +279,7 @@ resample_cifti <- function(
   )
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 
@@ -306,7 +306,7 @@ resample_cifti <- function(
 
   # Do not resample the subcortical data.
   to_resample <- to_cif[!grepl("subcort", names(to_cif))]
-  if (verbose) { cat("Resampling CIFTI file.\n") }
+  if (verbose) { message("Resampling CIFTI file.") }
 
   # Do resample_cifti_components.
   resamp_result <- resample_cifti_wrapper(
@@ -344,14 +344,14 @@ resample_cifti <- function(
   }
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 
   # Put together ---------------------------------------------------------------
 
   # Create target CIFTI dense timeseries.
-  if (verbose) cat("Merging components into a CIFTI file... \n")
+  if (verbose) message("Merging components into a CIFTI file...")
   to_cif <- to_cif[names(to_cif) != "ROIsubcortVol"]
   wcfs_kwargs <- c(list(cifti_fname=cifti_target_fname), as.list(to_cif))
   # Keep the time metadata, which is used for dtseries files.
@@ -363,7 +363,7 @@ resample_cifti <- function(
   do.call(write_cifti_from_separate, wcfs_kwargs)
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 

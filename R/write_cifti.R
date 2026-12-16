@@ -115,7 +115,7 @@ write_cifti <- function(
     dir.create(tdir)
     on.exit(unlink(tdir, recursive=TRUE), add=TRUE)
     sep_fnames <- write_xifti2(xifti=xifti, write_dir=tdir, verbose=verbose)
-    if (verbose) { cat("Creating CIFTI file from separated components.\n") }
+    if (verbose) { message("Creating CIFTI file from separated components.") }
     wcfs_kwargs <- list(
       cifti_fname=cifti_fname,
       timestep = xifti$meta$cifti$time_step,
@@ -158,7 +158,7 @@ write_cifti <- function(
   do_left_surf <- !is.null(surfL_fname) && !is.null(xifti$surf$cortex_left)
   do_right_surf <- !is.null(surfR_fname) && !is.null(xifti$surf$cortex_right)
   if (do_left_surf || do_right_surf) {
-    if (verbose) { cat("Writing surface geometry GIFTI(s).\n") }
+    if (verbose) { message("Writing surface geometry GIFTI(s).") }
 
     if (do_left_surf) {
       write_surf_gifti(xifti$surf$cortex_left, surfL_fname, "left")

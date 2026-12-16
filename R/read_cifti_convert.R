@@ -42,7 +42,7 @@ read_cifti_convert <- function(
   # Read files. ----------------------------------------------------------------
   # ----------------------------------------------------------------------------
   if (verbose) { exec_time <- Sys.time() }
-  if (verbose) { cat("Reading CIFTI file.\n") }
+  if (verbose) { message("Reading CIFTI file.") }
 
   # Read the CIFTI info.
   cifti_info <- info_cifti_and_rows(cifti_fname)
@@ -131,7 +131,7 @@ read_cifti_convert <- function(
 
   # Read surfaces.
   if (!is.null(surfL_fname) | !is.null(surfR_fname)) { 
-    if(verbose) { cat("...and surface(s).\n") }
+    if(verbose) { message("...and surface(s).") }
   }
   if (!is.null(surfL_fname)) { xifti <- add_surf(xifti, surfL=surfL_fname) }
   if (!is.null(surfR_fname)) { xifti <- add_surf(xifti, surfR=surfR_fname) }
@@ -140,7 +140,7 @@ read_cifti_convert <- function(
   if (!is.xifti(xifti)) { stop("The \"xifti\" object was invalid.") }
 
   if (verbose) {
-    print(Sys.time() - exec_time)
+    message("Time difference of ", format(Sys.time() - exec_time))
     exec_time <- Sys.time()
   }
 
