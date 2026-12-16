@@ -35,7 +35,7 @@ test_that("view_xifti_surface does not return the name of a legend it did not wr
   skip_if_not_installed("png")
   viz2_mock_surf_png()
   d <- tempfile("viz_"); dir.create(d)
-  on.exit(unlink(d, recursive = TRUE))
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
   # More than 200 labels: the color legend is skipped.
   xii <- load_parc("Schaefer_400")
   expect_warning(
@@ -66,7 +66,7 @@ test_that("view_xifti_surface passes on its arguments if there is no `xifti`", {
   skip_if_not_installed("png")
   scenes <- viz2_mock_surf_png()
   d <- tempfile("viz_"); dir.create(d)
-  on.exit(unlink(d, recursive = TRUE))
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
   out <- view_xifti_surface(
     surfL = load_surf("left"), NA_color = "red", shadows = .5,
     fname = file.path(d, "surf.png"), hemisphere = "left", view = "lateral"
