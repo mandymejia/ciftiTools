@@ -1,11 +1,5 @@
 # Regression tests for the I/O fixes from the package audit.
 
-check_wb <- function() {
-  if (is.null(ciftiTools.getOption("wb_path"))) {
-    skip("Connectome Workbench is not available.")
-  }
-}
-
 test_that("resample_cifti_from_template handles single-hemisphere CIFTI files", {
   check_wb()
   tdir <- tempfile(); dir.create(tdir); on.exit(unlink(tdir, recursive = TRUE))

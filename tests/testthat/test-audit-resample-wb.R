@@ -1,9 +1,3 @@
-check_wb <- function() {
-  if (is.null(ciftiTools.getOption("wb_path"))) {
-    skip("Connectome Workbench is not available.")
-  }
-}
-
 test_that("resample_cifti_components generates each sphere resolution once", {
   check_wb()
   fnames <- ciftiTools.files()

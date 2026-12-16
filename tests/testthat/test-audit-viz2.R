@@ -1,11 +1,5 @@
 # More regression tests for the visualization functions.
 
-check_wb <- function() {
-  if (is.null(ciftiTools.getOption("wb_path"))) {
-    skip("Connectome Workbench is not available.")
-  }
-}
-
 # A small subcortical `xifti` on the grid of the MNI structural image, with
 # data from -1 to 1.
 viz2_sub_xifti <- function(ncol = 1) {

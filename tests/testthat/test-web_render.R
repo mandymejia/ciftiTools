@@ -3,12 +3,6 @@
 # Each test uses with_web_render() below to force the backend on regardless
 # of host platform, so these run anywhere with Connectome Workbench.
 
-check_wb <- function() {
-  if (is.null(ciftiTools.getOption("wb_path"))) {
-    skip("Connectome Workbench is not available.")
-  }
-}
-
 # Force web-render on regardless of host platform, restore on exit.
 # Also opens a null pdf() device so the categorical legend's print(cleg) call
 # (base R graphics from view_xifti_surface) doesn't spawn an Rplots.pdf.

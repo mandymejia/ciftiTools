@@ -1,11 +1,5 @@
 # Regression tests for I/O fixes which require the Connectome Workbench.
 
-check_wb <- function() {
-  if (is.null(ciftiTools.getOption("wb_path"))) {
-    skip("Connectome Workbench is not available.")
-  }
-}
-
 test_that("write_subcort_nifti accepts numeric subcortical labels", {
   check_wb()
   x <- read_cifti(

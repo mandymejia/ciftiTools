@@ -1,11 +1,5 @@
 # Regression tests for the visualization functions.
 
-check_wb <- function() {
-  if (is.null(ciftiTools.getOption("wb_path"))) {
-    skip("Connectome Workbench is not available.")
-  }
-}
-
 # A small subcortical `xifti` on the grid of the MNI structural image. `vals`
 # are the values of the voxels in the large (left) and small (right) blob.
 viz_sub_xifti <- function(vals = NULL, ncol = 1) {
