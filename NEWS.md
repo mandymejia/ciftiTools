@@ -1,25 +1,42 @@
 # 22.0
 
-* `write_subcort_nifti` patch for 4D inputs
-* `view_xifti_surface` patch for `isTRUE(together)`
-* README updated with new XQuartz / Tahoe info
-* Continuous Integration fix
-* `view_xifti_volume`: the documentation states the assumed orientation of the subcortical data without relying on an ambiguous three-letter code, and explains how sagittal `slices` are numbered
-* `impute_xifti`: Add `subcortical_merged`, to not impute across the subcortical structure boundaries if `FALSE`
-* `merge_xifti`: the `xifti_list` argument is renamed to `xii_list`, as in `combine_xifti`. `xifti_list` still works, with a deprecation warning.
-* `apply_parc`: the `mwall_value` argument is renamed to `mwall_values`. It must still be a single value (the value to fill the medial wall with), which is now checked. `mwall_value` still works, with a deprecation warning.
-* `select_xifti`: for a dtseries, update `time_start` and `time_step` to match the selected columns. If the selection is not evenly spaced and increasing, they are removed with a message.
-* `read_cifti`: for a dtseries, `idx` updates `time_start` and `time_step` in the same way as `select_xifti`.
-* Find the Connectome Workbench automatically if the "wb_path" option is not set: with the `CIFTITOOLS_WB_PATH` (or `CARET7DIR`) environment variable, then on the `PATH`, then in the default install locations. See `help(ciftiTools.setOption)`
-* `get_wb_cmd_path` (and so `ciftiTools.setOption("wb_path", ...)`): only look within the given path, rather than also in "~/Applications"
-* `merge_kwargs` (internal): return the merged list visibly, name the kwargs in disagreement, and keep entries without names
-* `vox_locations` (internal): always return a matrix of coordinates, including for one voxel or no voxels
-* `pad_vol` and `uncrop_vol` (internal): support 4D arrays and check `padding`
-* `crop_vol` (internal): fix dropped dimensions and slices wrongly counted as empty; support 4D arrays
-* `write_cifti`, `separate_cifti`, `resample_cifti`: keep the Keys and data values of dlabel data whose label table has a label other than "???" at Key 0 (the Workbench used to shift them all up by one)
-* `convert_to_dlabel`: the default Keys are now 1 to N instead of 0 to N-1, since Key 0 is reserved for "???" (a level named "???" gets Key 0; `levels` are used as they are)
-* `view_xifti_surface`, `view_xifti_volume`: when the plot is written to a file and the legend is neither embedded nor saved (`legend_fname=FALSE`), the legend is no longer drawn on the default graphics device (which made a "Rplots.pdf" in scripts).
-* `view_xifti_surface`, `view_xifti_volume`, `view_comp`: no longer close the graphics devices which the user has open. They only close the devices they opened to write files (also if there is an error), and the device which was active stays active.
+This version follows a full audit of the package: many bug fixes, with regression tests, and corrected documentation.
+
+## New features
+
+* The Connectome Workbench is found automatically if the "wb_path" option is not set: from the `CIFTITOOLS_WB_PATH` (or `CARET7DIR`) environment variable, then the `PATH`, then the default install locations. An explicitly set option always takes precedence. See `help(ciftiTools.setOption)`.
+* `impute_xifti`: new argument `subcortical_merged`. If `FALSE`, values are not imputed across subcortical structure boundaries. The default, `TRUE`, is the previous behavior.
+* `select_xifti` and `read_cifti(idx=)`: for a dtseries, `time_start` and `time_step` are updated to match the selected columns. They are removed, with a message, if the selection is not evenly spaced and increasing.
+* `view_xifti_surface`: draw the embedded color bar for qualitative data; the values of a `colors` data.frame are used as the color limits.
+* The vignettes cover more of the package: the medial wall and subcortex, `write_xifti2`/`read_xifti2`, converting to dlabel, imputation, `surf_area`, and `parc_vals_to_xifti`.
+
+## Changes to existing behavior
+
+* `convert_to_dlabel`: the default Keys are now 1 to N instead of 0 to N-1, because the Connectome Workbench reserves Key 0 for "???". (A level named "???" gets Key 0, and `levels` are used as given.)
+* `write_cifti`, `separate_cifti`, and `resample_cifti` keep the Keys and data values of dlabel data which has a label other than "???" at Key 0. The Workbench used to shift them all up by one.
+* `merge_xifti`: `xifti_list` is renamed to `xii_list`, as in `combine_xifti`. `apply_parc`: `mwall_value` is renamed to `mwall_values`, and must be a single value. The old names still work, with a deprecation warning.
+* Progress updates are printed with `message` rather than `cat`, so they can be suppressed with `suppressMessages`.
+* The plotting functions no longer close the graphics devices which the user has open. When a plot is written to a file and the legend is neither embedded nor saved (`legend_fname=FALSE`), the legend is no longer drawn on the default graphics device.
+* `view_comp`: when writing a file with both a legend and a title, the height added for the title is relative to the height of the plots only, so the file is slightly shorter. PDF files are sized in inches.
+* `resample_cifti`, `remap_cifti`, and `smooth_cifti` with a `"xifti"` input use a temporary directory which is deleted afterward, rather than leaving intermediate files in `tempdir()`.
+* `transform_xifti` stops if the two inputs have different subcortical masks. `write_cifti` stops if non-label data is written to a ".dlabel.nii" file. `write_xifti2` warns if a medial wall exists but the ROI is not written.
+* `ciftiTools.setOption("wb_path", ...)` only looks within the given path, rather than also in "~/Applications".
+* `mask_with_boundary_surf` and `radial_order_surf` (internal, unused) are removed.
+
+## Bug fixes
+
+* Reading and writing: honor `SeriesExponent`; keep the time start, step, and unit of a dtseries when writing, resampling, and remapping; label Keys are not written in scientific notation; integers too large for INT32 are written as floats; faces of a GIFTI surface whose first vertex is unused; numeric `subcortLabs` and 4D inputs in `write_subcort_nifti`; a "gifti" input to `write_metric_gifti` keeps its hemisphere; `separate_cifti` no longer overwrites a CIFTI file without an extension; data rows are matched to brain structures by their offset in the file.
+* Resampling and smoothing: surfaces are returned when provided as files; an existing resampled surface is overwritten; single-hemisphere input to `resample_cifti_from_template`; dlabel input to `smooth_cifti`; `smooth_xifti` keeps the input surfaces, and handles a medial wall mask in one hemisphere only. Resampling is also faster, because the spheres are made once per call. All intermediate files have unique names, so concurrent calls do not collide.
+* `"xifti"` manipulation: fixes to `combine_xifti`, `merge_xifti`, `apply_xifti`, `newdata_xifti`, `transform_xifti`, `convert_to_dlabel`, `convert_to_dscalar`, `remove_xifti`, `set_names_xifti`, `move_from_mwall`, `is.xifti`, `is.surf`, `infer_resolution`, and `make_xifti` (which now also says how the left and right cortex label tables differ).
+* Imputation, parcellations, and surfaces: fixes to `impute_xifti` (layers in the subcortex, missing or singular Laplacian systems, metadata), `parc_add_subcortex`, `parc_mean_mat`, `apply_parc`, `parc_borders`, and to dilating and measuring distance from a mask with isolated vertices; `mask_surf` and `surf_area` are faster.
+* Plotting: color mode and limits for sparse, constant, or all-`NA` data; dlabel colors with arbitrary Keys; legends and color bars (file names, backgrounds, more than 200 labels, qualitative data in the volume view); `view_xifti` passes arguments on to the correct function; PDF output of several columns; infinite values and unsorted or unevenly spaced palettes in the color functions; `view=NULL`; `isTRUE(together)`; borders.
+* Errors from the Connectome Workbench are reported instead of being ignored.
+
+## Documentation and tests
+
+* Many corrections to the function documentation, including the orientation assumed by `view_xifti_volume`, default file names, and return values.
+* README updated with new XQuartz / Tahoe info. Vignette and README corrections.
+* Many new regression tests. Tests which need the Connectome Workbench are skipped if it is not found. Continuous Integration fix.
 
 # 21.0
 
