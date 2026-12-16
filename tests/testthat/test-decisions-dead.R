@@ -1,6 +1,5 @@
 # Tests for internal functions which are not (yet) used or exported:
-# `crop_vol`, `uncrop_vol`, `vox_locations`, `merge_kwargs`, and
-# `mask_with_boundary_surf`.
+# `crop_vol`, `uncrop_vol`, `vox_locations`, and `merge_kwargs`.
 
 test_that("crop_vol crops to the bounding box of the non-empty voxels", {
   x <- array(0, dim=c(5, 6, 7))

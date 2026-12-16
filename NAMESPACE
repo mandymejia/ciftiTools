@@ -161,8 +161,6 @@ importFrom(oro.nifti,
   readNIfTI
 )
 importFrom(stats,
-  cmdscale,
-  dist,
   median,
   quantile
 )
