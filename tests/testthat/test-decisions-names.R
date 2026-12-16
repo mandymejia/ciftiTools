@@ -68,3 +68,108 @@ test_that("apply_parc uses `mwall_values`, and `mwall_value` is deprecated", {
     suppressWarnings(apply_parc(x, parc, mwall_value = c(0, 1))), "single value"
   )
 })
+
+names_dtseries <- function(nT=10, time_start=3, time_step=0.5) {
+  convert_xifti(
+    names_xii(nT), "dtseries", time_start=time_start, time_step=time_step
+  )
+}
+
+test_that("select_xifti updates the time metadata of a dtseries", {
+  x <- names_dtseries()
+  time_of <- function(xii) {
+    xii$meta$cifti$time_start +
+      xii$meta$cifti$time_step * (seq(ncol(xii)) - 1)
+  }
+  times <- time_of(x)
+
+  # The first columns: nothing changes.
+  y <- select_xifti(x, 1:4)
+  expect_equal(y$meta$cifti$time_start, 3)
+  expect_equal(y$meta$cifti$time_step, 0.5)
+
+  # Contiguous columns which do not start at the first.
+  expect_silent(y <- select_xifti(x, 4:8))
+  expect_equal(y$meta$cifti$time_start, 4.5)
+  expect_equal(y$meta$cifti$time_step, 0.5)
+  expect_equal(time_of(y), times[4:8])
+  expect_equal(as.matrix(y), as.matrix(x)[, 4:8])
+  expect_equal(y$meta$cifti$intent, 3002)
+  expect_equal(y$meta$cifti$misc$select, 4:8)
+
+  # A single column.
+  y <- select_xifti(x, 6)
+  expect_equal(y$meta$cifti$time_start, times[6])
+  expect_equal(y$meta$cifti$time_step, 0.5)
+
+  # Evenly spaced columns: the step changes too.
+  expect_silent(y <- select_xifti(x, seq(3, 9, 2)))
+  expect_equal(y$meta$cifti$time_step, 1)
+  expect_equal(time_of(y), times[seq(3, 9, 2)])
+  y <- select_xifti(x, seq(1, 10, 3))
+  expect_equal(time_of(y), times[seq(1, 10, 3)])
+
+  # Selecting twice is the same as selecting once.
+  y <- select_xifti(select_xifti(x, seq(2, 10, 2)), 2:4)
+  expect_equal(time_of(y), times[c(4, 6, 8)])
+  expect_true(is.xifti(y))
+})
+
+test_that("select_xifti drops the time metadata of an irregular selection", {
+  x <- names_dtseries()
+  for (idx in list(c(1, 2, 4), 5:1, c(2, 2, 2), c(1, 1), c(1:10, 1:10))) {
+    expect_message(
+      y <- select_xifti(x, idx),
+      "not a regular time series"
+    )
+    # Still a valid dtseries, but without the start and the step.
+    expect_true(is.xifti(y))
+    expect_equal(y$meta$cifti$intent, 3002)
+    expect_null(y$meta$cifti$time_start)
+    expect_null(y$meta$cifti$time_step)
+    expect_equal(y$meta$cifti$time_unit, "second")
+    expect_equal(as.matrix(y), as.matrix(x)[, idx])
+    # Nothing more to drop.
+    expect_silent(select_xifti(y, c(2, 1)))
+  }
+})
+
+test_that("select_xifti handles a dtseries with only one time field", {
+  x <- names_dtseries()
+  x$meta$cifti["time_start"] <- list(NULL)
+  # The first columns, in order: nothing to change.
+  expect_silent(y <- select_xifti(x, 1:3))
+  expect_equal(y$meta$cifti$time_step, 0.5)
+  # Otherwise the times cannot be worked out; the message says why.
+  expect_message(y <- select_xifti(x, 2:4), "Only one of `time_start`")
+  expect_null(y$meta$cifti$time_start)
+  expect_null(y$meta$cifti$time_step)
+  expect_true(is.xifti(y))
+  expect_message(select_xifti(x, c(3, 1)), "not a regular time series")
+})
+
+test_that("select_xifti leaves other intents alone", {
+  x <- names_xii(4)
+  expect_silent(y <- select_xifti(x, c(3, 1)))
+  expect_null(y$meta$cifti$time_start)
+  ds <- convert_xifti(x, "dscalar")
+  expect_silent(y <- select_xifti(ds, c(3, 1)))
+  expect_equal(y$meta$cifti$names, ds$meta$cifti$names[c(3, 1)])
+  expect_false("time_start" %in% names(y$meta$cifti))
+})
+
+test_that("newdata_xifti keeps the time metadata for a new number of columns", {
+  x <- names_dtseries()
+  # (`newdata_xifti` has an unrelated message about `names`.)
+  expect_no_message(
+    y <- newdata_xifti(x, matrix(0, nrow(x), 3)),
+    message = "not a regular time series"
+  )
+  expect_equal(dim(y), c(nrow(x), 3))
+  expect_equal(y$meta$cifti$time_start, 3)
+  expect_equal(y$meta$cifti$time_step, 0.5)
+  # No time metadata fields are added to a `xifti` without them.
+  x <- names_xii(4)
+  y <- newdata_xifti(x, matrix(0, nrow(x), 2))
+  expect_false(any(c("time_start", "time_step") %in% names(y$meta$cifti)))
+})

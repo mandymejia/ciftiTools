@@ -8,6 +8,7 @@
 * `impute_xifti`: Add `subcortical_merged`, to not impute across the subcortical structure boundaries if `FALSE`
 * `merge_xifti`: the `xifti_list` argument is renamed to `xii_list`, as in `combine_xifti`. `xifti_list` still works, with a deprecation warning.
 * `apply_parc`: the `mwall_value` argument is renamed to `mwall_values`. It must still be a single value (the value to fill the medial wall with), which is now checked. `mwall_value` still works, with a deprecation warning.
+* `select_xifti`: for a dtseries, update `time_start` and `time_step` to match the selected columns. If the selection is not evenly spaced and increasing, they are removed with a message.
 
 # 21.0
 

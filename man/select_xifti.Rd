@@ -25,6 +25,19 @@ reorder the columns.
 \details{
 Note: for selecting brainstructures to keep, use \code{\link{remove_xifti}}
 instead.
+
+For a dtseries \code{"xifti"} with \code{time_start} and \code{time_step}
+metadata, the time metadata is updated to match the selected columns. If
+\code{idx} is an evenly spaced, increasing sequence (or a single index),
+\code{time_start} becomes the time of the first selected column, and
+\code{time_step} is multiplied by the spacing of \code{idx}: e.g.
+\code{idx=seq(3, 9, 2)} adds two steps to \code{time_start} and doubles
+\code{time_step}. Otherwise (unevenly spaced, reordered or repeated
+columns), the result is not a regular time series, so \code{time_start}
+and \code{time_step} are removed from the metadata, with a message. The
+result is still a dtseries: if written to a CIFTI file, the Connectome
+Workbench defaults will be used (start at zero, with a step of one). Use
+\code{\link{convert_xifti}} to obtain a dscalar instead.
 }
 \seealso{
 Other manipulating xifti:

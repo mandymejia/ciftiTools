@@ -69,7 +69,13 @@ newdata_xifti <- function(xifti, newdata, newnames=NULL, subcortex_by_bs=FALSE) 
 
     # Different number of columns.
     } else if (xifti_dim[1] == newdata_dim[1]) {
+      # The new columns are not a selection of the old ones, so keep the
+      #   time metadata of a dtseries as it is.
+      time_meta <- xifti$meta$cifti[c("time_start", "time_step")]
+      time_meta <- time_meta[!vapply(time_meta, is.null, FALSE)]
+      xifti$meta$cifti[names(time_meta)] <- list(NULL)
       xifti <- select_xifti(xifti, rep(1, newdata_dim[2]), add_meta=NULL)
+      xifti$meta$cifti[names(time_meta)] <- time_meta
       same_columns <- FALSE
       if (!is.null(xifti$meta$cifti$intent) && xifti$meta$cifti$intent == 3007) {
         warning("Mismatch # columns: converting to `dscalar`.\n")
