@@ -17,6 +17,7 @@
 * `pad_vol` and `uncrop_vol` (internal): support 4D arrays and check `padding`
 * `crop_vol` (internal): fix dropped dimensions and slices wrongly counted as empty; support 4D arrays
 * `write_cifti`, `separate_cifti`, `resample_cifti`: keep the Keys and data values of dlabel data whose label table has a label other than "???" at Key 0 (the Workbench used to shift them all up by one)
+* `convert_to_dlabel`: the default Keys are now 1 to N instead of 0 to N-1, since Key 0 is reserved for "???" (a level named "???" gets Key 0; `levels` are used as they are)
 
 # 21.0
 

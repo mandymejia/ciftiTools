@@ -113,7 +113,7 @@ test_that("Miscellaneous functions are working", {
       cii_l <- convert_to_dlabel(cii, return_conversion_table = TRUE)
       cii_l <- convert_to_dlabel(
         cii_l$xifti,
-        levels_old=c(0, 4, 3, 2, 1),
+        levels_old=c(1, 5, 4, 3, 2),
         levels = c(99, 1, 1, 1, 1),
         labels=c("a", "w", "x", "y", "z"),
         return_conversion_table = TRUE

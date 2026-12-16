@@ -410,7 +410,7 @@ test_that("convert_to_dlabel maps values and keeps NA and NaN", {
   )
   for (lv in list(NULL, c(1.5, 2, 3))) {
     out <- c(convert_to_dlabel(z, levels_old = lv)$data$cortex_left)
-    expect_equal(out[c(1, 2, 3, 6)], c(0, 1, 2, 1))
+    expect_equal(out[c(1, 2, 3, 6)], c(1, 2, 3, 2))
     expect_true(is.nan(out[4]))
     expect_true(is.na(out[5]) && !is.nan(out[5]))
   }
@@ -419,7 +419,9 @@ test_that("convert_to_dlabel maps values and keeps NA and NaN", {
   expect_error(convert_to_dlabel(z, levels_old = c(1.5, 2)), "not in `levels_old`: 3")
 
   # Re-level an existing dlabel with an extra, unused level.
-  dl <- convert_to_dlabel(z)
+  dl <- convert_to_dlabel(
+    z, levels_old = c(1.5, 2, 3), levels = c(0, 1, 2), labels = c("1.5", "2", "3")
+  )
   out <- convert_to_dlabel(dl, levels_old = c(0, 1, 2, 3), levels = c(0, 1, 2, 3))
   expect_equal(rownames(out$meta$cifti$labels[[1]]), c("1.5", "2", "3", "3.1"))
 })
@@ -562,7 +564,7 @@ test_that("move_from_mwall only adds a label when needed", {
   ))
   out <- move_from_mwall(xl)
   expect_equal(nrow(out$meta$cifti$labels[[1]]), 3)
-  expect_equal(c(out$data$cortex_left), c(0, 1, NA, 1, 0))
+  expect_equal(c(out$data$cortex_left), c(1, 2, NA, 2, 1))
   expect_error(move_from_mwall(xl, value = 5, name = "1"), "already a label named")
 
   # No medial wall vertices.
