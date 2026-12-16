@@ -24,6 +24,23 @@
 #'  \code{"-cifti-create-dense-scalar"}, or \code{"-cifti-create-label"} Workbench
 #'  command, depending on the input.
 #'
+#' @section Label keys:
+#' The Connectome Workbench reserves the Key 0 of a label table for the
+#'  unlabeled label, named "???". If a different label has the Key 0 in the
+#'  label table of a dlabel \code{"xifti"}, the Workbench moves every label to
+#'  a new Key when it creates the CIFTI file (and changes the data values to
+#'  match), so \code{write_cifti} changes the Keys and data values back
+#'  afterward with the \code{"-cifti-label-modify-keys"} Workbench command. The
+#'  file which is written has the same data values and the same label table
+#'  (Keys, names and colors) as the \code{"xifti"}, with no "???" label unless
+#'  the \code{"xifti"} has one. (Before version 22.0 the file had "???" at Key 0
+#'  and usually every other Key and every data value was one greater than in
+#'  the \code{"xifti"}.)
+#'
+#'  Colors are saved with six decimal places. If the label table has "???" at
+#'  Key 0, or has no label with Key 0, the Workbench does not move any label.
+#'  In the latter case it adds "???" at Key 0 to the label table.
+#'
 write_cifti <- function(
   xifti, cifti_fname, surfL_fname=NULL, surfR_fname=NULL, verbose=TRUE) {
   
@@ -122,6 +139,16 @@ write_cifti <- function(
       wcfs_kwargs$subcortVol_fname <- sep_fnames["subcortVol"]
       if ("subcortLabs" %in% names(sep_fnames)) {
         wcfs_kwargs$subcortLabs_fname <- sep_fnames["subcortLabs"]
+      }
+    }
+    # If a label other than "???" has the key 0, the "???" label which the
+    #   Workbench adds is not used by the data: keep it out of the label table.
+    if (extn_cifti=="dlabel.nii" && length(xifti$meta$cifti$labels) > 0) {
+      label_table <- xifti$meta$cifti$labels[[1]]
+      wcfs_kwargs$unlabeled_key <- if ("???" %in% rownames(label_table)) {
+        label_table$Key[rownames(label_table) == "???"][1]
+      } else {
+        NA
       }
     }
     do.call(write_cifti_from_separate, wcfs_kwargs)

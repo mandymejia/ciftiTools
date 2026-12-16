@@ -16,6 +16,7 @@
 * `vox_locations` (internal): always return a matrix of coordinates, including for one voxel or no voxels
 * `pad_vol` and `uncrop_vol` (internal): support 4D arrays and check `padding`
 * `crop_vol` (internal): fix dropped dimensions and slices wrongly counted as empty; support 4D arrays
+* `write_cifti`, `separate_cifti`, `resample_cifti`: keep the Keys and data values of dlabel data whose label table has a label other than "???" at Key 0 (the Workbench used to shift them all up by one)
 
 # 21.0
 

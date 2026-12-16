@@ -320,6 +320,17 @@ separate_cifti_files <- function(
 #' @section Connectome Workbench:
 #' This function interfaces with the \code{"-cifti-separate"} Workbench command.
 #'
+#' @section Label keys:
+#' The Connectome Workbench reserves the Key 0 of the label table of a label
+#'  GIFTI for the unlabeled label, named "???". If a different label has the
+#'  Key 0 in a dlabel CIFTI, the Workbench moves the labels to new Keys in the
+#'  separated label GIFTIs, so \code{separate_cifti} changes the Keys and data
+#'  values back afterward with the \code{"-label-modify-keys"} Workbench
+#'  command. The label GIFTIs then have the same Keys as the CIFTI, with "???"
+#'  at an unused Key. This is not done if the columns of the CIFTI have label
+#'  tables which conflict (the same Key for different labels, or different
+#'  Keys for the same label), since a GIFTI only has one label table.
+#'
 separate_cifti <- function(cifti_fname,
   brainstructures="existing",
   cortexL_fname=NULL, cortexR_fname=NULL,
@@ -450,8 +461,21 @@ separate_cifti_internal <- function(cifti_fname,
     cmd <- paste(cmd, '-label', sys_path(sep_fnames["subcortLabs"]))
   }
 
+  # The Workbench reserves the key 0 for the "???" label in the label GIFTIs.
+  #   If another label has this key in the CIFTI, the keys and data values are
+  #   changed: change them back. (The volume is not affected.) The Workbench
+  #   prints a message for each key it changes, so hide these.
+  restore_keys <- what == "label" &&
+    !is.null(label_keys_to_restore(cifti_info$cifti$labels))
+
   # Run it.
-  run_wb_cmd(cmd)
+  run_wb_cmd(cmd, ignore.stderr=if (restore_keys) { TRUE } else { NULL })
+
+  if (restore_keys) {
+    for (cortex_fname in sep_fnames[c("cortexL", "cortexR")[do[c("left", "right")]]]) {
+      restore_gifti_label_keys(cortex_fname, cifti_info$cifti$labels)
+    }
+  }
 
   invisible(sep_fnames)
 }

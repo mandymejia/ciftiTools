@@ -135,6 +135,19 @@ medial wall vertices cannot be distinguished from one another within
 This function interfaces with the \code{"-cifti-separate"} Workbench command.
 }
 
+\section{Label keys}{
+
+The Connectome Workbench reserves the Key 0 of the label table of a label
+GIFTI for the unlabeled label, named "???". If a different label has the
+Key 0 in a dlabel CIFTI, the Workbench moves the labels to new Keys in the
+separated label GIFTIs, so \code{separate_cifti} changes the Keys and data
+values back afterward with the \code{"-label-modify-keys"} Workbench
+command. The label GIFTIs then have the same Keys as the CIFTI, with "???"
+at an unused Key. This is not done if the columns of the CIFTI have label
+tables which conflict (the same Key for different labels, or different
+Keys for the same label), since a GIFTI only has one label table.
+}
+
 \seealso{
 Other writing:
 \code{\link[=write_cifti]{write_cifti()}},

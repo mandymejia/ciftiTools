@@ -15,7 +15,8 @@ write_cifti_from_separate(
   timestep = NULL,
   timestart = NULL,
   names = NULL,
-  timeunit = NULL
+  timeunit = NULL,
+  unlabeled_key = NULL
 )
 }
 \arguments{
@@ -47,6 +48,14 @@ this is starting time. If \code{NULL}, use the Connectome Workbench default
 this is the unit of \code{timestep} and \code{timestart}: \code{"second"},
 \code{"hertz"}, \code{"meter"}, or \code{"radian"}. If \code{NULL}, use
 the Connectome Workbench default (second).}
+
+\item{unlabeled_key}{For "dlabel.nii" files where a label other than "???"
+has the key 0. The Workbench reserves the key 0 for "???" when it creates
+the CIFTI, so the label keys and data values are changed back afterward to
+what they are in the component files, which requires moving "???". This is
+the key to move it to. If \code{NULL} (default), the Workbench chooses an
+unused key. If \code{NA}, remove the "???" label where possible: only use
+this if no data location has this label.}
 }
 \value{
 The \code{cifti_fname}, invisibly

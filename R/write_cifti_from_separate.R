@@ -25,6 +25,13 @@
 #'  this is the unit of \code{timestep} and \code{timestart}: \code{"second"},
 #'  \code{"hertz"}, \code{"meter"}, or \code{"radian"}. If \code{NULL}, use
 #'  the Connectome Workbench default (second).
+#' @param unlabeled_key For "dlabel.nii" files where a label other than "???"
+#'  has the key 0. The Workbench reserves the key 0 for "???" when it creates
+#'  the CIFTI, so the label keys and data values are changed back afterward to
+#'  what they are in the component files, which requires moving "???". This is
+#'  the key to move it to. If \code{NULL} (default), the Workbench chooses an
+#'  unused key. If \code{NA}, remove the "???" label where possible: only use
+#'  this if no data location has this label.
 #'
 #' @return The \code{cifti_fname}, invisibly
 #'
@@ -35,7 +42,8 @@ write_cifti_from_separate <- function(
   cortexL_fname=NULL, ROIcortexL_fname=NULL,
   cortexR_fname=NULL, ROIcortexR_fname=NULL,
   subcortVol_fname=NULL, subcortLabs_fname=NULL,
-  timestep=NULL, timestart=NULL, names=NULL, timeunit=NULL){
+  timestep=NULL, timestart=NULL, names=NULL, timeunit=NULL,
+  unlabeled_key=NULL){
 
   # Determine what kind of CIFTI is being written.
   # Must be one of the following after the check in `cifti_info`
@@ -96,6 +104,18 @@ write_cifti_from_separate <- function(
   #   --> all values are 0 ???
   #   WARNING about conflicting key values from activations xifti. ignore?
   run_wb_cmd(cmd, ignore.stderr=TRUE)
+
+  # The Workbench reserves the key 0 for the "???" label. If another label had
+  #   this key, the keys and data values were changed (see the second warning
+  #   above): change them back.
+  if (create_cmd == "-cifti-create-label") {
+    restore_cifti_label_keys(
+      cifti_fname,
+      gifti_fnames=c(cortexL_fname, cortexR_fname),
+      nifti_fnames=subcortVol_fname,
+      unlabeled_key=unlabeled_key
+    )
+  }
 
   # ADD BACK NAMES
   if (!is.null(names)) {

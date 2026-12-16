@@ -68,6 +68,25 @@ This function interfaces with the \code{"-cifti-create-dense-timeseries"},
 command, depending on the input.
 }
 
+\section{Label keys}{
+
+The Connectome Workbench reserves the Key 0 of a label table for the
+unlabeled label, named "???". If a different label has the Key 0 in the
+label table of a dlabel \code{"xifti"}, the Workbench moves every label to
+a new Key when it creates the CIFTI file (and changes the data values to
+match), so \code{write_cifti} changes the Keys and data values back
+afterward with the \code{"-cifti-label-modify-keys"} Workbench command. The
+file which is written has the same data values and the same label table
+(Keys, names and colors) as the \code{"xifti"}, with no "???" label unless
+the \code{"xifti"} has one. (Before version 22.0 the file had "???" at Key 0
+and usually every other Key and every data value was one greater than in
+the \code{"xifti"}.)
+
+Colors are saved with six decimal places. If the label table has "???" at
+Key 0, or has no label with Key 0, the Workbench does not move any label.
+In the latter case it adds "???" at Key 0 to the label table.
+}
+
 \seealso{
 Other common:
 \code{\link[=is.xifti]{is.xifti()}},
