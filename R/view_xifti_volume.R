@@ -192,7 +192,9 @@
 #'  saved too.
 #' @param legend_fname Save the color legend? Since the legend is the same
 #'  for each \code{idx} only one legend is written even if \code{length(idx)>1}.
-#'  This argument can be \code{NULL} to not save the legend, an exact file
+#'  This argument can be \code{NULL} or \code{FALSE} to not save the legend
+#'  (if the plot is written to a file with \code{fname} and the legend is not
+#'  embedded in it, then the legend is not drawn at all), an exact file
 #'  path, or a length-one character vector with "\[fname\]" in it, which will
 #'  name the legend based on \code{fname[1]}. For example, if \code{fname[1]}
 #'  is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"}
@@ -206,8 +208,9 @@
 #'  viewed. Only applies if the color legend is used (qualitative data).
 #' @param legend_embed Should the colorbar be embedded in the plot?
 #'  It will be positioned at the bottom. Default: \code{NULL}, which is
-#'  treated as \code{TRUE} for the color bar. If \code{FALSE}, print/save it
-#'  separately instead.
+#'  treated as \code{TRUE} for the color bar. If \code{FALSE}, print it
+#'  separately instead, or save it separately if the plot is written to a file
+#'  (see \code{legend_fname}).
 #'
 #'  Applies to the color bar (sequential or diverging data).
 #'  The color legend (qualitative data) cannot be embedded at the moment: if
@@ -1041,7 +1044,10 @@ view_xifti_volume <- function(
     print(cleg)
   } else if (!use_cleg) {
     # Make (and save) the colorbar (if applicable).
-    if (any_colors && !legend_embed) {
+    # The color bar is not drawn if the plot is written to a file, but the
+    #   legend isn't. (`fname` is a temporary file for `comp_dummy`.)
+    cbar_skip <- !isFALSE(fname) && !comp_dummy && isFALSE(legend_fname)
+    if (any_colors && !legend_embed && !cbar_skip) {
       if (!requireNamespace("fields", quietly = TRUE)) {
         stop("Package \"fields\" needed to render the color bar for `view_xifti_surface`. Please install it.", call. = FALSE)
       }

@@ -542,7 +542,9 @@ view_xifti_surface.draw_mesh <- function(
 #'  If \code{NULL} or an empty character, no title will be added.
 #' @param legend_fname Save the color legend? Since the legend is the same
 #'  for each \code{idx} only one legend is written even if \code{length(idx)>1}.
-#'  This argument can be \code{NULL} to not save the legend, an exact file
+#'  This argument can be \code{NULL} or \code{FALSE} to not save the legend
+#'  (if the plot is written to a file with \code{fname} and the legend is not
+#'  embedded in it, then the legend is not drawn at all), an exact file
 #'  path, or a length-one character vector with "\[fname\]" in it, which will
 #'  name the legend based on \code{fname[1]}. For example, if \code{fname[1]}
 #'  is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"}
@@ -558,7 +560,8 @@ view_xifti_surface.draw_mesh <- function(
 #'  It will be positioned in the bottom-left corner, in a separate subplot
 #'  with 1/5 the height of the brain cortex subplots. Default: \code{NULL},
 #'  which is treated as \code{TRUE} for the color bar. If \code{FALSE},
-#'  print/save it separately instead.
+#'  print it separately instead, or save it separately if the plot is written
+#'  to a file (see \code{legend_fname}).
 #'
 #'  Applies to the color bar (sequential or diverging data), or if
 #'  \code{"leg" \%in\% together}. Otherwise the color legend
@@ -1397,24 +1400,22 @@ view_xifti_surface <- function(
       } else {
         if (jj == 1) {
           if (use_cleg) {
-            if (isFALSE(fname) || isFALSE(legend_fname)) { print(cleg) }
-            if (!isFALSE(fname)) {
-              if (!isFALSE(legend_fname)) {
-                cleg_h_per_row <- 1/3 #inches
-                cleg_w_factor <- mean(nchar(cleg_labs)*1/4) + 3
-                ggplot2::ggsave(
-                  filename = legend_fname, plot = cleg,
-                  height = (2 + colorlegend_nrow) * cleg_h_per_row, # add 2 for title
-                  width = (legend_ncol) * cleg_h_per_row * cleg_w_factor
-                )
-              } else {
-                # [TO DO] not too sure about this
-                if (close_after_save) { dev.off() }
-              }
+            # Print the color legend, unless the plot is written to a file. Then
+            #   the legend is written to `legend_fname`, or not made at all.
+            if (isFALSE(fname)) { print(cleg) }
+            if (!isFALSE(fname) && !isFALSE(legend_fname)) {
+              cleg_h_per_row <- 1/3 #inches
+              cleg_w_factor <- mean(nchar(cleg_labs)*1/4) + 3
+              ggplot2::ggsave(
+                filename = legend_fname, plot = cleg,
+                height = (2 + colorlegend_nrow) * cleg_h_per_row, # add 2 for title
+                width = (legend_ncol) * cleg_h_per_row * cleg_w_factor
+              )
             }
 
-          # (There is no color bar if the color legend was skipped.)
-          } else if (!is.null(colorbar_kwargs)) {
+          # (There is no color bar if the color legend was skipped. And it is
+          #   not drawn if the plot is written to a file, but the legend isn't.)
+          } else if (!is.null(colorbar_kwargs) && (isFALSE(fname) || !isFALSE(legend_fname))) {
             if (!requireNamespace("fields", quietly = TRUE)) {
               stop("Package \"fields\" needed to render the color bar for `view_xifti_surface`. Please install it.", call. = FALSE)
             }

@@ -308,7 +308,9 @@ index value (\code{"idx"}).}
 
 \item{legend_fname}{Save the color legend? Since the legend is the same
 for each \code{idx} only one legend is written even if \code{length(idx)>1}.
-This argument can be \code{NULL} to not save the legend, an exact file
+This argument can be \code{NULL} or \code{FALSE} to not save the legend
+(if the plot is written to a file with \code{fname} and the legend is not
+embedded in it, then the legend is not drawn at all), an exact file
 path, or a length-one character vector with "[fname]" in it, which will
 name the legend based on \code{fname[1]}. For example, if \code{fname[1]}
 is \code{"plots/my_cifti.png"} and \code{legend_fname} is \code{"[fname]_legend"}
@@ -327,7 +329,8 @@ viewed. Only applies if the color legend is used (qualitative data).}
 It will be positioned in the bottom-left corner, in a separate subplot
 with 1/5 the height of the brain cortex subplots. Default: \code{NULL},
 which is treated as \code{TRUE} for the color bar. If \code{FALSE},
-print/save it separately instead.
+print it separately instead, or save it separately if the plot is written
+to a file (see \code{legend_fname}).
 
 Applies to the color bar (sequential or diverging data), or if
 \code{"leg" \%in\% together}. Otherwise the color legend
