@@ -935,14 +935,16 @@ view_xifti_volume <- function(
       crop_z <- seq(dim(img_overlay@.Data)[3])
     }
 
+    # `drop=FALSE`: with a single slice, `oro.nifti::overlay` needs 3D arrays
+    #   to permute the dimensions for the coronal and sagittal planes.
     if (plane=="axial") {
-      img2 <- img[crop_x,crop_y,slices]
+      img2 <- img[crop_x,crop_y,slices,drop=FALSE]
       img_overlay2 <- img_overlay[crop_x,crop_y,slices,drop=FALSE]
     } else if (plane=="coronal") {
-      img2 <- img[crop_x,slices,crop_z]
+      img2 <- img[crop_x,slices,crop_z,drop=FALSE]
       img_overlay2 <- img_overlay[crop_x,slices,crop_z,drop=FALSE]
     } else if (plane=="sagittal") {
-      img2 <- img[slices,crop_y,crop_z]
+      img2 <- img[slices,crop_y,crop_z,drop=FALSE]
       img_overlay2 <- img_overlay[slices,crop_y,crop_z,drop=FALSE]
     } else { stop() }
 

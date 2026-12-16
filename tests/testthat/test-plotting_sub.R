@@ -12,7 +12,7 @@ test_that("plot_xifti_volume and related functions are working", {
   x <- convert_xifti(cii, "dlabel")
   #testthat::expect_warning(view_xifti_volume(x, slices=seq(12), plane="sag"))
   view_xifti_volume(x, slices=seq(12), plane="sag")
-  # view_xifti_volume(cii, plane="sag", slices=20) fails???
+  view_xifti_volume(cii, plane="sag", slices=20)
   plot(cii, plane="sag", color_mode="qualitative"); rgl::close3d()
 
   cii <- read_cifti(fnames$cifti["dscalar_ones"], brainstructures="sub")
