@@ -29,7 +29,13 @@ present in the file, or an error will occur.
 
 For high-resolution CIFTI files, reading in only a subset of the data saves
 memory, but will be slower than reading in the entire file due to the
-required intermediate steps.}
+required intermediate steps.
+
+For a dtseries file read in as a \code{"xifti"}, the time metadata
+(\code{time_start} and \code{time_step}) is updated to match the columns
+which are read, as in \code{\link{select_xifti}}: if \code{idx} is not an
+evenly spaced,
+increasing sequence, the two are removed with a message.}
 
 \item{write_dir}{The directory in which to save the GIFTI, if it is being
 kept. If \code{NULL} (default), use the current working directory.}

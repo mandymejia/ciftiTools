@@ -173,3 +173,62 @@ test_that("newdata_xifti keeps the time metadata for a new number of columns", {
   y <- newdata_xifti(x, matrix(0, nrow(x), 2))
   expect_false(any(c("time_start", "time_step") %in% names(y$meta$cifti)))
 })
+
+test_that("read_cifti with `idx` updates the time metadata of a dtseries", {
+  check_wb()
+  # A small dtseries file with six columns.
+  x <- read_cifti(ciftiTools.files()$cifti["dscalar_ones"], brainstructures = "left")
+  x <- newdata_xifti(x, matrix(rep(as.numeric(1:6), each = nrow(x)), ncol = 6))
+  x <- convert_xifti(x, "dtseries", time_start = 3, time_step = 0.5)
+  fname <- tempfile(fileext = ".dtseries.nii")
+  on.exit(unlink(fname))
+  write_cifti(x, fname, verbose = FALSE)
+
+  y <- read_cifti(fname)
+  expect_equal(y$meta$cifti$time_start, 3)
+  expect_equal(y$meta$cifti$time_step, 0.5)
+
+  # `read_cifti_convert`
+  y <- read_cifti(fname, idx = 3:5)
+  expect_equal(unique(c(as.matrix(y)[1, ])), 3:5)
+  expect_equal(y$meta$cifti$time_start, 4)
+  expect_equal(y$meta$cifti$time_step, 0.5)
+  y <- read_cifti(fname, idx = c(2, 4, 6))
+  expect_equal(y$meta$cifti$time_start, 3.5)
+  expect_equal(y$meta$cifti$time_step, 1)
+  expect_message(
+    y <- read_cifti(fname, idx = c(1, 2, 5)), "not a regular time series"
+  )
+  expect_true(is.xifti(y))
+  expect_equal(y$meta$cifti$intent, 3002)
+  expect_null(y$meta$cifti$time_start)
+  expect_null(y$meta$cifti$time_step)
+
+  # `read_cifti_separate`
+  y <- read_cifti_separate(fname, idx = c(2, 4, 6), verbose = FALSE)
+  expect_equal(unique(c(as.matrix(y)[1, ])), c(2, 4, 6))
+  expect_equal(y$meta$cifti$time_start, 3.5)
+  expect_equal(y$meta$cifti$time_step, 1)
+  expect_message(
+    y <- read_cifti_separate(fname, idx = c(6, 1), verbose = FALSE),
+    "not a regular time series"
+  )
+  expect_null(y$meta$cifti$time_start)
+
+  # The selection of a selection which was written out.
+  fname2 <- tempfile(fileext = ".dtseries.nii")
+  on.exit(unlink(fname2), add = TRUE)
+  write_cifti(select_xifti(x, 2:6), fname2, verbose = FALSE)
+  y <- read_cifti(fname2, idx = 2)
+  expect_equal(c(as.matrix(y)[1, ]), 3)
+  expect_equal(y$meta$cifti$time_start, 4)
+
+  # A dtseries without the start and the step can be written.
+  fname3 <- tempfile(fileext = ".dtseries.nii")
+  on.exit(unlink(fname3), add = TRUE)
+  suppressMessages(write_cifti(select_xifti(x, c(3, 1)), fname3, verbose = FALSE))
+  y <- read_cifti(fname3)
+  expect_equal(unique(c(as.matrix(y)[1, ])), c(3, 1))
+  expect_equal(y$meta$cifti$time_start, 0)
+  expect_equal(y$meta$cifti$time_step, 1)
+})

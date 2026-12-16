@@ -182,6 +182,8 @@ read_cifti_separate <- function(
     if (!is.null(to_read$cifti_info$cifti$labels)) {
       to_read$cifti_info$cifti$labels <- to_read$cifti_info$cifti$labels[idx]
     }
+    # Update the time metadata of a dtseries.
+    to_read$cifti_info$cifti <- select_time_meta(to_read$cifti_info$cifti, idx)
   }
   xifti <- do.call(make_xifti, to_read)
 

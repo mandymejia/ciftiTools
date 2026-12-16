@@ -76,6 +76,8 @@ read_cifti_convert <- function(
     if (!is.null(xifti$meta$cifti$labels)) {
       xifti$meta$cifti$labels <- xifti$meta$cifti$labels[idx]
     }
+    # Update the time metadata of a dtseries.
+    xifti$meta$cifti <- select_time_meta(xifti$meta$cifti, idx)
 
     xifti$meta$cifti$misc$idx <- idx
   }
