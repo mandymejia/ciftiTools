@@ -25,3 +25,4 @@
 ^doc$
 ^Meta$
 ^debug$
+^tests/testthat/Rplots\.pdf$
