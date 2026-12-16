@@ -158,9 +158,9 @@ view_xifti_surface.mesh_val <- function(xifti, surfL, surfR, hemisphere, idx, ma
     if (nrow(surf_h$vertices) != res_h) {
       ciftiTools_msg(paste(
         "The",h,"surface is not in the inferred resolution,", res_h, ".",
-        "Resampling the",h,"surface. (If the \"wb_path\" option has not been",
-        "set an error will occur; set it or correct the surface prior to",
-        "plotting.)"
+        "Resampling the",h,"surface. (This requires the Connectome Workbench:",
+        "if it cannot be found an error will occur; set the \"wb_path\" option",
+        "or correct the surface prior to plotting.)"
       ))
 
       surf_h <- resample_surf(surf_h, res_h, hemisphere=h)

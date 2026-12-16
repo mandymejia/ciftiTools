@@ -6,14 +6,32 @@
 #' @keywords internal
 #' @return The message (length 1 character vector)
 wb_path_request <- function() {
-  paste(
-    "\nciftiTools requires the path to the Connectome Workbench folder, ",
-    "  or directly to `wb_command(.exe)`. Please execute the command  ",
-    "      > ciftiTools.setOption('wb_path', 'path/to/workbench')     ",
+  # Mention an environment variable which is set, but was not usable.
+  bad_env <- NULL
+  for (env_name in c("CIFTITOOLS_WB_PATH", "CARET7DIR")) {
+    env_val <- Sys.getenv(env_name)
+    if (nzchar(env_val)) {
+      bad_env <- c(bad_env, paste0(
+        "  (`", env_name, "` is '", env_val, "', but `wb_command` is not there.)"
+      ))
+    }
+  }
+  paste(c(
+    "\nciftiTools requires the Connectome Workbench, but did not find it.",
+    bad_env,
+    "  Give the path to the Workbench folder, or to `wb_command(.exe)`,",
+    "  in one of these ways:                                          ",
+    "    * > ciftiTools.setOption('wb_path', 'path/to/workbench')     ",
+    "    * Set the environment variable `CIFTITOOLS_WB_PATH`, e.g.    ",
+    "      with this line in the '~/.Renviron' file:                  ",
+    "          CIFTITOOLS_WB_PATH=path/to/workbench                   ",
+    "    * Add the folder which contains `wb_command` to the `PATH`.  ",
+    "  The default install locations are searched too: see           ",
+    "  `help(ciftiTools.setOption)`.                                  ",
     "                                                                 ",
     "  If you do not have the Connectome Workbench, install it here:  ",
-    "      humanconnectome.org/software/get-connectome-workbench      ",
-    sep='\n'
+    "      humanconnectome.org/software/get-connectome-workbench      "
+    ), collapse='\n'
   )
 }
 
@@ -58,6 +76,169 @@ wb_cmd_candidates <- function(wb_path) {
   possible_paths[is_wb_cmd(possible_paths)]
 }
 
+#' Default install locations of the Connectome Workbench
+#'
+#' The default (or common) locations of the Connectome Workbench for this
+#'  operating system. Used by \code{\link{find_wb_cmd}}.
+#'
+#' @return Character vector of paths to folders or executables, which do not
+#'  necessarily exist.
+#'
+#' @keywords internal
+#'
+wb_default_paths <- function() {
+  sysname <- unname(Sys.info()["sysname"])
+  if (identical(sysname, "Darwin")) {
+    c(
+      "/Applications/ConnectomeWorkbench.app",
+      "~/Applications/ConnectomeWorkbench.app",
+      "/Applications/wb_view.app",
+      "~/Applications/wb_view.app",
+      "/Applications/workbench",
+      "~/Applications/workbench",
+      "~/workbench",
+      "/opt/homebrew/bin/wb_command",
+      "/usr/local/bin/wb_command",
+      "/usr/local/workbench",
+      "/opt/workbench"
+    )
+  } else if (identical(.Platform$OS.type, "windows")) {
+    win_dirs <- Sys.getenv(
+      c("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)", "USERPROFILE"),
+      unset=NA
+    )
+    win_dirs <- gsub("\\\\", "/", win_dirs[!is.na(win_dirs) & nzchar(win_dirs)])
+    unique(c("C:/workbench", file.path(win_dirs, "workbench"), "~/workbench"))
+  } else {
+    c(
+      "/usr/bin/wb_command",
+      "/usr/local/bin/wb_command",
+      "/opt/workbench",
+      "/usr/local/workbench",
+      "~/workbench",
+      "~/Applications/workbench"
+    )
+  }
+}
+
+# Where the Workbench which was found automatically is remembered for the
+#   session, and whether the user has been told about it.
+.wb_found <- new.env(parent=emptyenv())
+
+#' Find the Connectome Workbench
+#'
+#' Look for the Connectome Workbench executable. This is used when the
+#'  \code{"wb_path"} option is not set: see the "Connectome Workbench path"
+#'  section of \code{\link{ciftiTools.setOption}}.
+#'
+#' In order, these are tried:
+#'  \enumerate{
+#'    \item{\code{"env"}: the environment variable \code{CIFTITOOLS_WB_PATH}
+#'      (the executable, or the Workbench folder, as for the option), and then
+#'      \code{CARET7DIR} (the folder which contains the executable, as for the
+#'      HCP Pipelines).}
+#'    \item{\code{"PATH"}: the \code{wb_command} on the \code{PATH}.}
+#'    \item{\code{"default"}: the default install locations for the operating
+#'      system.}
+#'  }
+#'
+#' Never raises an error or a warning, and does not print anything. A
+#'  Workbench which was found is remembered for the session, as long as the
+#'  environment variables do not change and the executable still exists.
+#'
+#' @param methods Which of \code{"env"}, \code{"PATH"} and \code{"default"} to
+#'  try. Default: all.
+#' @return \code{NULL} if the Workbench was not found. Otherwise, a list with
+#'  entries \code{"path"} (the path to the executable) and \code{"how"} (a
+#'  description of how it was found).
+#'
+#' @keywords internal
+#'
+find_wb_cmd <- function(methods=c("env", "PATH", "default")) {
+  env_names <- c("CIFTITOOLS_WB_PATH", "CARET7DIR")
+  search1 <- function() {
+    # The first existing executable for each of `wb_paths`.
+    first_wb_cmd <- function(wb_paths) {
+      for (wb_path in wb_paths) {
+        if (is.na(wb_path) || !nzchar(wb_path)) { next }
+        wb_path <- path.expand(gsub("/$", "", gsub("\\\\", "/", wb_path)))
+        wb_cmd <- wb_cmd_candidates(wb_path)
+        if (length(wb_cmd) > 0) { return(wb_cmd[1]) }
+      }
+      NULL
+    }
+
+    if ("env" %in% methods) {
+      for (env_name in env_names) {
+        wb_cmd <- first_wb_cmd(Sys.getenv(env_name))
+        if (!is.null(wb_cmd)) {
+          return(list(
+            path=wb_cmd,
+            how=paste0("the environment variable `", env_name, "`")
+          ))
+        }
+      }
+    }
+    if ("PATH" %in% methods) {
+      wb_cmd <- unname(Sys.which("wb_command"))
+      # On Windows, `Sys.which` gives the short (8.3) path, which does not end
+      #   in "wb_command.exe": get the long path.
+      if (identical(.Platform$OS.type, "windows") && !is.na(wb_cmd) && nzchar(wb_cmd)) {
+        wb_cmd <- normalizePath(wb_cmd, winslash="/", mustWork=FALSE)
+      }
+      wb_cmd <- first_wb_cmd(wb_cmd)
+      if (!is.null(wb_cmd)) { return(list(path=wb_cmd, how="the `PATH`")) }
+    }
+    if ("default" %in% methods) {
+      wb_cmd <- first_wb_cmd(wb_default_paths())
+      if (!is.null(wb_cmd)) {
+        return(list(path=wb_cmd, how="a default install location"))
+      }
+    }
+    NULL
+  }
+
+  suppressWarnings(tryCatch({
+    # Search again if what the search depends on has changed.
+    key <- paste(
+      c(Sys.getenv(c(env_names, "PATH")), sort(methods)), collapse="\n"
+    )
+    found <- .wb_found$found
+    if (!identical(.wb_found$key, key) || is.null(found) || !file.exists(found$path)) {
+      found <- search1()
+      .wb_found$key <- key
+      .wb_found$found <- found
+    }
+    found
+  }, error=function(e) { NULL }))
+}
+
+#' Message about the Connectome Workbench which was found
+#'
+#' @param found The result of \code{\link{find_wb_cmd}}.
+#' @return The message (length 1 character vector)
+#' @keywords internal
+#'
+wb_found_msg <- function(found) {
+  # Mention an environment variable which was tried first, but was not usable.
+  env_names <- c("CIFTITOOLS_WB_PATH", "CARET7DIR")
+  env_names <- env_names[seq_len(match(TRUE, vapply(
+    env_names, grepl, FALSE, found$how, fixed=TRUE
+  ), nomatch=3) - 1)]
+  env_names <- env_names[nzchar(Sys.getenv(env_names))]
+  paste0(
+    "ciftiTools found the Connectome Workbench using ", found$how, ": '",
+    found$path, "'. ",
+    if (length(env_names) > 0) {
+      paste0(
+        "(The environment variable `", paste(env_names, collapse="` and `"),
+        "` is set, but `wb_command` was not found there.) "
+      )
+    },
+    "To use a different one, see `help(ciftiTools.setOption)`."
+  )
+}
+
 #' Get the Connectome Workbench command path
 #' 
 #' Retrieves the path to the Connectome Workbench executable from a file path
@@ -65,7 +246,9 @@ wb_cmd_candidates <- function(wb_path) {
 #'  contains it (i.e., "path/to/workbench/bin_linux64/wb_command" or 
 #'  "path/to/workbench".)
 #' 
-#' Only \code{wb_path} itself and the folders within it are searched.
+#' Only \code{wb_path} itself and the folders within it are searched. (To search
+#'  the default install locations, do not set the \code{"wb_path"} option: see
+#'  \code{\link{ciftiTools.setOption}}.)
 #' 
 #' @param wb_path Path to the Connectome Workbench folder or 
 #'  executable. 
@@ -201,6 +384,14 @@ confirm_wb_cmd_path <- function(wb_path) {
 run_wb_cmd <- function(cmd, intern=TRUE, ignore.stdout=NULL, ignore.stderr=NULL){
   wb_cmd <- ciftiTools.getOption("wb_path")
   confirm_wb_cmd_path(wb_cmd)
+
+  # If the Workbench was found automatically, say so the first time.
+  if (is.null(getOption("ciftiTools_wb_path"))) {
+    if (!identical(.wb_found$told, wb_cmd) && !ciftiTools.getOption("suppress_msgs")) {
+      message(wb_found_msg(find_wb_cmd()))
+      .wb_found$told <- wb_cmd
+    }
+  }
 
   if (is.null(ignore.stdout)) {
     ignore.stdout <- ciftiTools.getOption("suppress_msgs")

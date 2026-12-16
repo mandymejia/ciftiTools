@@ -18,3 +18,42 @@ A named list with the new option value, invisibly
 Sets an R option (with prefix "ciftiTools_").
 See \code{\link{ciftiTools.listOptions}}.
 }
+\section{Connectome Workbench path}{
+
+Most \code{ciftiTools} functions use the Connectome Workbench. If the
+\code{"wb_path"} option is set, with
+\code{ciftiTools.setOption("wb_path", "path/to/workbench")} or with
+\code{options(ciftiTools_wb_path="path/to/wb_command")}, that Workbench is
+always used. The path can be to the executable (\code{wb_command}, or
+\code{wb_command.exe} on Windows) or to the Workbench folder which contains
+it; only that path is searched.
+
+If the option is not set, \code{ciftiTools} looks for the Workbench itself,
+and uses the first one it finds:
+\enumerate{
+\item{The environment variable \code{CIFTITOOLS_WB_PATH}: the path to the
+executable or to the Workbench folder, as for the option. For example,
+add the line \code{CIFTITOOLS_WB_PATH=/path/to/workbench} to the
+"~/.Renviron" file. Then the environment variable \code{CARET7DIR},
+which the HCP Pipelines use for the folder that contains
+\code{wb_command}.}
+\item{The \code{wb_command} on the \code{PATH}, as for
+\code{Sys.which("wb_command")}.}
+\item{The default install locations. On macOS: the
+"ConnectomeWorkbench.app" (or "wb_view.app", or "workbench" folder) in
+"/Applications" or "~/Applications", "~/workbench",
+"/opt/homebrew/bin", "/usr/local/bin", "/usr/local/workbench" and
+"/opt/workbench". On Linux: "/usr/bin", "/usr/local/bin",
+"/opt/workbench", "/usr/local/workbench", "~/workbench" and
+"~/Applications/workbench". On Windows: the "workbench" folder in
+"C:/", the "Program Files" folders, the user profile folder, or "~".}
+}
+The search does not change the option. The Workbench which was found is
+named in the message printed when \code{ciftiTools} is attached in an
+interactive session, by \code{\link{ciftiTools.listOptions}}, and, if the
+\code{"suppress_msgs"} option is \code{FALSE}, in a message the first time
+the Workbench is used. \code{ciftiTools.getOption("wb_path")} returns its
+path. Set the option to \code{NULL} to search again instead of using a
+path which was set.
+}
+

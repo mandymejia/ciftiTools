@@ -51,11 +51,30 @@ Additionally, most of the `ciftiTools` functions require the Connectome
 Workbench, which can be installed from the [HCP
 website](https://www.humanconnectome.org/software/get-connectome-workbench).
 
+`ciftiTools` looks for the Connectome Workbench in this order, and says
+which one it found when the package is attached in an interactive
+session:
+
+1.  The path set with
+    `ciftiTools.setOption("wb_path", "path/to/workbench")`. It always
+    takes precedence.
+2.  The environment variable `CIFTITOOLS_WB_PATH`, e.g. from the line
+    `CIFTITOOLS_WB_PATH=path/to/workbench` in the `~/.Renviron` file.
+    (`CARET7DIR`, which the HCP Pipelines use, also works.)
+3.  The `wb_command` on the `PATH`.
+4.  The default install locations, e.g.
+    `/Applications/ConnectomeWorkbench.app` on macOS, `/usr/bin`,
+    `/opt/workbench` or `~/workbench` on Linux, and `C:/workbench` on
+    Windows.
+
+See `help(ciftiTools.setOption)` for details.
+
 ## Quick start guide
 
 ``` r
 # Load the package and point to the Connectome Workbench --------
 library(ciftiTools)
+# (Not needed if the Workbench is found automatically: see above.)
 ciftiTools.setOption("wb_path", "path/to/workbench")
 
 # Read and visualize a CIFTI file -------------------------------
@@ -106,8 +125,8 @@ to view the tutorial vignette.
 
 Basics: reading, plotting, writing
 
-- `ciftiTools.setOption`: Necessary to point to the Connectome Workbench
-  each time `ciftiTools` is loaded.
+- `ciftiTools.setOption`: Use to point to the Connectome Workbench each
+  time `ciftiTools` is loaded, if it is not found automatically.
 - `read_cifti`: Read in a CIFTI file as a `"xifti"` object.
 - `view_xifti`: Plot the cortex and/or subcortex. Has many options for
   controlling the visualization.

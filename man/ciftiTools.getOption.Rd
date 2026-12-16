@@ -10,9 +10,16 @@ ciftiTools.getOption(opt)
 \item{opt}{The option.}
 }
 \value{
-The value of the option
+The value of the option. For \code{"wb_path"}, \code{NULL} if the
+option is not set and the Connectome Workbench was not found.
 }
 \description{
 Gets an R option (with prefix "ciftiTools_") value.
 See \code{\link{ciftiTools.listOptions}}.
+}
+\details{
+If the \code{"wb_path"} option is not set, the Connectome Workbench is
+looked for, and the path to the executable which was found is returned: see
+the "Connectome Workbench path" section of
+\code{\link{ciftiTools.setOption}}.
 }

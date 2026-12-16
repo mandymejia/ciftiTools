@@ -10,6 +10,7 @@
 * `apply_parc`: the `mwall_value` argument is renamed to `mwall_values`. It must still be a single value (the value to fill the medial wall with), which is now checked. `mwall_value` still works, with a deprecation warning.
 * `select_xifti`: for a dtseries, update `time_start` and `time_step` to match the selected columns. If the selection is not evenly spaced and increasing, they are removed with a message.
 * `read_cifti`: for a dtseries, `idx` updates `time_start` and `time_step` in the same way as `select_xifti`.
+* Find the Connectome Workbench automatically if the "wb_path" option is not set: with the `CIFTITOOLS_WB_PATH` (or `CARET7DIR`) environment variable, then on the `PATH`, then in the default install locations. See `help(ciftiTools.setOption)`
 * `get_wb_cmd_path` (and so `ciftiTools.setOption("wb_path", ...)`): only look within the given path, rather than also in "~/Applications"
 
 # 21.0

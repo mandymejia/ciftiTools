@@ -20,5 +20,7 @@ contains it (i.e., "path/to/workbench/bin_linux64/wb_command" or
 "path/to/workbench".)
 }
 \details{
-Only \code{wb_path} itself and the folders within it are searched.
+Only \code{wb_path} itself and the folders within it are searched. (To search
+the default install locations, do not set the \code{"wb_path"} option: see
+\code{\link{ciftiTools.setOption}}.)
 }

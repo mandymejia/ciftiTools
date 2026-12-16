@@ -4,7 +4,11 @@
 \alias{welcome_msg}
 \title{Welcome message}
 \usage{
-welcome_msg()
+welcome_msg(wb_found = NULL)
+}
+\arguments{
+\item{wb_found}{The result of \code{\link{find_wb_cmd}}: the Connectome
+Workbench which was found, or \code{NULL} (default) if it was not.}
 }
 \value{
 The message (length 1 character vector)

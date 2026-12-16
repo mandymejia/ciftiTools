@@ -34,9 +34,14 @@
   # Platform overrides were already applied by `.onLoad`, so the welcome
   # banner can include the web-render notice (see R/platform.R).
 
+  # If the "wb_path" option is not set, look for the Workbench, and say which
+  # one was found (or how to indicate where it is). Only in an interactive
+  # session: otherwise it is looked for when it is first needed.
   if (interactive()) {
     if (is.null(getOption("ciftiTools_wb_path"))) {
-      packageStartupMessage(welcome_msg())
+      wb_found <- find_wb_cmd()
+      packageStartupMessage(welcome_msg(wb_found))
+      if (!is.null(wb_found)) { .wb_found$told <- wb_found$path }
     }
   }
 
@@ -47,15 +52,21 @@
 #' 
 #' Print the welcome message.
 #' 
+#' @param wb_found The result of \code{\link{find_wb_cmd}}: the Connectome
+#'  Workbench which was found, or \code{NULL} (default) if it was not.
 #' @keywords internal
 #' @return The message (length 1 character vector)
-welcome_msg <- function() {
+welcome_msg <- function(wb_found=NULL) {
   paste0(
     "\n*****************************************************************\n",
     "*   Welcome to ciftiTools! Please cite our paper in your work:  *\n",
     "*                   > citation('ciftiTools')                    *",
     "\n*****************************************************************",
-    wb_path_request(),
+    if (is.null(wb_found)) {
+      wb_path_request()
+    } else {
+      paste0("\n", paste(strwrap(wb_found_msg(wb_found), 63, indent=1, exdent=1), collapse="\n"))
+    },
     web_render_notice(),
     "\n*****************************************************************\n"
   )

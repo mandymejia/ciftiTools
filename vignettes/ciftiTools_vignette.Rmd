@@ -36,7 +36,7 @@ Now we load the `ciftiTools` package.
 library(ciftiTools)
 ```
 
-Next, we indicate where to find the Connectome Workbench. This can be the full path to the Connectome Workbench executable file, or the path to its containing folder, in which case `ciftiTools` will locate the full path. Here, we will use the latter:
+Next, we indicate where to find the Connectome Workbench. This can be the full path to the Connectome Workbench executable file, or the path to its containing folder, in which case `ciftiTools` will locate the full path. (If this step is skipped, `ciftiTools` will look for the Workbench with the `CIFTITOOLS_WB_PATH` environment variable, on the `PATH`, and in the default install locations: see `help(ciftiTools.setOption)`.) Here, we will use the latter:
 
 ```{r}
 # Replace '~/Applications' with the actual path to the 
