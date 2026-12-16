@@ -16,6 +16,34 @@ vignette: >
 library(knitr)
 knitr::opts_chunk$set(autodep = TRUE, cache = FALSE)
 options(knitr.graphics.rel_path = FALSE)
+
+# To keep the knitted HTML file small, embed each static image as a JPEG 
+#   file instead of a PNG file if that is clearly smaller. (This is true for 
+#   the shaded cortical surfaces, but not for flat-colored plots.) This 
+#   requires the `png` and `jpeg` packages; without them, the PNG files are 
+#   embedded as usual. The code shown in the vignette is not affected.
+smaller_img <- function(x, quality = 0.9) {
+  if (tolower(tools::file_ext(x)) != "png" || !file.exists(x)) { return(x) }
+  if (!requireNamespace("png", quietly = TRUE)) { return(x) }
+  if (!requireNamespace("jpeg", quietly = TRUE)) { return(x) }
+  img <- png::readPNG(x)
+  if (length(dim(img)) != 3 || dim(img)[3] < 3) { return(x) }
+  if (dim(img)[3] == 4) {
+    # Blend any transparency with a white background.
+    alpha <- img[,,4]
+    img <- img[,,seq(3)]
+    for (kk in seq(3)) { img[,,kk] <- img[,,kk] * alpha + (1 - alpha) }
+  }
+  x_jpg <- paste0(tools::file_path_sans_ext(x), ".jpg")
+  jpeg::writeJPEG(img, x_jpg, quality = quality)
+  if (file.size(x_jpg) < 0.7 * file.size(x)) { x_jpg } else { x }
+}
+local({
+  hook_plot <- knitr::knit_hooks[["get"]]("plot")
+  knitr::knit_hooks[["set"]](plot = function(x, options) {
+    hook_plot(smaller_img(x), options)
+  })
+})
 ```
 
 `ciftiTools` is an R package for working with CIFTI-2 format brain imaging data. Used in conjunction with GIFTI surface geometry files, CIFTI files enable surface-based analysis of gray matter data, which has several advantages over traditional volumetric/voxel-based analysis. Because of this, the CIFTI-2 format is used by recent neuroimaging studies including the Human Connectome Project (HCP). `ciftiTools` supports reading, writing, visualizing, resampling, and other operations for CIFTI files with the `".dscalar.nii"`, `".dtseries.nii"`, and `".dlabel.nii"` intents. Several of these operations are made possible by the [Connectome Workbench](https://www.humanconnectome.org/software/connectome-workbench). 
@@ -220,18 +248,27 @@ Now let's take a look!
 Let's see a couple examples. We'll first look at two indices from the dtseries file. Notice how a slider is added to control which index is being visualized. Also note that the surfaces we added to `xii` earlier are used for visualization. (Had `xii` contained no surfaces, the inflated surfaces included in `ciftiTools` would have been used automatically; here they are the same surfaces.) Try clicking and dragging around to rotate, and scrolling to zoom in and out. 
 
 ```{r, fig.cap="dtseries file; first two columns; sequential palette", fig.width=5, fig.height=4.2}
-view_xifti_surface(xii, idx=seq(2), zlim=c(1,2), title='color_mode = "sequential"')
+# An interactive plot embeds the whole surface mesh and the data in this 
+#   document, so we first resample from 32k to 6k to keep the document 
+#   small. (More on resampling below.) This is not needed in an R session.
+xii_6k <- resample_xifti(xii, resamp_res=6000, verbose=FALSE)
+view_xifti_surface(xii_6k, idx=seq(2), zlim=c(1,2), title='color_mode = "sequential"')
 ```
+
+For the same reason, most of the remaining plots in this vignette are static images, written with `fname` and then added to the document with `knitr::include_graphics`. Leave out `fname` to get the interactive plot instead.
 
 Next we'll look at the first column of the dlabel file. (When `idx` is not given, only the first column is displayed.)
 
-```{r, fig.cap="dlabel file; first label; palette from label metadata", fig.width=5}
+```{r, fig.cap="dlabel file; first label; palette from label metadata"}
+plt_fname <- file.path(out_dir, "dlabel.png")
 view_xifti_surface(
   read_cifti(cifti_fnames["dlabel"]), 
-  # Interactively, a color legend that displays the label names will also be printed.
-  legend_ncol=5, 
-  title='color_mode = "qualitative"'
+  # `together="leg"` places the color legend, which displays the label 
+  #   names, below the plot. (Interactively, the legend is printed separately.)
+  legend_ncol=5, together="leg",
+  title='color_mode = "qualitative"', fname=plt_fname
 )
+knitr::include_graphics(plt_fname, dpi=180)
 ```
 
 ## Volume visualization
@@ -263,22 +300,24 @@ knitr::include_graphics(plt_fname, dpi=180)
 
 **Selective coloring.** `NA` values will be uncolored. You can use this to, for example, only color values meeting a certain threshold.
 
-```{r, fig.cap="dscalar; using NA values to selectively color", fig.width=5}
+```{r, fig.cap="dscalar; using NA values to selectively color"}
 # The file is 6k: upsample to 12k, just to get smoother-looking borders.
 xii <- read_cifti(cifti_fnames["dscalar"], resamp_res=12000)
 # Convert to z-scores
 xii <- scale_xifti(xii)
 # Threshold
 xii <- transform_xifti(xii, function(x){ifelse(x<2, NA, x)})
+plt_fname <- file.path(out_dir, "z_above_2.png")
 view_xifti_surface(
   xii, title='MyelinMap_BC_decurv: z > 2', 
-  zlim=c(2,3), NA_color="#505560"
+  zlim=c(2,3), NA_color="#505560", fname=plt_fname
 )
+knitr::include_graphics(plt_fname, dpi=180)
 ```
 
 **Shading.** Something to note is that the shadows from 3D rendering will darken colors in some folded regions of the brain. Another consideration is that the colors are smoothed continuously. In some situations, these default 3D shading properties may be undesirable. The `shadows` and `material` arguments can be used to adjust aspects of 3D shading.
 
-To demonstrate, we'll first remove shadows, and then remove both shadows and color smoothing. We'll also use static images here to show how that works.
+To demonstrate, we'll first remove shadows, and then remove both shadows and color smoothing.
 
 ```{r, fig.cap="MyelinMap_BC_decurv: z > 2, with different lighting options", fig.show="hold"}
 xii_plts <- c(tempfile(fileext=".png"), tempfile(fileext=".png"), tempfile(fileext=".png"))
@@ -348,18 +387,21 @@ smooth_cifti(
 
 With a `"xifti"` object, the smoothed `"xifti"` is returned directly: `xii_sm <- smooth_cifti(xii, surf_FWHM=7)`. If no surfaces are provided, the midthickness surfaces included in `ciftiTools` are used for smoothing.
 
-We'll make a widget comparing the original and smoothed CIFTI, and use the default diverging palette.
+We'll make an image comparing the original and smoothed CIFTI side by side, and use the default diverging palette. (Without `together` and `fname`, the result is an interactive plot with a slider to switch between the two, as in the first example above.)
 
-```{r, fig.cap="CIFTI smoothing", fig.width=5, fig.height=4.2}
+```{r, fig.cap="CIFTI smoothing"}
 cii <- merge_xifti(
   read_cifti(cifti_fnames["dtseries"], idx=1),
   read_cifti(file.path(out_dir, sm_xii_fname), idx=1)
 )
 
+plt_fname <- file.path(out_dir, "smoothing.png")
 view_xifti_surface(
   cii, zlim=c(.6,1.8), idx=seq(2), 
-  color_mode="diverging", title=c("Original", "Smoothed")
+  color_mode="diverging", title=c("Original", "Smoothed"),
+  together="idx", fname=plt_fname
 )
+knitr::include_graphics(plt_fname, dpi=180)
 ```
 
 ## Imputing
@@ -548,13 +590,17 @@ c(
 
 Lastly, let's demonstrate the ability to plot vertices and edges. (This can also be done when plotting `"xifti"` objects with data, using the same arguments.)
 
-```{r, fig.cap="Surface with vertices drawn in blue", fig.width=3}
+```{r, fig.cap="Surface with vertices drawn in blue"}
 # Recall that surf was resampled to 2k
-plot(surf, vertex_size=3, view="lateral", vertex_color="blue", zoom=1)
+plt_fname <- file.path(out_dir, "surf_vertices.png")
+plot(surf, vertex_size=3, view="lateral", vertex_color="blue", zoom=1, fname=plt_fname)
+knitr::include_graphics(plt_fname, dpi=250)
 ```
 
-```{r, fig.cap="Surface with edges drawn in black", fig.width=3}
-plot(surf, edge_color="black", view="lateral", zoom=1)
+```{r, fig.cap="Surface with edges drawn in black"}
+plt_fname <- file.path(out_dir, "surf_edges.png")
+plot(surf, edge_color="black", view="lateral", zoom=1, fname=plt_fname)
+knitr::include_graphics(plt_fname, dpi=250)
 ```
 
 ## Mesh operations
@@ -623,11 +669,13 @@ knitr::include_graphics(xii_plt, dpi=180)
 
 `ciftiTools` includes several commonly-used parcellations which can be loaded in as a single-column dlabel `"xifti"` with `load_parc`: the 2018 Schaefer parcellations with 100, 400, and 1000 parcels, and the 2011 Yeo 7- and 17-network parcellations. Refer to `?load_parc` for their corresponding references. Any other parcellations can be read in with `read_cifti`. (When there are more than 200 labels, as here, the color legend is skipped with a warning, which we suppress.)
 
-```{r fig.cap="Schaefer 400 parcellation (label colors)", fig.width=5, warning=FALSE}
+```{r fig.cap="Schaefer 400 parcellation (label colors)", warning=FALSE}
 parc <- load_parc("Schaefer_400")
 # parc <- read_cifti("my_parcellation.dlabel.nii")
 
-view_xifti_surface(parc, title="Schaefer 400")
+plt_fname <- file.path(out_dir, "Schaefer_400.png")
+view_xifti_surface(parc, title="Schaefer 400", fname=plt_fname)
+knitr::include_graphics(plt_fname, dpi=180)
 ```
 
 `parc_add_subcortex` will add new label levels and "parcels" data for each subcortical structure in the MNI template. 
