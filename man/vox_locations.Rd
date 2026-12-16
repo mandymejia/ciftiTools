@@ -7,13 +7,33 @@
 vox_locations(mask, trans_mat, trans_units = NULL)
 }
 \arguments{
-\item{mask, trans_mat, trans_units}{The subcortical metadata}
+\item{mask}{The 3D logical array indicating the voxels to get the locations
+of, e.g. \code{xifti$meta$subcort$mask}. (A numeric array of 0 and 1 values
+works too.)}
+
+\item{trans_mat}{The transformation matrix from voxel indices to spatial
+coordinates, e.g. \code{xifti$meta$subcort$trans_mat}: a \eqn{4 \times 4}
+matrix whose last row is \code{c(0, 0, 0, 1)}. (The last row is optional.)}
+
+\item{trans_units}{The units of the spatial coordinates, e.g.
+\code{xifti$meta$subcort$trans_units} (\code{"mm"}). This is not used, only
+returned alongside the coordinates. Default: \code{NULL}.}
 }
 \value{
-A list: \code{coords} and \code{trans_units}
+A list: \code{coords}, a numeric matrix with one row for each
+\code{TRUE} voxel in \code{mask} and three columns for its \code{"x"},
+\code{"y"} and \code{"z"} coordinates; and \code{trans_units}, as it was
+given. The rows are in the same order as the voxels are in the mask, which
+is the order of the rows of \code{xifti$data$subcort}.
 }
 \description{
 Use subcortical metadata (mask, transformation matrix and units) to get
 voxel locations in 3D space.
+}
+\details{
+The location of the voxel with array indices \code{(i, j, k)} (starting
+from one, as in R) is \code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}: the
+transformation matrix is for voxel indices which start from zero, as in
+the NIFTI and CIFTI file formats. The locations are of the voxel centers.
 }
 \keyword{internal}

@@ -173,14 +173,49 @@ crop_vol <- function(x) {
 #' Use subcortical metadata (mask, transformation matrix and units) to get
 #'  voxel locations in 3D space.
 #'
-#' @param mask,trans_mat,trans_units The subcortical metadata
-#' @return A list: \code{coords} and \code{trans_units}
+#' The location of the voxel with array indices \code{(i, j, k)} (starting
+#'  from one, as in R) is \code{trans_mat \%*\% c(i-1, j-1, k-1, 1)}: the
+#'  transformation matrix is for voxel indices which start from zero, as in
+#'  the NIFTI and CIFTI file formats. The locations are of the voxel centers.
+#'
+#' @param mask The 3D logical array indicating the voxels to get the locations
+#'  of, e.g. \code{xifti$meta$subcort$mask}. (A numeric array of 0 and 1 values
+#'  works too.)
+#' @param trans_mat The transformation matrix from voxel indices to spatial
+#'  coordinates, e.g. \code{xifti$meta$subcort$trans_mat}: a \eqn{4 \times 4}
+#'  matrix whose last row is \code{c(0, 0, 0, 1)}. (The last row is optional.)
+#' @param trans_units The units of the spatial coordinates, e.g.
+#'  \code{xifti$meta$subcort$trans_units} (\code{"mm"}). This is not used, only
+#'  returned alongside the coordinates. Default: \code{NULL}.
+#'
+#' @return A list: \code{coords}, a numeric matrix with one row for each
+#'  \code{TRUE} voxel in \code{mask} and three columns for its \code{"x"},
+#'  \code{"y"} and \code{"z"} coordinates; and \code{trans_units}, as it was
+#'  given. The rows are in the same order as the voxels are in the mask, which
+#'  is the order of the rows of \code{xifti$data$subcort}.
 #'
 #' @keywords internal
 #'
 vox_locations <- function(mask, trans_mat, trans_units=NULL){
+  # Check that mask is numeric {0, 1} or logical, and is 3D.
+  if (is.numeric(mask)) {
+    stopifnot(all(unique(as.vector(mask)) %in% c(0,1)))
+    mask <- array(as.logical(mask), dim=dim(mask))
+  }
+  stopifnot(is.logical(mask))
+  stopifnot(length(dim(mask)) == 3)
+  # Check the transformation matrix.
+  if (!is.matrix(trans_mat) || !is.numeric(trans_mat) ||
+    ncol(trans_mat) != 4 || !(nrow(trans_mat) %in% c(3, 4))) {
+    stop("`trans_mat` must be a 4 x 4 (or 3 x 4) numeric matrix.")
+  }
+
+  ijk <- which(mask, arr.ind=TRUE) - 1
+  coords <- cbind(ijk, rep(1, nrow(ijk))) %*% t(trans_mat[seq(3),,drop=FALSE])
+  dimnames(coords) <- list(NULL, c("x", "y", "z"))
+
   list(
-    coords = (cbind(which(mask, arr.ind=TRUE) - 1, 1) %*% t(trans_mat))[,seq(3)],
+    coords = coords,
     trans_units = trans_units
   )
 }
