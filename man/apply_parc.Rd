@@ -8,9 +8,10 @@ apply_parc(
   xii,
   parc,
   FUN = colMeans,
-  mwall_value = NA,
+  mwall_values = NA,
   return_as = c("matrix", "xifti"),
-  ...
+  ...,
+  mwall_value = NULL
 )
 }
 \arguments{
@@ -30,15 +31,23 @@ If \code{xii} has time-series data, using \code{cor} on the transpose of
 the result of \code{apply_parc} with \code{FUN=colMeans} will yield
 functional connectivity.}
 
-\item{mwall_value}{If there is a medial wall in \code{xii}, what value
-should medial wall locations be replaced with prior to calculation?
-Default: \code{NA}.}
+\item{mwall_values}{If there is a medial wall in \code{xii}, the single
+value to replace the medial wall locations with prior to calculation (the
+\code{value} argument of \code{\link{move_from_mwall}}). Default:
+\code{NA}.
+
+Note that this is the value written into the medial wall locations, so
+unlike the \code{mwall_values} argument of e.g. \code{\link{as.xifti}},
+which lists the values that mark medial wall locations, it must be a
+single value: an error will occur otherwise.}
 
 \item{return_as}{\code{"matrix"} (default) where each row corresponds to a
 parcel, or a \code{"xifti"} object where each location's value is the value
 of its corresponding parcel?}
 
 \item{...}{Additional arguments to \code{FUN}, e.g. \code{na.rm=TRUE}.}
+
+\item{mwall_value}{Deprecated. Use \code{mwall_values}.}
 }
 \value{
 If \code{return_as} is \code{"matrix"}, a \eqn{P \times Q} matrix,

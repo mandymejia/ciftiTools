@@ -7,6 +7,7 @@
 * `view_xifti_volume`: the documentation states the assumed orientation of the subcortical data without relying on an ambiguous three-letter code, and explains how sagittal `slices` are numbered
 * `impute_xifti`: Add `subcortical_merged`, to not impute across the subcortical structure boundaries if `FALSE`
 * `merge_xifti`: the `xifti_list` argument is renamed to `xii_list`, as in `combine_xifti`. `xifti_list` still works, with a deprecation warning.
+* `apply_parc`: the `mwall_value` argument is renamed to `mwall_values`. It must still be a single value (the value to fill the medial wall with), which is now checked. `mwall_value` still works, with a deprecation warning.
 
 # 21.0
 

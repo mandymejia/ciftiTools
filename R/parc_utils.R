@@ -17,13 +17,20 @@
 #'  If \code{xii} has time-series data, using \code{cor} on the transpose of
 #'  the result of \code{apply_parc} with \code{FUN=colMeans} will yield
 #'  functional connectivity.
-#' @param mwall_value If there is a medial wall in \code{xii}, what value
-#'  should medial wall locations be replaced with prior to calculation?
-#'  Default: \code{NA}.
+#' @param mwall_values If there is a medial wall in \code{xii}, the single
+#'  value to replace the medial wall locations with prior to calculation (the
+#'  \code{value} argument of \code{\link{move_from_mwall}}). Default:
+#'  \code{NA}.
+#'
+#'  Note that this is the value written into the medial wall locations, so
+#'  unlike the \code{mwall_values} argument of e.g. \code{\link{as.xifti}},
+#'  which lists the values that mark medial wall locations, it must be a
+#'  single value: an error will occur otherwise.
 #' @param return_as \code{"matrix"} (default) where each row corresponds to a
 #'  parcel, or a \code{"xifti"} object where each location's value is the value
 #'  of its corresponding parcel?
 #' @param ... Additional arguments to \code{FUN}, e.g. \code{na.rm=TRUE}.
+#' @param mwall_value Deprecated. Use \code{mwall_values}.
 #'
 #' @return If \code{return_as} is \code{"matrix"}, a \eqn{P \times Q} matrix,
 #'  where \eqn{P} is the number of parcels and \eqn{Q} is the length of the
@@ -35,8 +42,8 @@
 #' @family manipulating xifti
 #' @export
 #'
-apply_parc <- function(xii, parc, FUN=colMeans, mwall_value=NA,
-  return_as=c("matrix", "xifti"), ...){
+apply_parc <- function(xii, parc, FUN=colMeans, mwall_values=NA,
+  return_as=c("matrix", "xifti"), ..., mwall_value=NULL){
 
   # Arg checks.
   stopifnot(is.xifti(xii))
@@ -51,8 +58,22 @@ apply_parc <- function(xii, parc, FUN=colMeans, mwall_value=NA,
     stop("`return_as='xifti'` requires `parc` to be a `xifti` object.")
   }
 
+  if (!is.null(mwall_value)) {
+    warning(
+      "The `mwall_value` argument of `apply_parc` is deprecated. ",
+      "Use `mwall_values` instead."
+    )
+    if (missing(mwall_values)) { mwall_values <- mwall_value }
+  }
+  if (!(is.atomic(mwall_values) && length(mwall_values) == 1)) {
+    stop(
+      "`mwall_values` is the value to replace the medial wall locations ",
+      "with, so it should be a single value, e.g. `NA` or `0`."
+    )
+  }
+
   # Replace medial wall.
-  xii <- move_from_mwall(xii, value=mwall_value)
+  xii <- move_from_mwall(xii, value=mwall_values)
 
   # Convert `xifti` to matrix.
   nV_parc <- if (parc_is_xifti) { nrow(parc) } else { length(parc) }

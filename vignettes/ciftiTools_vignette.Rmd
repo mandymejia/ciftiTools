@@ -695,7 +695,7 @@ xii_pz
 #   median of 0, and is drawn in the darkest color.)
 psumm <- apply_parc(
   select_xifti(dat, idx=2),
-  parc, mwall_value=0, 
+  parc, mwall_values=0, 
   FUN=function(x){ summary(as.vector(x)) },
   return_as="xifti"
 )
