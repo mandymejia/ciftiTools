@@ -20,6 +20,12 @@ The \code{target_fname}, invisibly
 Resample a CIFTI from a template, ensuring the new CIFTI's resolution matches
 that of the template.
 }
+\details{
+The cortical data is resampled with the barycentric method, and the
+subcortical data with cubic spline interpolation. For adaptive resampling
+of the cortical data, which the Connectome Workbench recommends when
+downsampling, use \code{\link{resample_cifti}}.
+}
 \section{Connectome Workbench}{
 
 This function interfaces with the \code{"-cifti-resample"} Workbench command.

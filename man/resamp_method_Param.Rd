@@ -9,12 +9,16 @@ resampling for the metric or label data. These options correspond to the
 Workbench command options \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"},
 respectively.
 
-While adaptive resampling is recommended for metric or label
-data, it requires that \code{area[L/R]_original_fname} be provided.
+The Connectome Workbench recommends adaptive resampling for metric and
+label data, because it uses all of the original data when downsampling,
+whereas barycentric resampling interpolates each new vertex from only
+three original vertices. The two methods give nearly the same result when
+upsampling. Adaptive resampling requires
+\code{area[L/R]_original_fname}: an error occurs without it.
 
-Note that surfaces will be resampled using barycentric resampling regardless of
-\code{resamp_method}, because barycentric resampling rather than adaptive
-resampling is recommended for surface data.}
+Surface geometry is always resampled with the barycentric method, which
+the Workbench recommends for anatomical surfaces, regardless of
+\code{resamp_method}.}
 }
 \description{
 resamp_method

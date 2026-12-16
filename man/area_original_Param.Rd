@@ -7,7 +7,15 @@
 \item{areaL_original_fname, areaR_original_fname}{File paths to the surfaces
 to use for vertex area correction during adaptive resampling. (Only used if
 resampling with the adaptive method.) \code{area[L/R]_original_fname} should
-match the current resolution of the data.
+match the current resolution of the data. The Workbench recommends the
+subject's midthickness surface for individual data. For group-average
+data it recommends vertex areas averaged across subjects' midthickness
+surfaces rather than a group-average surface, which has lost surface area.
+
+A vertex area metric file (".shape.gii") can be given instead of a surface
+only to the functions which also have the \code{area[L/R]_target_fname}
+argument, and that must be given too. The other functions require a
+surface here.
 
 For resampling: the Workbench command for adaptive resampling requires the
 target surfaces for area correction too. But to make the workflow easier,

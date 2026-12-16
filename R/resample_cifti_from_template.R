@@ -2,6 +2,11 @@
 #'
 #' Resample a CIFTI from a template, ensuring the new CIFTI's resolution matches
 #'  that of the template.
+#'
+#'  The cortical data is resampled with the barycentric method, and the
+#'  subcortical data with cubic spline interpolation. For adaptive resampling
+#'  of the cortical data, which the Connectome Workbench recommends when
+#'  downsampling, use \code{\link{resample_cifti}}.
 #' 
 #' @param original_fname A CIFTI file to resample.
 #' @param template_fname A CIFTI file to use as the template.

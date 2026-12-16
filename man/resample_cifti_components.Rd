@@ -43,17 +43,29 @@ resampling for the metric or label data. These options correspond to the
 Workbench command options \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"},
 respectively.
 
-While adaptive resampling is recommended for metric or label
-data, it requires that \code{area[L/R]_original_fname} be provided.
+The Connectome Workbench recommends adaptive resampling for metric and
+label data, because it uses all of the original data when downsampling,
+whereas barycentric resampling interpolates each new vertex from only
+three original vertices. The two methods give nearly the same result when
+upsampling. Adaptive resampling requires
+\code{area[L/R]_original_fname}: an error occurs without it.
 
-Note that surfaces will be resampled using barycentric resampling regardless of
-\code{resamp_method}, because barycentric resampling rather than adaptive
-resampling is recommended for surface data.}
+Surface geometry is always resampled with the barycentric method, which
+the Workbench recommends for anatomical surfaces, regardless of
+\code{resamp_method}.}
 
 \item{areaL_original_fname, areaR_original_fname}{File paths to the surfaces
 to use for vertex area correction during adaptive resampling. (Only used if
 resampling with the adaptive method.) \code{area[L/R]_original_fname} should
-match the current resolution of the data.
+match the current resolution of the data. The Workbench recommends the
+subject's midthickness surface for individual data. For group-average
+data it recommends vertex areas averaged across subjects' midthickness
+surfaces rather than a group-average surface, which has lost surface area.
+
+A vertex area metric file (".shape.gii") can be given instead of a surface
+only to the functions which also have the \code{area[L/R]_target_fname}
+argument, and that must be given too. The other functions require a
+surface here.
 
 For resampling: the Workbench command for adaptive resampling requires the
 target surfaces for area correction too. But to make the workflow easier,
@@ -65,7 +77,9 @@ For remapping: \code{area[L/R]_target_fname} must be directly provided.}
 \item{areaL_target_fname, areaR_target_fname}{File paths to the surfaces
 to use for vertex area correction during adaptive resampling. (Only used if
 resampling with the adaptive method.) \code{area[L/R]_target_fname} should
-match the target resolution of the data.}
+match the target resolution of the data, and be the same kind of file as
+\code{area[L/R]_original_fname} (both surfaces, or both vertex area
+metrics, ".shape.gii").}
 
 \item{cortexL_original_fname, cortexR_original_fname}{(Optional) File path of
 GIFTI data for [left/right] cortex to resample.}

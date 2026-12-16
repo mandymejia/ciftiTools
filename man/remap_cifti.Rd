@@ -86,13 +86,19 @@ in \code{write_dir}. If \code{NULL}, will be written to "remapped.d*.nii".
 resampling. These options correspond to the Workbench command options
 \code{"ADAP_BARY_AREA"} and \code{"BARYCENTRIC"}, respectively.
 
-For remapping fs_LR group data to fsaverage, barycentric should be
-used. For remapping FreeSurfer fsaverage group data to fs_LR, adaptive
-should be used.}
+For remapping between fs_LR and FreeSurfer fsaverage, in either
+direction, adaptive resampling should be used for metric and label data:
+see the HCP document "How do I map data between FreeSurfer and HCP?".}
 
 \item{areaL_original_fname, areaL_target_fname}{File paths to the left cortex
-surfaces to use for vertex area correction during adaptive resampling.
-Required if \code{remap_method} is \code{"adaptive"}.}
+surfaces, or vertex area metric files (".shape.gii"), to use for vertex
+area correction during adaptive resampling.
+Required if \code{remap_method} is \code{"adaptive"}.
+For group data, use the average vertex area files (the
+"midthickness_va_avg" ".shape.gii" files) distributed with the HCP Pipelines in
+"global/templates/standard_mesh_atlases/resample_fsaverage", which also
+has the spheres. For individual data, use the subject's midthickness
+surfaces.}
 
 \item{areaR_original_fname, areaR_target_fname, sphereR_original_fname, sphereR_target_fname}{See the corresponding arguments for the left cortex.}
 

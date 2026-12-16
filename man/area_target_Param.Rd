@@ -7,7 +7,9 @@
 \item{areaL_target_fname, areaR_target_fname}{File paths to the surfaces
 to use for vertex area correction during adaptive resampling. (Only used if
 resampling with the adaptive method.) \code{area[L/R]_target_fname} should
-match the target resolution of the data.}
+match the target resolution of the data, and be the same kind of file as
+\code{area[L/R]_original_fname} (both surfaces, or both vertex area
+metrics, ".shape.gii").}
 }
 \description{
 area_target_Param

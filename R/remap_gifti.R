@@ -13,11 +13,18 @@
 #'  resampling. These options correspond to the Workbench command options
 #'  \code{"ADAP_BARY_AREA"} and \code{"BARYCENTRIC"}, respectively.
 #' 
-#'  For remapping between fs_LR group data and FreeSurfer fsaverage group data, 
-#'  adaptive resampling should be used.
-#' @param area_original_fname,area_target_fname File paths to the surfaces to
-#'  use for vertex area correction during adaptive resampling. Required if
+#'  For remapping between fs_LR and FreeSurfer fsaverage, in either
+#'  direction, adaptive resampling should be used for metric and label data:
+#'  see the HCP document "How do I map data between FreeSurfer and HCP?".
+#' @param area_original_fname,area_target_fname File paths to the surfaces,
+#'  or vertex area metric files (".shape.gii"), to use for vertex area
+#'  correction during adaptive resampling. Required if
 #'  \code{remap_method} is \code{"adaptive"}.
+#'  For group data, use the average vertex area files (the
+#'  "midthickness_va_avg" ".shape.gii" files) distributed with the HCP Pipelines in
+#'  "global/templates/standard_mesh_atlases/resample_fsaverage", which also
+#'  has the spheres. For individual data, use the subject's midthickness
+#'  surfaces.
 #' @param ROIcortex_original_fname,ROIcortex_target_fname 
 #'  \code{ROIcortex_original_fname} is the name of the ROI file corresponding to
 #'  \code{original_fname}. Leave as \code{NULL} (default) if not applicable. If

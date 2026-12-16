@@ -30,15 +30,20 @@
 #'  resampling. These options correspond to the Workbench command options
 #'  \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"}, respectively.
 #'
-#'  While adaptive resampling is recommended for metric or label
-#'  data, it requires that \code{area_original_fname} be provided.
-#' @param area_original_fname,area_target_fname File paths to the surfaces to
-#'  use for vertex area correction during adaptive resampling. (Ignored if
+#'  The Connectome Workbench recommends adaptive resampling for metric and
+#'  label data, because it uses all of the original data when downsampling,
+#'  but it requires \code{area_original_fname}: an error occurs without it.
+#'  The barycentric method is recommended for surface geometry, and should be
+#'  used for it.
+#' @param area_original_fname,area_target_fname File paths to the surfaces
+#'  (ideally midthickness), or to the vertex area metric files (".shape.gii"),
+#'  to use for vertex area correction during adaptive resampling. (Ignored if
 #'  resampling with the barycentric method.) \code{area_original_fname} should
 #'  match the current resolution of the data, and \code{area_target_fname}
 #'  should match \code{resamp_res}. If \code{area_target_fname} is not provided,
 #'  \code{area_original_fname} will be resampled with the barycentric method,
-#'  and the result will be used as \code{area_target_fname}.
+#'  and the result will be used as \code{area_target_fname}. (A target must
+#'  be provided for vertex area metric files.)
 #' @param ROIcortex_original_fname The name of the ROI file corresponding to
 #'  \code{original_fname}. Leave as \code{NULL} (default) if this doesn't exist
 #'  or shouldn't be resampled.
