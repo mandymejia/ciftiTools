@@ -12,6 +12,7 @@
 * `read_cifti`: for a dtseries, `idx` updates `time_start` and `time_step` in the same way as `select_xifti`.
 * Find the Connectome Workbench automatically if the "wb_path" option is not set: with the `CIFTITOOLS_WB_PATH` (or `CARET7DIR`) environment variable, then on the `PATH`, then in the default install locations. See `help(ciftiTools.setOption)`
 * `get_wb_cmd_path` (and so `ciftiTools.setOption("wb_path", ...)`): only look within the given path, rather than also in "~/Applications"
+* `merge_kwargs` (internal): return the merged list visibly, name the kwargs in disagreement, and keep entries without names
 * `vox_locations` (internal): always return a matrix of coordinates, including for one voxel or no voxels
 * `pad_vol` and `uncrop_vol` (internal): support 4D arrays and check `padding`
 * `crop_vol` (internal): fix dropped dimensions and slices wrongly counted as empty; support 4D arrays

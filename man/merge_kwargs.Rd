@@ -28,10 +28,18 @@ correct one in \code{kwargsA}.}
 location and remove the kwarg from the second location".}
 }
 \value{
-A list with the union of \code{kwargsA} and \code{kwargsB}
+A list with the union of \code{kwargsA} and \code{kwargsB}: all of
+\code{kwargsA}, followed by the entries of \code{kwargsB} whose names are
+not in \code{kwargsA}.
 }
 \description{
 Merge two kwarg lists. If a kwarg is present in both lists but with different
 values, an error is raised.
+}
+\details{
+The values of a kwarg present in both lists are compared with
+\code{\link{identical}}, so e.g. \code{1} and \code{1L} are different
+values. Entries without a name are not kwargs: they are all kept, and never
+compared.
 }
 \keyword{internal}

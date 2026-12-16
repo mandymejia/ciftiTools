@@ -106,6 +106,11 @@ get_kwargs <- function(fun) {
 #' 
 #' Merge two kwarg lists. If a kwarg is present in both lists but with different
 #'  values, an error is raised.
+#'
+#' The values of a kwarg present in both lists are compared with
+#'  \code{\link{identical}}, so e.g. \code{1} and \code{1L} are different
+#'  values. Entries without a name are not kwargs: they are all kept, and never
+#'  compared.
 #' @param kwargsA The first list of kwargs.
 #' @param kwargsB The second list of kwargs. If duplicates are present, the default
 #'  message recommends the user to remove the kwarg here in favor of placing the
@@ -116,7 +121,9 @@ get_kwargs <- function(fun) {
 #'  "Note that a kwarg only has to be provided to one of these. Place the correct value in the first
 #'  location and remove the kwarg from the second location".
 #'
-#' @return A list with the union of \code{kwargsA} and \code{kwargsB}
+#' @return A list with the union of \code{kwargsA} and \code{kwargsB}: all of
+#'  \code{kwargsA}, followed by the entries of \code{kwargsB} whose names are
+#'  not in \code{kwargsA}.
 #'
 #' @keywords internal
 #' 
@@ -124,27 +131,45 @@ merge_kwargs <- function(kwargsA, kwargsB,
   labelA="first kwarg(s)", labelB="second kwarg(s)",
   extraMsg="[DEFAULT]") {
 
-  # Identify repeated kwargs.
-  repeatedB_bool <- names(kwargsB) %in% names(kwargsA)
-  repeated <- names(kwargsB)[repeatedB_bool]
-  # Stop if any repeated kwargs differ.
-  kwargs_mismatch <- !mapply(identical, kwargsA[repeated], kwargsB[repeated])
+  kwargsA <- as.list(kwargsA)
+  kwargsB <- as.list(kwargsB)
+
+  # Identify repeated kwargs. (Entries without names are not kwargs.)
+  namesB <- names(kwargsB)
+  if (is.null(namesB)) { namesB <- rep("", length(kwargsB)) }
+  repeatedB_bool <- !(namesB %in% c("", NA)) & (namesB %in% names(kwargsA))
+  repeated <- namesB[repeatedB_bool]
+  # Stop if any repeated kwargs differ. (Every entry of `kwargsB` with a
+  #   repeated name is compared, in case a name is in `kwargsB` twice.)
+  kwargsB_repeated <- kwargsB[repeatedB_bool]
+  kwargs_mismatch <- !as.logical(mapply(identical, kwargsA[repeated], kwargsB_repeated))
   if (sum(kwargs_mismatch) > 0) {
     if(identical(extraMsg, "[DEFAULT]")){
-      extraMsg <- "Note that a kwarg only has to be provided to one of these. \
-        Place the correct value in the first location and remove the kwarg \
-        from the second location"
+      extraMsg <- paste(
+        "Note that a kwarg only has to be provided to one of these.",
+        "Place the correct value in the first location and remove the kwarg",
+        "from the second location"
+      )
+    }
+    # Show each kwarg in disagreement as `name = value`.
+    show_kwargs <- function(kwargs){
+      vals <- vapply(kwargs, function(q){
+        q <- paste(deparse(q), collapse=" ")
+        if (nchar(q) > 60) { q <- paste0(substr(q, 1, 57), "...") }
+        q
+      }, "")
+      paste0(names(kwargs), " = ", vals, collapse="\", \"")
     }
     stop(paste0(
       "A keyword argument(s) was provided twice with different values. Here is the kwarg(s) in disagreement:\n",
       "The ", labelA, " was:\n",
-      "\"", paste0(kwargsA[repeated][kwargs_mismatch], collapse="\", \""), "\".\n",
+      "\"", show_kwargs(kwargsA[repeated][kwargs_mismatch]), "\".\n",
       "The ", labelB, " was:\n",
-      "\"", paste0(kwargsB[repeated][kwargs_mismatch], collapse="\", \""), "\".\n",
+      "\"", show_kwargs(kwargsB_repeated[kwargs_mismatch]), "\".\n",
       extraMsg
     ))
   }
-  kwargs <- c(kwargsA, kwargsB[!repeatedB_bool])
+  c(kwargsA, kwargsB[!repeatedB_bool])
 }
 
 #' Match user inputs to expected values

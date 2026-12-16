@@ -243,3 +243,62 @@ test_that("vox_locations agrees with the Connectome Workbench", {
   # And the locations are the same set of voxels, in the same order.
   expect_equal(unname(out$coords), unname(wb_xyz), tolerance=1e-5)
 })
+
+test_that("merge_kwargs returns the union of the kwargs, visibly", {
+  out <- withVisible(merge_kwargs(list(a=1, b="x"), list(b="x", c=NULL, d=3)))
+  expect_true(out$visible)
+  expect_identical(out$value, list(a=1, b="x", c=NULL, d=3))
+
+  # Empty lists.
+  expect_identical(merge_kwargs(list(a=1), list()), list(a=1))
+  expect_identical(merge_kwargs(list(), list(b=2)), list(b=2))
+  expect_identical(merge_kwargs(list(), list()), list())
+  expect_identical(merge_kwargs(NULL, NULL), list())
+  expect_identical(merge_kwargs(NULL, list(b=2)), list(b=2))
+
+  # `NULL` values are kept, and can agree.
+  expect_identical(merge_kwargs(list(a=NULL), list(a=NULL, b=NULL)), list(a=NULL, b=NULL))
+})
+
+test_that("merge_kwargs keeps the entries without names", {
+  expect_identical(merge_kwargs(list(a=1), list(2)), list(a=1, 2))
+  expect_identical(merge_kwargs(list(1, a=2), list(3, a=2)), list(1, a=2, 3))
+  expect_identical(merge_kwargs(list(1), list(1)), list(1, 1))
+})
+
+test_that("merge_kwargs names the kwargs in disagreement", {
+  err <- tryCatch(
+    merge_kwargs(list(a=1, b=2, c=1:3, d="x"), list(b=3, d="x", c=list(1, 2), e=4)),
+    error=function(e){ conditionMessage(e) }
+  )
+  expect_equal(err, paste0(
+    "A keyword argument(s) was provided twice with different values. ",
+    "Here is the kwarg(s) in disagreement:\n",
+    "The first kwarg(s) was:\n\"b = 2\", \"c = 1:3\".\n",
+    "The second kwarg(s) was:\n\"b = 3\", \"c = list(1, 2)\".\n",
+    "Note that a kwarg only has to be provided to one of these. ",
+    "Place the correct value in the first location and remove the kwarg ",
+    "from the second location"
+  ))
+
+  # The values are compared with `identical`, and the message shows how they
+  # differ.
+  expect_error(merge_kwargs(list(a=1), list(a=1L)), "\"a = 1\".*\"a = 1L\"")
+  expect_error(merge_kwargs(list(a="1"), list(a=1)), "\"a = \"1\"\".*\"a = 1\"")
+
+  # A kwarg which is twice in the second list: both are compared.
+  expect_error(merge_kwargs(list(a=1), list(a=1, a=2)), "\"a = 1\".*\"a = 2\"")
+  expect_identical(merge_kwargs(list(a=1), list(a=1, a=1, b=2)), list(a=1, b=2))
+
+  # Labels and the extra message.
+  expect_error(
+    merge_kwargs(list(a=1), list(a=2), labelA="legend kwarg", labelB="`...` kwarg", extraMsg="Fix it."),
+    "The legend kwarg was:\n\"a = 1\".\nThe `...` kwarg was:\n\"a = 2\".\nFix it.$"
+  )
+
+  # Long values are cut short.
+  err <- tryCatch(
+    merge_kwargs(list(a=seq(1000)/7), list(a=2)), error=function(e){ conditionMessage(e) }
+  )
+  expect_lt(nchar(err), 400)
+})
