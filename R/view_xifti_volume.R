@@ -15,19 +15,41 @@
 #'  rendered.
 #'
 #' Arguments concerning anatomical orientation assume that the subcortical data
-#'  is stored in the following way: first dimension is normal to the sagittal
-#'  plane, going right to left; second dimension is normal to the coronal plane,
-#'  going from the back of the head (posterior) to the front (anterior); third
-#'  dimension is normal to the axial plane, going from the neck (inferior) to
-#'  the top of the head (superior). (This is the "LAS" orientation of CIFTI
-#'  subcortical data and of the MNI template included in \code{ciftiTools}.)
+#'  is stored in the following way, which is how the subcortical data of CIFTI
+#'  files in MNI space, and the MNI template included in \code{ciftiTools}, are
+#'  stored. Here "index" refers to a dimension of the 3D array
+#'  \code{xifti$meta$subcort$mask}:
+#'  \itemize{
+#'    \item As the first index increases, the voxels go from the subject's right to the subject's left. (This dimension is normal to the sagittal plane.)
+#'    \item As the second index increases, the voxels go from the back of the head (posterior) to the front (anterior). (This dimension is normal to the coronal plane.)
+#'    \item As the third index increases, the voxels go from the neck (inferior) to the top of the head (superior). (This dimension is normal to the axial plane.)
+#'  }
+#'  Equivalently, the diagonal of the first three rows of
+#'  \code{xifti$meta$subcort$trans_mat} has the signs \code{(-, +, +)}, e.g.
+#'  \code{(-2, 2, 2)} for 2 mm voxels. Three-letter orientation codes are
+#'  ambiguous because software differs on whether a letter names the direction
+#'  in which an index increases, or the side at which it starts. This
+#'  orientation is "LAS" where the letters name the direction toward which each
+#'  index increases, as in \code{RNifti::orientation} and NiBabel ("LAS+"). It
+#'  is "RPI" where the letters name the side at which each index starts, as in
+#'  the Connectome Workbench command \code{-volume-reorient}. The plots
+#'  do not use \code{trans_mat} to orient the data: if the first index of the
+#'  data instead increases from left to right, the left and right sides of the
+#'  plots will be swapped.
+#'
+#' For non-interactive plots, the top of an axial slice is the front of the head
+#'  (anterior); the top of a coronal or sagittal slice is the top of the head
+#'  (superior); and the left side of a sagittal slice is the back of the head
+#'  (posterior). The left side of an axial or coronal slice is the subject's
+#'  left if \code{convention="neurological"}, and the subject's right if
+#'  \code{convention="radiological"}.
 #'
 #' For non-interactive plots, if \code{n_slices > 1} and \code{convention="neurological"},
 #'  axial slices are ordered from the neck (inferior) to the top of the head
-#'  (superior), sagittal slices are ordered left to right, and coronal slices
-#'  are ordered back (posterior) to front (anterior). If
-#'  \code{convention="radiological"}, sagittal slices are instead ordered right
-#'  to left.
+#'  (superior), sagittal slices are ordered from the subject's left to right,
+#'  and coronal slices are ordered back (posterior) to front (anterior). If
+#'  \code{convention="radiological"}, sagittal slices are instead ordered from
+#'  the subject's right to left.
 #'
 #' @inheritParams xifti_Param
 #' @param structural_img The structural MRI image on which to overlay the
@@ -90,6 +112,14 @@
 #' @param slices Which slices to display. If provided, this argument will
 #'  override \code{n_slices}. Should be a numeric vector with integer values
 #'  between one and the number of slices in \code{plane}. Ignored if \code{widget}.
+#'
+#'  Axial and coronal slices are numbered by the third and second index of
+#'  \code{xifti$meta$subcort$mask}, respectively. Sagittal slices are numbered
+#'  in the order they are displayed, which depends on \code{convention}: from
+#'  the subject's left if \code{"neurological"}, so that slice \code{s} is
+#'  where the first index of the mask is \code{dim(mask)[1] + 1 - s}; and from
+#'  the subject's right if \code{"radiological"}, so that slice \code{s} is
+#'  where the first index of the mask is \code{s}.
 #' @param convention \code{"neurological"} (default) or \code{"radiological"}.
 #'  Neurological convention will display the left side of the brain on the left
 #'  side of axial and coronal images, and in the first few slices of a series of
@@ -196,8 +226,11 @@
 #'  appears too high in the plot. Use these arguments to nudge the title up
 #'  or down (\code{ypos.title}) or left or right (\code{xpos.title}).
 #' @param orientation_labels Show orientation labels at the top left and top
-#'  right of the plot? These will indicate the directions along the left-right
-#'  axis for each slice image. Default: \code{TRUE}. Ignored if \code{widget}.
+#'  right of the plot? These will indicate what is at the left and right sides
+#'  of each slice image: the subject's left ("L") and right ("R") for axial and
+#'  coronal slices, in the order set by \code{convention}, or posterior ("P")
+#'  and anterior ("A") for sagittal slices. Default: \code{TRUE}. Ignored if
+#'  \code{widget}.
 #'  The vertical positioning is controlled by \code{ypos.title}, and the font
 #'  size is controlled by \code{cex.title}.
 #' @param crop Crop the slice subplots to the subcortical structures, instead of

@@ -4,6 +4,7 @@
 * `view_xifti_surface` patch for `isTRUE(together)`
 * README updated with new XQuartz / Tahoe info
 * Continuous Integration fix
+* `view_xifti_volume`: the documentation states the assumed orientation of the subcortical data without relying on an ambiguous three-letter code, and explains how sagittal `slices` are numbered
 
 # 21.0
 
