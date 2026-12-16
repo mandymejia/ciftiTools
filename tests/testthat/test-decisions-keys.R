@@ -1,9 +1,8 @@
 # Label Keys of dlabel data: the Workbench reserves Key 0 for "???".
 
-# A small dlabel `xifti` with the given label tables (one per column). If
-#   `tabs` is `NULL`, a `xifti` with one column and no intent.
+# A small dlabel `xifti` with the given label tables (one per column).
 keys_xii <- function(vals, tabs, brainstructures=c("left", "right", "subcortical")) {
-  nC <- max(1, length(tabs))
+  nC <- length(tabs)
   vals <- as.numeric(vals)
   # Every value occurs, and the first one is not at the first location.
   dat <- function(nV) {
@@ -25,7 +24,6 @@ keys_xii <- function(vals, tabs, brainstructures=c("left", "right", "subcortical
     args$subcortMask <- mask
   }
   x <- do.call(as.xifti, args)
-  if (is.null(tabs)) { return(x) }
   x$meta$cifti$intent <- 3007
   x$meta$cifti$names <- paste("Column", seq(nC))
   x$meta$cifti$labels <- stats::setNames(tabs, x$meta$cifti$names)
@@ -290,114 +288,4 @@ test_that("Resampling keeps the Keys of a label table with a label at Key 0", {
   z4 <- suppressWarnings(resample_xifti(z, resamp_res=2000, verbose=FALSE))
   expect_equal(as.matrix(z4), as.matrix(x2), ignore_attr=TRUE)
   expect_equal(z4$meta$cifti$labels[[1]][rownames(ztab), "Key"], ztab$Key)
-})
-
-test_that("convert_to_dlabel starts the Keys at 1 by default", {
-  # A 0/1 mask.
-  x <- as.xifti(cortexL=matrix(c(0, 1, 1, 0, 1), ncol=1), mwall_values=NULL)
-  for (y in list(
-    convert_to_dlabel(x, return_conversion_table=TRUE),
-    convert_xifti(x, "dlabel", return_conversion_table=TRUE)
-  )) {
-    expect_equal(y$conversion_table$levels_old, c(0, 1))
-    expect_equal(y$conversion_table$levels, c(1, 2))
-    tab <- y$xifti$meta$cifti$labels[[1]]
-    expect_equal(tab$Key, c(1, 2))
-    expect_equal(rownames(tab), c("0", "1"))
-    expect_equal(c(y$xifti$data$cortex_left), c(1, 2, 2, 1, 2))
-    # The colors are assigned as before: white for the first level.
-    expect_equal(as.numeric(tab[1, c("Red", "Green", "Blue", "Alpha")]), c(1, 1, 1, 1))
-  }
-
-  # Other values: in ascending order, from 1.
-  x <- as.xifti(cortexL=matrix(c(2.5, -1, 7, 7, NA), ncol=1), mwall_values=NULL)
-  y <- convert_to_dlabel(x, add_white=FALSE)
-  expect_equal(y$meta$cifti$labels[[1]]$Key, c(1, 2, 3))
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("-1", "2.5", "7"))
-  expect_equal(c(y$data$cortex_left), c(2, 1, 3, 3, NA))
-  # `levels_old` with a level that is not in the data, not sorted.
-  y <- convert_to_dlabel(x, levels_old=c(7, 2.5, 0, -1))
-  expect_equal(c(y$data$cortex_left), c(2, 4, 1, 1, NA))
-  expect_equal(y$meta$cifti$labels[[1]]$Key, 1:4)
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("7", "2.5", "0", "-1"))
-})
-
-test_that("convert_to_dlabel uses `levels` as they are, including 0", {
-  x <- as.xifti(cortexL=matrix(c(0, 1, 1, 0, 1), ncol=1), mwall_values=NULL)
-  y <- convert_to_dlabel(x, levels_old=c(0, 1), levels=c(0, 1))
-  expect_equal(y$meta$cifti$labels[[1]]$Key, c(0, 1))
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("0", "1"))
-  expect_equal(c(y$data$cortex_left), c(0, 1, 1, 0, 1))
-  y <- convert_to_dlabel(x, levels_old=c(1, 0), levels=c(0, 5), labels=c("a", "b"))
-  expect_equal(c(y$data$cortex_left), c(5, 0, 0, 5, 0))
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("a", "b"))
-})
-
-test_that("convert_to_dlabel gives Key 0 to the level named '???'", {
-  # From `labels`: the values of a 0/1 mask are kept.
-  x <- as.xifti(cortexL=matrix(c(0, 1, 1, 0, 1), ncol=1), mwall_values=NULL)
-  y <- convert_to_dlabel(x, labels=c("???", "Mask"))
-  expect_equal(y$meta$cifti$labels[[1]]$Key, c(0, 1))
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("???", "Mask"))
-  expect_equal(c(y$data$cortex_left), c(0, 1, 1, 0, 1))
-  # Wherever it is.
-  x <- as.xifti(cortexL=matrix(c(3, 5, 9, 5), ncol=1), mwall_values=NULL)
-  y <- convert_to_dlabel(x, labels=c("a", "???", "b"))
-  expect_equal(c(y$data$cortex_left), c(1, 0, 2, 0))
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("???", "a", "b"))
-
-  # From the existing label table: a dlabel with "???" at Key 0 and no unused
-  #   Keys is not renumbered.
-  tab <- keys_tab(0:3, c("???", "one", "two", "three"))
-  x <- keys_xii(0:3, list(tab, tab), "left")
-  y <- convert_to_dlabel(x, colors="Set1")
-  expect_equal(as.matrix(y), as.matrix(x))
-  for (ytab in y$meta$cifti$labels) {
-    expect_equal(ytab$Key, tab$Key)
-    expect_equal(rownames(ytab), rownames(tab))
-  }
-  # ... also if no location is unlabeled.
-  x <- keys_xii(1:3, list(tab, tab), "left")
-  y <- convert_to_dlabel(x)
-  expect_equal(as.matrix(y), as.matrix(x))
-  expect_equal(y$meta$cifti$labels[[1]]$Key, 1:3)
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), c("one", "two", "three"))
-
-  # A dlabel with another label at Key 0 is renumbered from 1.
-  tab <- keys_tab(0:2, c("zero", "one", "two"))
-  x <- keys_xii(0:2, list(tab), "left")
-  y <- convert_to_dlabel(x)
-  expect_equal(as.matrix(y), as.matrix(x) + 1)
-  expect_equal(y$meta$cifti$labels[[1]]$Key, 1:3)
-  expect_equal(rownames(y$meta$cifti$labels[[1]]), rownames(tab))
-})
-
-test_that("A converted dlabel is written with the Keys it has", {
-  check_wb()
-  x <- keys_xii(c(0, 1, 2.5), NULL)
-  x <- convert_to_dlabel(x)
-  tab <- x$meta$cifti$labels[[1]]
-  expect_equal(tab$Key, 1:3)
-  y <- keys_roundtrip(x)
-  expect_equal(as.matrix(y), as.matrix(x), ignore_attr=TRUE)
-  # The Workbench adds "???" at Key 0, which was left for it.
-  ytab <- y$meta$cifti$labels[[1]]
-  expect_equal(rownames(ytab), c("???", rownames(tab)))
-  expect_equal(ytab$Key, 0:3)
-  expect_equal(ytab[-1,], tab, tolerance=1e-5)
-  # Nothing changes the second time.
-  y2 <- keys_roundtrip(y)
-  expect_equal(as.matrix(y2), as.matrix(y), ignore_attr=TRUE)
-  expect_equal(y2$meta$cifti$labels, y$meta$cifti$labels, tolerance=1e-5)
-
-  # A CIFTI file is converted in the same way.
-  x <- keys_xii(c(0, 1, 2.5), NULL)
-  tdir <- tempfile("keys_"); dir.create(tdir)
-  on.exit(unlink(tdir, recursive=TRUE))
-  x_fname <- file.path(tdir, "x.dscalar.nii")
-  suppressMessages(write_cifti(x, x_fname, verbose=FALSE))
-  y_fname <- suppressMessages(convert_to_dlabel(x_fname, file.path(tdir, "y.dlabel.nii")))
-  y3 <- read_cifti(y_fname[["cifti"]], brainstructures="all")
-  expect_equal(as.matrix(y3), as.matrix(y), ignore_attr=TRUE)
-  expect_equal(y3$meta$cifti$labels[[1]]$Key, 0:3)
 })

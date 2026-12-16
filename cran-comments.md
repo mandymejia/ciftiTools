@@ -13,8 +13,6 @@ Other changes (see NEWS.md): many bug fixes with regression tests, and
 corrected documentation, following an audit of the package. Changes to
 existing behavior which users may notice:
 
-* `convert_to_dlabel`: the default label Keys are now 1 to N rather than 0 to
-  N-1, because the Connectome Workbench reserves Key 0.
 * `merge_xifti(xifti_list=)` is renamed to `xii_list`, and
   `apply_parc(mwall_value=)` to `mwall_values`. The old names still work, with
   a deprecation warning.
@@ -58,8 +56,7 @@ BayesBrainMap, fMRIscrub, fMRItools, neuromapr, templateICAr (Suggests). We
 checked them with this version, on a machine with the Connectome Workbench.
 
 * BayesBrainMap, BayesfMRI, fMRIscrub, neuromapr, templateICAr: no new
-  problems. [TO DO: BayesfMRI relies on the previous default Keys of
-  `convert_to_dlabel`; see the note to the maintainer before submitting.]
+  problems.
 * hrf: a vignette error which also occurs with the CRAN version of ciftiTools,
   and is unrelated.
 * SparseICA: could not be compiled on our machine with either version of

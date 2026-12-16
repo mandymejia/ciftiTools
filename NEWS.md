@@ -12,7 +12,6 @@ This version follows a full audit of the package: many bug fixes, with regressio
 
 ## Changes to existing behavior
 
-* `convert_to_dlabel`: the default Keys are now 1 to N instead of 0 to N-1, because the Connectome Workbench reserves Key 0 for "???". (A level named "???" gets Key 0, and `levels` are used as given.)
 * `write_cifti`, `separate_cifti`, and `resample_cifti` keep the Keys and data values of dlabel data which has a label other than "???" at Key 0. The Workbench used to shift them all up by one.
 * `merge_xifti`: `xifti_list` is renamed to `xii_list`, as in `combine_xifti`. `apply_parc`: `mwall_value` is renamed to `mwall_values`, and must be a single value. The old names still work, with a deprecation warning.
 * Progress updates are printed with `message` rather than `cat`, so they can be suppressed with `suppressMessages`.

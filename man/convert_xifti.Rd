@@ -58,22 +58,10 @@ occur in \code{levels_old}. If \code{levels_old} is not provided it will be set 
 the vector of all unique values in the data, in ascending order.
 
 If \code{levels} is not provided, the original values will be re-mapped
-to integers from \eqn{1} to \eqn{N} (the "Keys" of a "dlabel" CIFTI), with \eqn{N}
-being the length of \code{levels_old}. Key 0 is not used, because the
-Connectome Workbench reserves it for the unlabeled label, named "???". The
-one exception is a level whose label name is "???" (from \code{labels}, or
-from the existing label table if \code{x} is already "dlabel"): it is
-given Key 0, and the other levels are given \eqn{1} to \eqn{N-1}. So the
-data values are not kept, even if they are integers: for example, a mask of
-0 and 1 becomes Keys 1 (named "0") and 2 (named "1"). To keep its values,
-use \code{levels_old=c(0,1), levels=c(0,1)}, or name the first level "???"
-with e.g. \code{labels=c("???", "Mask")}. (Before version 22.0, the Keys
-were \eqn{0} to \eqn{N-1}.)
-
-Otherwise, \code{levels} can be a
+to integers from \eqn{0} to \eqn{N-1} (the "Keys" of a "dlabel" CIFTI), with \eqn{N}
+being the length of \code{levels_old}. Otherwise, \code{levels} can be a
 vector the same length as \code{levels_old} specifying the corresponding new
-integers to use (rather than \eqn{1} to \eqn{N}). These are used as they
-are, including 0. If \code{x} is already "dlabel",
+integers to use (rather than \eqn{0} to \eqn{N-1}). If \code{x} is already "dlabel",
 then by setting \code{levels_old} to the current label table values and
 \code{levels} to the desired new values, the data can be re-leveled
 (see examples in function documentation). Note that duplicates in

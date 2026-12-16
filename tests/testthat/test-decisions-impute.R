@@ -245,10 +245,10 @@ test_that("subcortical_merged=FALSE works for label data", {
     ),
     "label data"
   )
-  # The keys from `convert_to_dlabel` are the values, here.
-  expect_equal(sort(keys), c(1, 2, 3))
-  expect_equal(out$data$subcort[, 1], c(1, 1, 1, 3, 3, 3))
-  expect_equal(out$data$subcort[, 2], c(2, 2, 2, 3, 3, 1))
+  # The keys from `convert_to_dlabel` are the values minus one, here.
+  expect_equal(sort(keys), c(0, 1, 2))
+  expect_equal(out$data$subcort[, 1], c(1, 1, 1, 3, 3, 3) - 1)
+  expect_equal(out$data$subcort[, 2], c(2, 2, 2, 3, 3, 1) - 1)
   expect_true(all(out$data$subcort %in% keys))
   expect_identical(out$meta, x$meta)
 
@@ -256,8 +256,8 @@ test_that("subcortical_merged=FALSE works for label data", {
   out <- suppressWarnings(impute_xifti(
     x, method = "layerwise", layerwise_FUN = mode_FUN, smooth = FALSE
   ))
-  expect_equal(out$data$subcort[, 1], c(1, 1, 3, 3, 3, 3))
-  expect_equal(out$data$subcort[, 2], c(2, 2, 3, 3, 3, 1))
+  expect_equal(out$data$subcort[, 1], c(1, 1, 3, 3, 3, 3) - 1)
+  expect_equal(out$data$subcort[, 2], c(2, 2, 3, 3, 3, 1) - 1)
 })
 
 test_that("subcortical_merged does not affect the cortex", {
