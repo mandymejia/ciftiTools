@@ -8,6 +8,26 @@
 #' Subcortex voxels will be imputed using the six immediate neighbors (ignoring
 #'  any out-of-mask location): above, below, left, right, forward, and back.
 #'
+#' By default, these neighbors are used whichever subcortical structure they
+#'  belong to, so a value can be imputed from a different structure than its
+#'  own: for example, a left thalamus voxel from left caudate voxels, or from
+#'  the voxels of the other hemisphere along the midline. Set
+#'  \code{subcortical_merged=FALSE} to only impute a voxel from the voxels with
+#'  the same subcortical label (\code{xifti$meta$subcort$labels}). This is
+#'  worth using when the structures should be kept distinct: for example when
+#'  their values differ in scale or meaning, when the data will be summarized
+#'  or analyzed separately for each structure, or to match
+#'  \code{\link{smooth_cifti}}, which by default does not smooth across the
+#'  subcortical structure boundaries either. The cost is that there are fewer
+#'  values to impute from, and that a voxel which cannot be reached from any
+#'  value in its own structure, even through other voxels being imputed, is
+#'  not imputed (see \code{subcortical_merged}).
+#'
+#' The cortex is not affected by \code{subcortical_merged}. Each hemisphere is
+#'  imputed using its own surface, so values are never imputed from the other
+#'  hemisphere, or from the subcortex; and medial wall vertices are never used
+#'  to impute from, nor imputed.
+#'
 #' Note that during imputation, locations in \code{mask}, as well as the medial
 #'  wall for the cortex, are temporarily set to \code{NA}.
 #'
@@ -60,6 +80,31 @@
 #'  if \code{!smooth}. \code{x} and \code{cifti_target_fname} should not be
 #'  provided: \code{x} will be set to \code{xifti}, and \code{cifti_target_fname}
 #'  will remain \code{NULL}.
+#' @param subcortical_merged Impute across subcortical structure boundaries?
+#'  Default: \code{TRUE}, in which case a voxel is imputed using its neighbors
+#'  from any subcortical structure. This has always been the behavior of
+#'  \code{impute_xifti}.
+#'
+#'  If \code{FALSE}, a voxel is only imputed using its neighbors in the same
+#'  subcortical structure, i.e. with the same label in
+#'  \code{xifti$meta$subcort$labels}. (The left and right parts of a structure
+#'  have different labels.) This applies to both methods. A voxel being imputed
+#'  which is not connected to any voxel with a value in its own structure,
+#'  directly or through other voxels being imputed in that structure, is not
+#'  imputed from the other structures instead. As for a voxel without any
+#'  neighbors, it will be \code{NaN} for \code{method="laplacian"}, and
+#'  \code{layerwise_FUN} applied to an empty vector for
+#'  \code{method="layerwise"}, which is also \code{NaN} for the default
+#'  \code{layerwise_FUN}.
+#'
+#'  The cortex is not affected by this argument. Neither is the smoothing, if
+#'  \code{smooth}: use the \code{subcortical_merged} entry of
+#'  \code{smooth_args} for that. (By default, the smoothing is not across
+#'  the subcortical structure boundaries. Smoothing across them is not
+#'  advised if \code{subcortical_merged=FALSE} here: the smoothed values would
+#'  mix the structures again, and a voxel which could not be imputed can make
+#'  the smoothed values of the imputed voxels around it missing too, including
+#'  those in other structures.)
 #' @param ... Additional arguments to \code{layerwise_FUN}.
 #'
 #' @return The input \code{xifti} with imputed data values.
@@ -71,6 +116,7 @@ impute_xifti <- function(
   xifti, mask=NULL, method=c("laplacian", "layerwise"),
   layerwise_FUN=function(x){mean(x, na.rm=TRUE)},
   smooth=NULL, smooth_args=NULL,
+  subcortical_merged=TRUE,
   ...) {
 
   stopifnot(is.xifti(xifti))
@@ -88,6 +134,7 @@ impute_xifti <- function(
 
   if (is.null(smooth)) { smooth <- method=="layerwise" }
   stopifnot(isTRUE(smooth) || isFALSE(smooth))
+  stopifnot(isTRUE(subcortical_merged) || isFALSE(subcortical_merged))
 
   nR <- nrow(xifti)
   nC <- ncol(xifti)
@@ -283,6 +330,13 @@ impute_xifti <- function(
       match(ind_arr2vox(ind_arr+c(0,0,-1)), ind_vox, NA),
       match(ind_arr2vox(ind_arr+c(0,0,1)), ind_vox, NA)
     )
+
+    # If not imputing across structure boundaries, treat the neighbors in a
+    #   different structure like the out-of-mask neighbors.
+    if (!subcortical_merged) {
+      slabs <- as.integer(xifti$meta$subcort$labels)
+      ind_nbr[which(matrix(slabs[ind_nbr], nrow=nrow(ind_nbr)) != slabs)] <- NA
+    }
 
     dat_now <- xifti$data$subcort
     mask_now <- mask_bs$subcort
