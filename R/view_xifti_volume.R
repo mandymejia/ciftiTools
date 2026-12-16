@@ -286,6 +286,19 @@ view_xifti_volume <- function(
   orientation_labels=TRUE, crop=TRUE,
   text_color="white", bg=NULL, width=NULL, height=NULL, ...) {
 
+  # Close the graphics devices which are opened here when the function exits,
+  #   even if there is an error. Leave the other devices as they are (e.g.
+  #   those opened by the user), with the same one being active.
+  # Formerly, all the open devices were closed before writing PNG files, to try
+  #   to avoid this error with the color bar, which happens if the device is
+  #   too small:
+  #     Error in par(old.par) :
+  #     invalid value specified for graphical parameter "pin"
+  #   It is not needed for that: the color bar of a file is drawn on a new
+  #   device, and the error is caught where the color bar is drawn.
+  devs <- view_dev.start()
+  on.exit(view_dev.end(devs), add=TRUE)
+
   # ----------------------------------------------------------------------------
   # Check arguments ------------------------------------------------------------
   # ----------------------------------------------------------------------------
@@ -497,13 +510,6 @@ view_xifti_volume <- function(
         }
       }
 
-      if (!isFALSE(fname) & !makePDF) {
-        # Try to avoid this error with colorbar:
-        #   Error in par(old.par) :
-        #   invalid value specified for graphical parameter "pin"
-        # Only do this if saving a png, because otherwise the plot won't show.
-        while (!is.null(grDevices::dev.list())) { grDevices::dev.off() }
-      }
     }
 
     # `title`
@@ -899,7 +905,7 @@ view_xifti_volume <- function(
 
   together_scale <- width/200
 
-  if (!together && makePDF) { pdf(fname, width=width, height=height) }
+  if (!together && makePDF) { view_dev.open(devs, pdf(fname, width=width, height=height)) }
 
   zlim <- sort(zlim)[c(1, length(zlim))]
   # Problem if zlim has range of 0
@@ -908,7 +914,7 @@ view_xifti_volume <- function(
   for (jj in seq(length(idx))) {
     this_idx <- idx[jj]
 
-    if (together || makePNG) { png(fname[jj], bg=bg, width=width, height=height) }
+    if (together || makePNG) { view_dev.open(devs, png(fname[jj], bg=bg, width=width, height=height)) }
 
     if (jj > 1) { img_overlay <- img_labels <- img*0 }
     img_overlay@.Data <- vol[,,,jj]
@@ -1019,26 +1025,22 @@ view_xifti_volume <- function(
       # plot.new()
       NULL
     } else if (together || makePNG) {
-      dev.off()
+      view_dev.close(devs)
     }
   }
 
-  if (!together && makePDF) { dev.off() }
+  if (!together && makePDF) { view_dev.close(devs) }
 
   if (use_cleg && !isFALSE(fname) && (!comp_dummy || together_leg)) {
-    if (!isFALSE(fname)) {
-      if (!isFALSE(legend_fname)) {
-        cleg_h_per_row <- 1/3 #inches
-        cleg_w_factor <- mean(nchar(cleg_labs)*1/4) + 3
-        ggplot2::ggsave(
-          filename = legend_fname, plot = cleg,
-          height = (2 + colorlegend_nrow) * cleg_h_per_row, # add 2 for title
-          width = (legend_ncol) * cleg_h_per_row * cleg_w_factor
-        )
-      } else {
-        # [TO DO] not too sure about this
-        if (close_after_save && !is.null(dev.list())) { dev.off() }
-      }
+    # (If the legend is not saved, it is not made: nothing to draw or close.)
+    if (!isFALSE(legend_fname)) {
+      cleg_h_per_row <- 1/3 #inches
+      cleg_w_factor <- mean(nchar(cleg_labs)*1/4) + 3
+      ggplot2::ggsave(
+        filename = legend_fname, plot = cleg,
+        height = (2 + colorlegend_nrow) * cleg_h_per_row, # add 2 for title
+        width = (legend_ncol) * cleg_h_per_row * cleg_w_factor
+      )
     }
   } else if (use_cleg && !comp_dummy && !together_leg && isFALSE(fname)) {
     print(cleg)
@@ -1054,7 +1056,7 @@ view_xifti_volume <- function(
       if (!isFALSE(fname) && !isFALSE(legend_fname)) {
         lfac <- ifelse(!together && makePDF, 2/.02, 1) * width
         # Match the background to the text color chosen above.
-        png(legend_fname, bg=ifelse(together && !comp_dummy, bg, "white"), width=lfac, height=ceiling(lfac*.4))
+        view_dev.open(devs, png(legend_fname, bg=ifelse(together && !comp_dummy, bg, "white"), width=lfac, height=ceiling(lfac*.4)))
       } else {
         plot.new()
       }
@@ -1064,7 +1066,7 @@ view_xifti_volume <- function(
       colorbar_kwargs$axis.args$mgp <- c(3,.5+together_scale,0)
 
       try(suppressWarnings(do.call(fields::image.plot, colorbar_kwargs)), silent=TRUE)
-      if (!isFALSE(fname) && !isFALSE(legend_fname)) { if (close_after_save) { dev.off() } }
+      if (!isFALSE(fname) && !isFALSE(legend_fname)) { if (close_after_save) { view_dev.close(devs) } }
     }
   }
 
@@ -1092,9 +1094,9 @@ view_xifti_volume <- function(
     if (!is.null(together_title)) { comp_height_mult <- comp_height_mult + title_height }
     if (!comp_dummy) {
       if (makePDF) {
-        pdf(comp_fname, bg=bg, width=comp_width * .01, height=comp_height * comp_height_mult * .01)
+        view_dev.open(devs, pdf(comp_fname, bg=bg, width=comp_width * .01, height=comp_height * comp_height_mult * .01))
       } else {
-        png(comp_fname, bg=bg, width=comp_width, height=comp_height * comp_height_mult)
+        view_dev.open(devs, png(comp_fname, bg=bg, width=comp_width, height=comp_height * comp_height_mult))
       }
     }
     fname_all <- comp_fname
@@ -1127,18 +1129,18 @@ view_xifti_volume <- function(
         }
       }
     }
-    if (!comp_dummy) { dev.off() }
+    if (!comp_dummy) { view_dev.close(devs) }
     # comp_fname <- crop_image(comp_fname)
 
   } else if (together_leg) {
     for (ff in seq(length(fname))) {
       if (!comp_dummy) {
         tfile <- tempfile()
-        png(tfile, bg=bg, width=width, height=floor(height*1.3))
+        view_dev.open(devs, png(tfile, bg=bg, width=width, height=floor(height*1.3)))
       }
       view_comp(fname[ff], legend=legend_fname)
       if (!comp_dummy) {
-        dev.off()
+        view_dev.close(devs)
         file.copy(tfile, fname[ff], overwrite=TRUE)
         file.remove(tfile)
       }
@@ -1146,12 +1148,12 @@ view_xifti_volume <- function(
     fname_all <- fname
 
     if (makePDF) {
-      pdf(tfile, bg=bg, width=width*.01, height=floor(height*.013))
+      view_dev.open(devs, pdf(tfile, bg=bg, width=width*.01, height=floor(height*.013)))
       for (ff in seq(length(fname))) {
         grid::grid.raster(png::readPNG(fname[ff]))
         if (ff < length(fname)) { plot.new() }
       }
-      dev.off()
+      view_dev.close(devs)
       file.copy(tfile, comp_fname, overwrite=TRUE)
       file.remove(tfile)
       fname_all <- comp_fname

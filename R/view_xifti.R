@@ -343,6 +343,75 @@ view_xifti.cleg <- function(pal_base, leg_ncol, text_color, scale=1, title_sub=F
   ggpubr::as_ggplot(ggpubr::get_legend(plt))
 }
 
+#' Keep track of the graphics devices opened by a view function
+#'
+#' The view functions open graphics devices to write image files. These
+#'  functions let them close the devices which they opened, and only those,
+#'  even if there is an error. The other open devices (e.g. those opened by the
+#'  user) are left alone, and the device which was active remains active.
+#'
+#' Use \code{devs <- view_dev.start()} followed by
+#'  \code{on.exit(view_dev.end(devs), add=TRUE)} at the start of the view
+#'  function. Open each device with \code{view_dev.open(devs, png(...))}, and
+#'  close the device which was opened last with \code{view_dev.close(devs)}.
+#'
+#' @param devs The environment from \code{view_dev.start}.
+#' @param expr A call that opens a graphics device, e.g. \code{png(fname)}.
+#'
+#' @return \code{view_dev.start} returns an environment which keeps track of
+#'  the devices. The other functions return \code{NULL}, invisibly.
+#'
+#' @keywords internal
+#'
+view_dev.start <- function() {
+  devs <- new.env(parent=emptyenv())
+  # The device which is active now.
+  devs$active <- grDevices::dev.cur()
+  # The devices which were opened, and the device which was active before each.
+  devs$own <- devs$before <- NULL
+  devs
+}
+
+#' @rdname view_dev.start
+#' @keywords internal
+view_dev.open <- function(devs, expr) {
+  before <- grDevices::dev.cur()
+  force(expr)
+  devs$own <- c(devs$own, grDevices::dev.cur())
+  devs$before <- c(devs$before, before)
+  invisible(NULL)
+}
+
+#' @rdname view_dev.start
+#' @keywords internal
+view_dev.close <- function(devs) {
+  n_own <- length(devs$own)
+  if (n_own < 1) { return(invisible(NULL)) }
+  own <- devs$own[n_own]; before <- devs$before[n_own]
+  devs$own <- devs$own[-n_own]; devs$before <- devs$before[-n_own]
+  if (own %in% grDevices::dev.list()) { grDevices::dev.off(own) }
+  # `dev.off` makes the next device active, not the one which was active.
+  view_dev.set(before)
+  invisible(NULL)
+}
+
+#' @rdname view_dev.start
+#' @keywords internal
+view_dev.end <- function(devs) {
+  # Close the devices which are still open, e.g. if there was an error.
+  while (length(devs$own) > 0) { view_dev.close(devs) }
+  view_dev.set(devs$active)
+  invisible(NULL)
+}
+
+# Make the device `which` active, if it is (still) open.
+view_dev.set <- function(which) {
+  if (which %in% grDevices::dev.list() && which != grDevices::dev.cur()) {
+    grDevices::dev.set(which)
+  }
+  invisible(NULL)
+}
+
 #' View a \code{"xifti"} object
 #'
 #' Displays the data in a \code{"xifti"} object using \code{\link{view_xifti_surface}}

@@ -176,12 +176,16 @@ view_comp <- function(
 
   if (write_comp) {
     if (newpage) { warning("Ignoring `newpage`.") }
+    # Close the device of the file at the end, even if there is an error, and
+    #   leave the other graphics devices as they are.
+    devs <- view_dev.start()
+    on.exit(view_dev.end(devs), add=TRUE)
     if (endsWith(fname, "png")) { 
-      png(fname, height=img_dim2[1], width=img_dim2[2])
+      view_dev.open(devs, png(fname, height=img_dim2[1], width=img_dim2[2]))
     } else if (endsWith(fname, "pdf")) {
       # The dimensions are in pixels, but those of a PDF file are in inches.
       # Use the default resolution of `png`: 72 pixels per inch.
-      pdf(fname, height=img_dim2[1]/72, width=img_dim2[2]/72)
+      view_dev.open(devs, pdf(fname, height=img_dim2[1]/72, width=img_dim2[2]/72))
     } else {
       stop("`fname` should end with 'png' or 'pdf'.")
     }
@@ -190,7 +194,7 @@ view_comp <- function(
   }
   grid::grid.draw(comp)
   if (write_comp) { 
-    dev.off()
+    view_dev.close(devs)
     return(invisible(fname))
   } else {
     return(invisible(comp))

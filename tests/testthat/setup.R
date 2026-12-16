@@ -5,10 +5,9 @@
 # so the tests left a "Rplots.pdf" in "tests/testthat".
 #
 # So when the tests are not run interactively, make the default device a PDF
-# device which doesn't write a file. (Opening `pdf(NULL)` within a test is not
-# enough, because `view_xifti_surface` closes all the open graphics devices
-# when it starts.) The option is not restored: a non-interactive session which
-# runs the tests ends with them.
+# device which doesn't write a file, so that the tests do not have to open
+# a device themselves. The option is not restored: a non-interactive session
+# which runs the tests ends with them.
 if (!interactive()) {
   options(device = function(...) grDevices::pdf(NULL))
 }

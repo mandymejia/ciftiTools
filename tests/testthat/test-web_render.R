@@ -10,9 +10,9 @@ with_web_render <- function(code) {
   old_web  <- getOption("ciftiTools.web_render")
   old_null <- getOption("rgl.useNULL")
   grDevices::pdf(NULL)
+  null_dev <- grDevices::dev.cur()
   on.exit({
-    # view_xifti_surface may close the pdf device itself; ignore "no device"
-    tryCatch(grDevices::dev.off(), error = function(e) NULL)
+    grDevices::dev.off(null_dev)
     options(rgl.useNULL = old_null, ciftiTools.web_render = old_web)
   })
   options(rgl.useNULL = TRUE, ciftiTools.web_render = TRUE)

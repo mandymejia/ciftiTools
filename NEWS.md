@@ -19,6 +19,7 @@
 * `write_cifti`, `separate_cifti`, `resample_cifti`: keep the Keys and data values of dlabel data whose label table has a label other than "???" at Key 0 (the Workbench used to shift them all up by one)
 * `convert_to_dlabel`: the default Keys are now 1 to N instead of 0 to N-1, since Key 0 is reserved for "???" (a level named "???" gets Key 0; `levels` are used as they are)
 * `view_xifti_surface`, `view_xifti_volume`: when the plot is written to a file and the legend is neither embedded nor saved (`legend_fname=FALSE`), the legend is no longer drawn on the default graphics device (which made a "Rplots.pdf" in scripts).
+* `view_xifti_surface`, `view_xifti_volume`, `view_comp`: no longer close the graphics devices which the user has open. They only close the devices they opened to write files (also if there is an error), and the device which was active stays active.
 
 # 21.0
 

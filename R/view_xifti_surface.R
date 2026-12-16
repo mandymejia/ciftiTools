@@ -649,10 +649,17 @@ view_xifti_surface <- function(
     }
   }
 
-  # Try to avoid this error with colorbar:
-  #   Error in par(old.par) :
-  #   invalid value specified for graphical parameter "pin"
-  while (!is.null(grDevices::dev.list())) { grDevices::dev.off() }
+  # Close the graphics devices which are opened here when the function exits,
+  #   even if there is an error. Leave the other devices as they are (e.g.
+  #   those opened by the user), with the same one being active.
+  # Formerly, all the open devices were closed here, to try to avoid this
+  #   error with the color bar, which happens if the device is too small:
+  #     Error in par(old.par) :
+  #     invalid value specified for graphical parameter "pin"
+  #   It is not needed for that: the color bar of a file is drawn on a new
+  #   device, and the error is caught where the color bar is drawn.
+  devs <- view_dev.start()
+  on.exit(view_dev.end(devs), add=TRUE)
 
   # ----------------------------------------------------------------------------
   # Check arguments ------------------------------------------------------------
@@ -1420,10 +1427,13 @@ view_xifti_surface <- function(
               stop("Package \"fields\" needed to render the color bar for `view_xifti_surface`. Please install it.", call. = FALSE)
             }
             if (!isFALSE(fname) && !isFALSE(legend_fname)) {
-              png(
+              view_dev.open(devs, png(
                 legend_fname, bg=bg,
                 width=brain_panels_dims[1], height=ceiling(brain_panels_dims[1]*.4)
-              )
+              ))
+            } else {
+              # Start a new page, to not draw over a plot on the active device.
+              try(suppressWarnings(graphics::plot.new()), silent=TRUE)
             }
             colorbar_kwargs$smallplot <- c(.15, .85, .7, .9) # x1 x2 y1 y2
             # Make labels smaller (cex.axis) and lower to compensate (mgp)
@@ -1431,7 +1441,7 @@ view_xifti_surface <- function(
             colorbar_kwargs$axis.args$mgp <- c(3,.5+together_scale,0)
 
             try(suppressWarnings(do.call(fields::image.plot, colorbar_kwargs)), silent=TRUE)
-            if (!isFALSE(fname) && !isFALSE(legend_fname)) { if (close_after_save) { dev.off() } }
+            if (!isFALSE(fname) && !isFALSE(legend_fname)) { if (close_after_save) { view_dev.close(devs) } }
           }
         }
       }
@@ -1547,7 +1557,7 @@ view_xifti_surface <- function(
     comp_height_mult <- 1
     if (together_leg || !use_cleg) { comp_height_mult <- comp_height_mult + leg_height }
     if (!is.null(together_title)) { comp_height_mult <- comp_height_mult + title_height }
-    png(comp_fname, bg=bg, width=comp_width, height=comp_height * comp_height_mult)
+    view_dev.open(devs, png(comp_fname, bg=bg, width=comp_width, height=comp_height * comp_height_mult))
     fname_all <- comp_fname
     if ((!legend_embed2) || (!together_leg && use_cleg)) {
       fname_all <- c(fname_all, legend_fname)
@@ -1559,7 +1569,7 @@ view_xifti_surface <- function(
       title=together_title, title_height=title_height,
       title_fsize=1.5 * together_scale
     )
-    dev.off()
+    view_dev.close(devs)
     if (!together_leg && !use_cleg && legend_embed2 && (!is.null(legend_fname))) {
       tfile <- paste0(tempfile(), ".png")
       file.copy(legend_fname, tfile, overwrite=TRUE)
@@ -1574,9 +1584,9 @@ view_xifti_surface <- function(
   } else if (together_leg) {
     for (ff in seq(length(fname))) {
       tfile <- tempfile()
-      png(tfile, bg=bg, width=all_panels_width, height=floor(all_panels_height*1.3))
+      view_dev.open(devs, png(tfile, bg=bg, width=all_panels_width, height=floor(all_panels_height*1.3)))
       view_comp(fname[ff], legend=legend_fname)
-      dev.off()
+      view_dev.close(devs)
       file.copy(tfile, fname[ff], overwrite=TRUE)
       file.remove(tfile)
     }
