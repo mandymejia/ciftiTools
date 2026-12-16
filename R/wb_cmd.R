@@ -17,12 +17,55 @@ wb_path_request <- function() {
   )
 }
 
+#' Possible Connectome Workbench executables for a path
+#'
+#' Lists the existing Connectome Workbench executables that a path refers to:
+#'  the path itself if it is the executable, or the executables within it if
+#'  it is the Workbench folder (or app), a "bin" folder of the Workbench, or
+#'  the folder which contains the Workbench folder (or app). Only looks within
+#'  \code{wb_path}. Does not print anything.
+#'
+#' @param wb_path Path to the Connectome Workbench folder or executable.
+#' @return Character vector of the paths to the executables which exist. It is
+#'  empty if there are none.
+#'
+#' @keywords internal
+#'
+wb_cmd_candidates <- function(wb_path) {
+  is_wb_cmd <- function(x) { file.exists(x) & !dir.exists(x) }
+  if (grepl("wb_command$|wb_command\\.exe$", wb_path)) {
+    return(wb_path[is_wb_cmd(wb_path)])
+  }
+  bin_dirs <- c(
+    "bin_linux64", "bin_rh_linux64", "bin_macosx64", "bin_macosxub",
+    "bin_windows64"
+  )
+  wb_exe <- ifelse(bin_dirs == "bin_windows64", "wb_command.exe", "wb_command")
+  possible_paths <- c(
+    # Containing folders (bin_*) within the Workbench.
+    file.path(wb_path, "wb_command"),
+    file.path(wb_path, "wb_command.exe"),
+    # The Workbench folder itself.
+    file.path(wb_path, bin_dirs, wb_exe),
+    # A folder containing the Workbench folder.
+    file.path(wb_path, "workbench", bin_dirs, wb_exe),
+    # The macOS app, or a folder containing it.
+    file.path(wb_path, "wb_view.app/Contents/usr/bin", "wb_command"),
+    file.path(wb_path, "Contents/usr/bin", "wb_command"),
+    file.path(wb_path, "ConnectomeWorkbench.app/Contents/usr/bin", "wb_command")
+  )
+  possible_paths <- unique(possible_paths)
+  possible_paths[is_wb_cmd(possible_paths)]
+}
+
 #' Get the Connectome Workbench command path
 #' 
 #' Retrieves the path to the Connectome Workbench executable from a file path
 #'  that may point to the executable itself, or to the Workbench folder which
 #'  contains it (i.e., "path/to/workbench/bin_linux64/wb_command" or 
 #'  "path/to/workbench".)
+#' 
+#' Only \code{wb_path} itself and the folders within it are searched.
 #' 
 #' @param wb_path Path to the Connectome Workbench folder or 
 #'  executable. 
@@ -62,33 +105,8 @@ get_wb_cmd_path <- function(wb_path) {
     wb_cmd_path <- wb_path
   # If not, check if it points to a containing folder.
   } else {
-    possible_paths <- c(
-      # Containing folders (bin_*) within the Workbench.
-      file.path(wb_path, "wb_command"),
-      file.path(wb_path, "wb_command.exe"),
-      # The Workbench folder itself.
-      file.path(wb_path, "bin_linux64", "wb_command"),
-      file.path(wb_path, "bin_rh_linux64", "wb_command"),
-      file.path(wb_path, "bin_macosx64", "wb_command"),
-      file.path(wb_path, "bin_macosxub", "wb_command"),
-      file.path(wb_path, "bin_windows64", "wb_command.exe"),
-      # A folder containing the Workbench folder.
-      file.path(wb_path, "workbench", "bin_linux64", "wb_command"),
-      file.path(wb_path, "workbench", "bin_rh_linux64", "wb_command"),
-      file.path(wb_path, "workbench", "bin_macosx64", "wb_command"),
-      file.path(wb_path, "workbench", "bin_macosxub", "wb_command"),
-      file.path(wb_path, "workbench", "bin_windows64", "wb_command.exe"),
-      # New
-      file.path(wb_path, "wb_view.app/Contents/usr/bin", "wb_command"),
-      file.path(wb_path, "Contents/usr/bin", "wb_command"),
-      file.path("~/Applications/wb_view.app/Contents/usr/bin", "wb_command"),
-      # New 
-      file.path(wb_path, "ConnectomeWorkbench.app/Contents/usr/bin", "wb_command"),
-      file.path("~/Applications/ConnectomeWorkbench.app/Contents/usr/bin", "wb_command")
-
-    )
-    possible_paths <- unique(possible_paths)
-    possible_paths <- possible_paths[vapply(possible_paths, file.exists, FALSE)]
+    # Only look within `wb_path`, so that an unrelated Workbench is not used.
+    possible_paths <- wb_cmd_candidates(wb_path)
     if (length(possible_paths) == 0) {
       warning(paste0(
         "The `wb_path` option value '",

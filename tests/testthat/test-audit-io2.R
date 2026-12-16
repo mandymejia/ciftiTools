@@ -80,8 +80,8 @@ test_that("get_wb_cmd_path does not find the same executable twice", {
   file.create(file.path(bin_dir, "wb_command"))
   wb_cmd <- file.path(bin_dir, "wb_command")
 
-  # If the Workbench is also in "~/Applications" there is a warning about
-  #   several executables. But this one should be listed only once.
+  # If there is a warning about several executables, this one should be listed
+  #   only once.
   msgs <- character(0)
   withCallingHandlers(
     capture.output(out <- get_wb_cmd_path(app)),

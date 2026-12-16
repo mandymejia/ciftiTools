@@ -19,3 +19,6 @@ that may point to the executable itself, or to the Workbench folder which
 contains it (i.e., "path/to/workbench/bin_linux64/wb_command" or
 "path/to/workbench".)
 }
+\details{
+Only \code{wb_path} itself and the folders within it are searched.
+}
