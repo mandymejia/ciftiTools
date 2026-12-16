@@ -265,10 +265,33 @@ make_xifti <- function(
       if (!is.null(x$label_table)) {
         if (!is.null(xifti$meta$cifti$labels)) {
           if (!identical(x$label_table, xifti$meta$cifti$labels[[1]])) {
-            warning(paste(
-              "The label tables for the left and right cortex were not",
-              "identical. Using the label table from the left cortex.\n"
-            ))
+            ltL <- xifti$meta$cifti$labels[[1]]
+            ltR <- x$label_table
+            # Keys only in the right table, and Keys with a different label.
+            keyR_only <- setdiff(ltR$Key, ltL$Key)
+            key_both <- intersect(ltR$Key, ltL$Key)
+            ltL_both <- ltL[match(key_both, ltL$Key),,drop=FALSE]
+            ltR_both <- ltR[match(key_both, ltR$Key),,drop=FALSE]
+            key_diff <- key_both[
+              (rownames(ltL_both) != rownames(ltR_both)) |
+              (rowSums(as.matrix(ltL_both) != as.matrix(ltR_both)) > 0)
+            ]
+            fmt_keys <- function(k){ paste0(
+              paste(utils::head(k, 10), collapse=", "), if (length(k) > 10) { ", ..." } else { "" }
+            ) }
+            warning(
+              "The label tables for the left and right cortex were not ",
+              "identical. Using the label table from the left cortex.",
+              if (length(keyR_only) > 0) { paste0(
+                " These Keys of the right cortex label table are not in it, so ",
+                "they will not have a label: ", fmt_keys(keyR_only), "."
+              ) },
+              if (length(key_diff) > 0) { paste0(
+                " These Keys have a different label name or color in the right ",
+                "cortex label table: ", fmt_keys(key_diff), "."
+              ) },
+              "\n"
+            )
           }
         } else {
           xifti$meta$cifti$labels <- rep(list(x$label_table), ncol(x$data))

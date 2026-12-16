@@ -811,3 +811,38 @@ test_that("write_metric_gifti keeps the hemisphere of a gifti", {
   write_metric_gifti(g, f3, hemisphere = "left")
   expect_equal(unname(gifti::readgii(f3)$file_meta["AnatomicalStructurePrimary"]), "CortexLeft")
 })
+
+test_that("make_xifti reports how the left and right label tables differ", {
+  fL <- tempfile(fileext = ".label.gii"); fR <- tempfile(fileext = ".label.gii")
+  on.exit(unlink(c(fL, fR)))
+  mk <- function(keys, names) data.frame(
+    Key = keys, Red = 1, Green = 0, Blue = 0, Alpha = 1, row.names = names
+  )
+  wr <- function(dat, f, hemi, lt) write_metric_gifti(
+    matrix(as.integer(dat), ncol = 1), f, hemi,
+    intent = "LABEL", data_type = "INT32", label_table = lt
+  )
+  wr(c(0, 1, 1, 0), fL, "left", mk(c(0, 1), c("???", "A")))
+
+  # Key 2 is only in the right table.
+  wr(c(0, 2, 2, 0), fR, "right", mk(c(0, 2), c("???", "B")))
+  expect_warning(
+    x <- make_xifti(cortexL = fL, cortexR = fR),
+    "not in it, so they will not have a label: 2\\."
+  )
+  expect_equal(rownames(x$meta$cifti$labels[[1]]), c("???", "A"))
+
+  # Key 1 has another name in the right table.
+  wr(c(0, 1, 1, 0), fR, "right", mk(c(0, 1), c("???", "B")))
+  expect_warning(
+    make_xifti(cortexL = fL, cortexR = fR),
+    "different label name or color in the right cortex label table: 1\\."
+  )
+
+  # Identical tables, or a label table for only one hemisphere: no warning.
+  wr(c(0, 1, 1, 0), fR, "right", mk(c(0, 1), c("???", "A")))
+  expect_no_warning(make_xifti(cortexL = fL, cortexR = fR))
+  write_metric_gifti(matrix(c(0, 1, 1, 0), ncol = 1), fR, "right")
+  expect_no_warning(x <- make_xifti(cortexL = fL, cortexR = fR))
+  expect_equal(rownames(x$meta$cifti$labels[[1]]), c("???", "A"))
+})
