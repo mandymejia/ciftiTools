@@ -1514,11 +1514,25 @@ view_xifti_surface <- function(
 
     # Explicit pixel dims override sizingPolicy fill in htmlwidgets, so pass
     # NULL when we want the widget to track its container (Viewer / browser).
+    knitting <- isTRUE(getOption("knitr.in.progress"))
+    play_height <- 40 # `rgl::playwidget` default
     if (saving_file) {
       out <- rgl::rglwidget(
         height=round(all_panels_height/1.1),
         width=round(all_panels_width/1.1)
       )
+    } else if (knitting) {
+      # In a knitted document the widget (and the slider's container) gets a
+      # fixed pixel size from the chunk options. Use the chunk's `fig.width`
+      # and derive the height from the plot's natural aspect ratio, so the
+      # brain, title and legend are not stretched and nothing overflows.
+      knit_width <- knitr::opts_current$get("fig.width")
+      knit_dpi <- knitr::opts_current$get("dpi")
+      if (is.null(knit_width)) { knit_width <- 7 }
+      if (is.null(knit_dpi)) { knit_dpi <- 96 }
+      knit_width <- round(knit_width * knit_dpi)
+      knit_height <- round(knit_width * all_panels_height / all_panels_width)
+      out <- rgl::rglwidget(width=knit_width, height=knit_height)
     } else {
       out <- rgl::rglwidget(width=NULL, height=NULL)
       out$sizingPolicy <- htmlwidgets::sizingPolicy(
@@ -1527,17 +1541,24 @@ view_xifti_surface <- function(
         browser.fill = TRUE,
         padding = 0
       )
-      # Lock natural aspect ratio so legend + brain scale together without distortion.
+      # Lock natural aspect ratio so legend + brain scale together without
+      # distortion. Scope the rule to this widget, not every rgl widget.
       out <- htmlwidgets::prependContent(out, htmltools::tags$style(sprintf(
-        ".rglWebGL { aspect-ratio: %d / %d !important; height: auto !important; }",
-        all_panels_width, all_panels_height
+        "#%s { aspect-ratio: %d / %d !important; height: auto !important; }",
+        out$elementId, all_panels_width, all_panels_height
       )))
     }
     if (length(idx) > 1) {
       out <- rgl::playwidget(
         out, start=0, stop=length(idx)-1, interval=1,
-        components="Slider", controls
+        components="Slider", controls, height=play_height
       )
+      if (knitting && !saving_file) {
+        # The slider is combined with the plot in a container that would
+        # otherwise take the chunk's `fig.width` x `fig.height`.
+        out$width <- knit_width
+        out$height <- knit_height + play_height
+      }
     }
     rgl::close3d()
   }
