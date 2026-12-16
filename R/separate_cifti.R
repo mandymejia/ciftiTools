@@ -94,14 +94,16 @@ separate_cifti_wrapper <- function(
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
 #'  \code{"sep.[L/R].[func/label].gii"}. (\code{separate_cifti} also prepends
-#'  the name of the CIFTI file, without its extension, to each file name.)
+#'  the name of the CIFTI file, without its extension, to these default file
+#'  names. A file name which is provided is used as given.)
 #' @param ROIcortexL_fname,ROIcortexR_fname (Optional) GIFTI file names
 #'  (*.func.gii) to save the \[left/right\] cortex ROI to. The ROIs are
 #'  metric GIFTIs, so they should use "func" even for dlabel files.
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
 #'  \code{"sep.ROI_[L/R].func.gii"}. (\code{separate_cifti} also prepends
-#'  the name of the CIFTI file, without its extension, to each file name.)
+#'  the name of the CIFTI file, without its extension, to these default file
+#'  names. A file name which is provided is used as given.)
 #'
 #'  The cortical ROIs typically represent the medial wall
 #'  mask, with values of 1 for in-ROI (non-medial wall) vertices and 0 for
@@ -111,13 +113,15 @@ separate_cifti_wrapper <- function(
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
 #'  \code{"sep[/.labels].nii"}. (\code{separate_cifti} also prepends
-#'  the name of the CIFTI file, without its extension, to each file name.)
+#'  the name of the CIFTI file, without its extension, to these default file
+#'  names. A file name which is provided is used as given.)
 #' @param ROIsubcortVol_fname (Optional) NIFTI file names to save
 #'  the subcortical ROI to.
 #'
 #'  If \code{NULL} and \code{write_dir} is provided, defaults to
 #'  \code{"sep.ROI.nii"}. (\code{separate_cifti} also prepends
-#'  the name of the CIFTI file, without its extension, to the file name.)
+#'  the name of the CIFTI file, without its extension, to this default file
+#'  name. A file name which is provided is used as given.)
 #'
 #'  The subcortical ROI typically represents the volumetric
 #'  mask for the entire subcortical structure, with values of 1 for in-ROI
@@ -403,6 +407,14 @@ separate_cifti_internal <- function(cifti_fname,
   # Check which brainstructures are present.
   bs_present <- cifti_info$cifti$brainstructures
 
+  # Which file names were provided? (The others will get default names.)
+  fname_given <- !c(
+    cortexL=is.null(cortexL_fname), ROIcortexL=is.null(ROIcortexL_fname),
+    cortexR=is.null(cortexR_fname), ROIcortexR=is.null(ROIcortexR_fname),
+    subcortVol=is.null(subcortVol_fname), subcortLabs=is.null(subcortLabs_fname),
+    ROIsubcortVol=is.null(ROIsubcortVol_fname)
+  )
+
   # Reconcile `brainstructures` with `bs_present`.
   # Get output files: which ones to write, and their names.
   x <- separate_cifti_files(
@@ -420,7 +432,8 @@ separate_cifti_internal <- function(cifti_fname,
 
   if (all(!do)) { message("Nothing to separate."); return(invisible(NULL)) }
 
-  # Modify output file names.
+  # Prepend the name of the CIFTI file to the default file names. The file
+  #   names which the user provided are used as given.
   fix_sep_fname <- function(x){ file.path(
     dirname(x),
     if (endsWith(bname_cifti, extn_cifti)) {
@@ -429,7 +442,15 @@ separate_cifti_internal <- function(cifti_fname,
       paste0(bname_cifti, ".", basename(x))
     }
   ) }
-  sep_fnames <- vapply(sep_fnames, fix_sep_fname, "")
+  is_default <- names(sep_fnames) %in% names(fname_given)[!fname_given]
+  sep_fnames[is_default] <- vapply(sep_fnames[is_default], fix_sep_fname, "")
+  if (any(duplicated(sep_fnames)) || cifti_fname %in% sep_fnames) {
+    stop(
+      "A provided file name is the same as the CIFTI file, or as the default ",
+      "file name of another component:\n",
+      paste(sep_fnames, collapse="\n")
+    )
+  }
 
   # Build the Connectome Workbench command.
   what <- switch(as.character(cifti_info$cifti$intent),

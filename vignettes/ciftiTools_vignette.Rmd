@@ -146,11 +146,11 @@ write_cifti(
 )
 ```
 
-With `separate_cifti`, a CIFTI can be separated and written into its component parts: the cortical data can be written to GIFTI metric or label files, and the subcortical data can be written to a NIFTI file. In addition, any ROIs or labels will also be written to files. If `write_dir` is given, every component is written there, and those without a file name argument are named automatically. If `write_dir` is not given, only the components with a file name argument are written. In both cases the name of the CIFTI file (without its extension) is prepended to each file name.
+With `separate_cifti`, a CIFTI can be separated and written into its component parts: the cortical data can be written to GIFTI metric or label files, and the subcortical data can be written to a NIFTI file. In addition, any ROIs or labels will also be written to files. If `write_dir` is given, every component is written there, and those without a file name argument are named automatically. If `write_dir` is not given, only the components with a file name argument are written. A file name which is given is used as is (relative to `write_dir`, if it is given); the automatic names begin with the name of the CIFTI file (without its extension).
 
 ```{r}
 # Use default names for everything except left cortex.
-#   ("ones_1k." is prepended to every name, including the one given here.)
+#   (The default names begin with "ones_1k."; the name given here is used as is.)
 separated_fnames <- separate_cifti(
   cifti_fnames["dscalar_ones"], brainstructures="existing", 
   cortexL_fname="my_left_cortex.func.gii", write_dir = out_dir

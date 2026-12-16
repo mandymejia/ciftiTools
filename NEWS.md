@@ -14,6 +14,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 
 * `write_cifti`, `separate_cifti`, and `resample_cifti` keep the Keys and data values of dlabel data which has a label other than "???" at Key 0. The Workbench used to shift them all up by one.
 * `merge_xifti`: `xifti_list` is renamed to `xii_list`, as in `combine_xifti`. `apply_parc`: `mwall_value` is renamed to `mwall_values`, and must be a single value. The old names still work, with a deprecation warning.
+* `separate_cifti`: a file name which is provided (e.g. `cortexL_fname`) is used as given. The name of the CIFTI file is only prepended to the default file names; it used to be prepended to the provided file names too.
 * Progress updates are printed with `message` rather than `cat`, so they can be suppressed with `suppressMessages`.
 * The plotting functions no longer close the graphics devices which the user has open. When a plot is written to a file and the legend is neither embedded nor saved (`legend_fname=FALSE`), the legend is no longer drawn on the default graphics device.
 * `view_comp`: when writing a file with both a legend and a title, the height added for the title is relative to the height of the plots only, so the file is slightly shorter. PDF files are sized in inches.

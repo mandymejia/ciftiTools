@@ -62,14 +62,16 @@ use "label".
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
 \code{"sep.[L/R].[func/label].gii"}. (\code{separate_cifti} also prepends
-the name of the CIFTI file, without its extension, to each file name.)}
+the name of the CIFTI file, without its extension, to these default file
+names. A file name which is provided is used as given.)}
 
 \item{subcortVol_fname, subcortLabs_fname}{(Optional) NIFTI file names to save
 the subcortical [volume/labels] to. Provide both or neither.
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
 \code{"sep[/.labels].nii"}. (\code{separate_cifti} also prepends
-the name of the CIFTI file, without its extension, to each file name.)}
+the name of the CIFTI file, without its extension, to these default file
+names. A file name which is provided is used as given.)}
 
 \item{ROI_brainstructures}{Which ROIs should be obtained? \code{"all"}
 (default) to obtain ROIs for each of the \code{brainstructures}. \code{NULL}
@@ -81,7 +83,8 @@ metric GIFTIs, so they should use "func" even for dlabel files.
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
 \code{"sep.ROI_[L/R].func.gii"}. (\code{separate_cifti} also prepends
-the name of the CIFTI file, without its extension, to each file name.)
+the name of the CIFTI file, without its extension, to these default file
+names. A file name which is provided is used as given.)
 
 The cortical ROIs typically represent the medial wall
 mask, with values of 1 for in-ROI (non-medial wall) vertices and 0 for
@@ -92,7 +95,8 @@ the subcortical ROI to.
 
 If \code{NULL} and \code{write_dir} is provided, defaults to
 \code{"sep.ROI.nii"}. (\code{separate_cifti} also prepends
-the name of the CIFTI file, without its extension, to the file name.)
+the name of the CIFTI file, without its extension, to this default file
+name. A file name which is provided is used as given.)
 
 The subcortical ROI typically represents the volumetric
 mask for the entire subcortical structure, with values of 1 for in-ROI
