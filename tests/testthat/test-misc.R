@@ -139,6 +139,33 @@ test_that("Miscellaneous functions are working", {
     testthat::expect_equal(as.matrix(cii_s), as.matrix(cii_t))
     # testthat::expect_equal(as.matrix(cii_l), as.matrix(cii_l1)) # [TO DO]: off by one due to l1 having `???` key at 0
 
+    # unvec_vol, make_subcort, and move_*_submask
+    # (Only "ones_1k.dscalar.nii" has the subcortex.)
+    if (!is.null(cii$data$subcort)) {
+      vol2 <- ciftiTools:::unvec_vol(cii$data$subcort, cii$meta$subcort$mask)
+      labs2 <- ciftiTools:::unvec_vol(
+        as.numeric(cii$meta$subcort$labels),
+        cii$meta$subcort$mask
+      )
+      sub2 <- ciftiTools:::make_subcort(vol2, labs2)
+      testthat::expect_equal(sub2$data, cii$data$subcort)
+      testthat::expect_equal(sub2$labels, cii$meta$subcort$labels)
+      testthat::expect_equal(sub2$mask, cii$meta$subcort$mask)
+
+      cii2 <- cii
+      cii2$data$subcort[seq(3),] <- 0
+      cii3 <- move_to_submask(cii2, 0)
+      testthat::expect_equal(nrow(cii3$data$subcort), nrow(cii$data$subcort) - 3)
+      testthat::expect_equal(sum(cii3$meta$subcort$mask), nrow(cii$data$subcort) - 3)
+      cii3 <- move_from_submask(cii3, cii$meta$subcort$mask, value=0)
+      testthat::expect_true(is.xifti(cii3, messages=FALSE))
+      testthat::expect_equal(cii3$data$subcort, cii2$data$subcort)
+      testthat::expect_equal(cii3$meta$subcort$mask, cii$meta$subcort$mask)
+      testthat::expect_equal(
+        cii3$meta$subcort$labels[-seq(3)], cii$meta$subcort$labels[-seq(3)]
+      )
+    }
+
     # remove_xifti (not exported)
     cii <- ciftiTools:::remove_xifti(cii, c("cortex_left", "sub", "surf_right"))
 
@@ -166,24 +193,6 @@ test_that("Miscellaneous functions are working", {
     #     cii$meta$cortex$medial_wall_mask$right
     #   )
     # }
-
-    # unvec_vol
-    if (!is.null(cii$data$subcort)) {
-      vol2 <- unvec_vol(cii$data$subcort, cii$meta$subcort$mask)
-      labs2 <- unvec_vol(
-        as.numeric(cii$meta$subcort$labels),
-        cii$meta$subcort$mask
-      )
-      sub2 <- ciftiTools:::make_subcort(vol2, labs2)
-      #sub2 <- make_subcort(vol2, labs2, cii$meta$subcort$mask)
-      testthat::expect_equal(sub2$data, cii$data$subcort)
-      testthat::expect_equal(sub2$labels, cii$meta$subcort$labels)
-
-      cii2 <- cii
-      cii2$data$subcort[seq(3),] <- 0
-      cii2 <- move_to_submask(cii2, 0)
-      cii2 <- move_from_submask(cii$meta$subcort$mask)
-    }
 
     # `impute_xifti`
     cii <- read_cifti(cii_fname)
