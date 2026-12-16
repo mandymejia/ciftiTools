@@ -4,13 +4,15 @@
 \alias{merge_xifti}
 \title{Concatenate \code{"xifti"}s}
 \usage{
-merge_xifti(..., xifti_list = NULL)
+merge_xifti(..., xii_list = NULL, xifti_list = NULL)
 }
 \arguments{
-\item{..., xifti_list}{Provide as arguments the \code{"xifti"}s to
-concatenate, OR the single argument \code{xifti_list} which should be a
-list of \code{"xifti"}s. (If \code{xifti_list} is provided all other
+\item{..., xii_list}{Provide as arguments the \code{"xifti"}s to
+concatenate, OR the single argument \code{xii_list} which should be a
+list of \code{"xifti"}s. (If \code{xii_list} is provided all other
 inputs will be ignored.)}
+
+\item{xifti_list}{Deprecated. Use \code{xii_list}.}
 }
 \value{
 The concatenated \code{"xifti"}
