@@ -5,7 +5,6 @@ date: "`r Sys.Date()`"
 output:
   rmarkdown::html_vignette:
     toc: true
-    keep_md: true
     mathjax: null
 vignette: >
   %\VignetteIndexEntry{`ciftiTools` Demo}
@@ -23,7 +22,7 @@ options(knitr.graphics.rel_path = FALSE)
 
 To get started, the first time you use `ciftiTools`, install it from either CRAN with `install.packages()` or GitHub with `devtools::install_github()`. Here, we will use the CRAN version.
 
-```{r}
+```{r eval=FALSE}
 # Check if package installed. If not, install it.
 if(!require('ciftiTools', quietly=TRUE)){
   install.packages('ciftiTools')
@@ -40,18 +39,20 @@ library(ciftiTools)
 Next, we indicate where to find the Connectome Workbench. This can be the full path to the Connectome Workbench executable file, or the path to its containing folder, in which case `ciftiTools` will locate the full path. Here, we will use the latter:
 
 ```{r}
-# Replace '~/Applications' with the actual path to 
-#   the Connectome Workbench folder on your computer.
-#   If successful, the path to the Workbench executable will be printed.
+# Replace '~/Applications' with the actual path to the 
+#   Connectome Workbench folder on your computer (for example 
+#   '/Applications' on macOS), or with the full path to the 
+#   `wb_command` executable. When a folder is given, the path
+#   to the executable that was found in it is printed.
 ciftiTools.setOption('wb_path', '~/Applications')
 ```
 
 In this vignette, we will use example data included in the `ciftiTools` package. The files are originally from [NITRC](https://www.nitrc.org/frs/?group_id=454):
 
 * The "MyelinAndCorrThickness" dtseries and dscalar files contain the same data: "MyelinMap_BC_decurv" and "corrThickness". (A dtseries file usually contains fMRI BOLD timeseries data, but that would be too large to include in the package.)
-* The dlabel file contains three cortical parcellations
+* The dlabel file contains three label columns: a composite parcellation, the Brodmann areas, and a medial wall label.
 * The "ones" dscalar file is the only file to include subcortical voxels. All its data values are 1. 
-* To reduce the size of `ciftiTools`, the dscalar and dlabel CIFTIs were resampled to 6k and the "ones" dscalar was resampled to 1k.
+* To reduce the size of `ciftiTools`, the dscalar and dlabel CIFTIs were resampled to 6k and the "ones" dscalar was resampled to 1k. (The number is the approximate count of vertices in one hemisphere; the original files are 32k.)
 
 We will also use GIFTI files containing surface geometry.
 
@@ -63,15 +64,15 @@ surfR_fname <- ciftiTools.files()$surf["right"]
 
 These files are all in `fs_LR` coordinates, but `ciftiTools` can work with files created with other brain templates too, such as `fsaverage`. 
 
-# Reading and Writing
+# Reading and writing
 
-### Reading
+## Reading
 
 CIFTI files organize the gray matter of the brain into "grayordinates": vertices representing the left and right cortical surfaces, and voxels representing the subcortical gray matter structures and the cerebellum. A CIFTI file consists of two parts: (1) an XML header which contains all the metadata including medial wall locations, subcortical structure labels, and the subcortical volumetric mask; and (2) a NIFTI format matrix representing all the grayordinate data. These components are read in together with `read_cifti`:
 
 ```{r}
 basename(cifti_fnames["dtseries"])
-xii <- read_xifti(cifti_fnames["dtseries"])
+xii <- read_cifti(cifti_fnames["dtseries"])
 ```
 
 The result of `read_cifti` is a `"xifti"` object. We can get an overview of it using its `summary` S3 method:
@@ -80,9 +81,9 @@ The result of `read_cifti` is a `"xifti"` object. We can get an overview of it u
 xii # same as `summary(xii)`
 ```
 
-By default, `read_cifti` will read-in all existing brainstructures. Set `brainstructures=c("left","right")`, for example, to read in just the left and right cortex data. The full set of choices for brainstructures is any combination of `"left"`, `"right"` and `"subcortical"`; `"all"` for all three; or, `"existing"` (default).
+By default, `read_cifti` will read in all existing brain structures. Set `brainstructures=c("left","right")`, for example, to read in just the left and right cortex data. The full set of choices for `brainstructures` is any combination of `"left"`, `"right"` and `"subcortical"`; `"all"` for all three; or `"existing"` (the default).
 
-`"xifti"` objects are lists of three entries: `data` (the grayordinate data matrix, separated by brainstructure), `surf` (surface geometry), and `meta` (metadata, most of which is from the NIFTI XML header). `surf` distinguishes a `"xifti"` from a CIFTI file: the left and right cortical surface geometries are not included in CIFTI files, so they must be read from separate surface GIFTI files (ending in `surf.gii`). A surface must be compatible: the number of vertices must be the same, and each vertex in the CIFTI data must correspond to the vertex location in the corresponding GIFTI surface file. In this way, a `"xifti"` represents a combination of a CIFTI file with compatible GIFTI files for the cortical mesh.
+`"xifti"` objects are lists of three entries: `data` (the grayordinate data matrix, separated by brain structure), `surf` (surface geometry), and `meta` (metadata, most of which is from the CIFTI XML header). `surf` distinguishes a `"xifti"` from a CIFTI file: the left and right cortical surface geometries are not included in CIFTI files, so they must be read from separate surface GIFTI files (ending in `.surf.gii`). A surface must be compatible: the number of vertices must be the same, and each vertex in the CIFTI data must correspond to the vertex location in the corresponding GIFTI surface file. In this way, a `"xifti"` represents a combination of a CIFTI file with compatible GIFTI files for the cortical mesh.
 
 We can add GIFTI surface geometries with `add_surf`:
 
@@ -94,7 +95,7 @@ xii
 Alternatively, we could have provided the surface geometries at the outset of reading the CIFTI file:
 
 ```{r}
-xii2 <- read_xifti(cifti_fnames["dtseries"], surfL_fname=surfL_fname, surfR_fname=surfR_fname)
+xii2 <- read_cifti(cifti_fnames["dtseries"], surfL_fname=surfL_fname, surfR_fname=surfR_fname)
 all.equal(xii, xii2) # same result
 ```
 
@@ -108,36 +109,73 @@ str(xii_info, nchar.max=50) # shows header structure
 To read in only certain columns of a CIFTI file, use the `idx` argument:
 
 ```{r}
-read_xifti(cifti_fnames["dtseries"], idx=2) # second column only
+read_cifti(cifti_fnames["dtseries"], idx=2) # second column only
 ```
 
-### Writing
+## Inside a `"xifti"`: the medial wall and the subcortex
+
+The cortical data in a `"xifti"` only has rows for the vertices that carry data. Vertices on the medial wall, where the two hemispheres join and there is no cortex, are left out, and a logical mask in the metadata records which vertices were kept. Likewise, the subcortical data has one row per in-mask voxel, and the structure label of each voxel and the 3D mask are stored in the metadata. Let's look at the "ones" dscalar file, which has all three brain structures:
+
+```{r}
+xii_ones <- read_cifti(cifti_fnames["dscalar_ones"])
+sapply(xii_ones$data, dim)                         # rows & columns per brain structure
+table(xii_ones$meta$cortex$medial_wall_mask$left)  # FALSE = medial wall
+head(table(xii_ones$meta$subcort$labels))          # voxels per structure
+dim(unmask_subcortex(xii_ones))                    # back to a 3D volume
+```
+
+Use `move_from_mwall` to put the medial wall vertices back into the data as rows (here filled with `NA`), which is convenient when the data must line up with every vertex of a surface. `move_to_mwall` does the opposite: it masks out the vertices whose value is `NA` (or another value you choose).
+
+```{r}
+xii_full <- move_from_mwall(xii_ones, value=NA)
+c(nrow(xii_ones), nrow(xii_full))
+all.equal(move_to_mwall(xii_full, values=NA), xii_ones)
+```
+
+## Writing
 
 When a `"xifti"` object is written to files, the CIFTI components are placed in a CIFTI file and the surface geometries, if any, are placed in GIFTI files.
 
 ```{r}
 out_dir <- tempdir()
 
-write_xifti(
+write_cifti(
   xii, 
   file.path(out_dir, "my_cifti.dtseries.nii"), 
   file.path(out_dir, "my_L.surf.gii"), file.path(out_dir, "my_R.surf.gii")
 )
 ```
 
-With `separate_cifti`, a CIFTI can be separated and written into its component parts: the cortical data can be written to GIFTI metric or label files, and the subcortical data can be written to a NIFTI file. In addition, any ROIs or labels will also be written to files. The files are automatically named unless new file names are provided.
+With `separate_cifti`, a CIFTI can be separated and written into its component parts: the cortical data can be written to GIFTI metric or label files, and the subcortical data can be written to a NIFTI file. In addition, any ROIs or labels will also be written to files. If `write_dir` is given, every component is written there, and those without a file name argument are named automatically. If `write_dir` is not given, only the components with a file name argument are written. In both cases the name of the CIFTI file (without its extension) is prepended to each file name.
 
 ```{r}
-# Use default names for everything except left cortex
-separated_fnames = separate_cifti(
+# Use default names for everything except left cortex.
+#   ("ones_1k." is prepended to every name, including the one given here.)
+separated_fnames <- separate_cifti(
   cifti_fnames["dscalar_ones"], brainstructures="existing", 
   cortexL_fname="my_left_cortex.func.gii", write_dir = out_dir
 )
-# Files written to `out_dir`, or current working dir. if not specified
+# All files are written to `out_dir`. Without `write_dir`, 
+#   only the left cortex file would have been written.
 basename(separated_fnames)
 ```
 
-Separated files can be read into R with the `oro.nifti`, `RNifti`, and `gifti` packages, and combined into a `"xifti"` object with `as.xifti`.
+`write_xifti2` does the same for a `"xifti"` object, and `read_xifti2` reads cortical GIFTI files back into a `"xifti"`. This is the way to exchange data with software that reads GIFTI and NIFTI files but not CIFTI files.
+
+```{r}
+part_dir <- file.path(out_dir, "parts")
+dir.create(part_dir)
+part_fnames <- write_xifti2(xii_ones, write_dir=part_dir)
+basename(part_fnames)
+
+xii_back <- read_xifti2(
+  cortexL=part_fnames[["cortexL"]], cortexL_mwall=part_fnames[["ROIcortexL"]],
+  cortexR=part_fnames[["cortexR"]], cortexR_mwall=part_fnames[["ROIcortexR"]]
+)
+all.equal(xii_back$data$cortex_left, xii_ones$data$cortex_left)
+```
+
+Separated files can also be read into R with the `gifti`, `oro.nifti`, and `RNifti` packages. The data matrices and arrays extracted from them can then be combined into a `"xifti"` object with `as.xifti`.
 
 # Visualization
 
@@ -148,9 +186,12 @@ library(rgl)
 
 rgl::setupKnitr()
 
-# Sometimes the first OpenGL window does not render properly.
-rgl::open3d(); rgl::close3d()
+# With OpenGL, sometimes the first window does not render properly.
+#   (This is not needed on macOS 26 and later; see below.)
+invisible(rgl::open3d()); invisible(rgl::close3d())
 ```
+
+Some plots need additional packages to be installed: `manipulateWidget` for the slider shown when several columns are plotted interactively, `ggpubr` for the color legend of label data, and `png`, `grid` and `gridExtra` for `view_comp` and the `together` argument.
 
 **macOS 26 (Tahoe) and later.** OpenGL does not work on these versions of macOS, so `ciftiTools` automatically draws the cortical plots with a web browser instead. Your code stays the same: interactive plots are shown as HTML widgets, and PNG files are captured with a headless (windowless) Chrome browser. Saving PNG files needs the `webshot2`, `chromote` and `htmlwidgets` packages and a one-time download of headless Chrome. In an interactive R session, `ciftiTools` offers to do both the first time you save a PNG. To knit a document such as this one, which runs non-interactively, set them up once beforehand:
 
@@ -166,24 +207,23 @@ After that, `ciftiTools` finds the downloaded Chrome automatically in every sess
 
 Now let's take a look! 
 
-### Surface visualization
+## Surface visualization
 
 `view_xifti_surface(xii)` displays the cortical data on the surface mesh. This function has several primary arguments:
 
 * `color_mode` specifies the nature of the data values: `"sequential"`, `"qualitative"` and `"diverging"`. If it is not provided, a default mode that makes sense for the data will be used.
 * `colors` specifies the color palette to use. If it is not provided, a default palette that makes sense for the `color_mode` is used.
 * `idx` controls which column(s) to display.
-* `widget` and `fname` control the output type. If `fname` is not provided, an interactive plot is created: by default, an OpenGL window if the length of `idx` is one, and an embedded HTML widget if the length of `idx` is greater than one. `widget` can be used to override this default. On the other hand, if `fname` is provided, static image files (png) for each `idx` are created, unless `fname` ends in `.html` in which case an interactive html file will be saved. Lastly, although OpenGL windows can be embedded in R Markdown documents for knitting through screenshotting capabilities, the results are unstable. We recommend embedding either widgets or static images (using `fname` to save temporary image files, and then adding them with `:knitr::include_graphics`). Refer to the source code of this vignette to see how this works.
+* `widget` and `fname` control the output type. If `fname` is not provided, an interactive plot is created: by default, an OpenGL window if the length of `idx` is one, and an embedded HTML widget if the length of `idx` is greater than one. (Where OpenGL is not available, as on macOS 26 and later or when `rgl.useNULL()` is `TRUE`, an HTML widget is always used.) `widget` can be used to override this default. On the other hand, if `fname` is provided, a static PNG image file is created for each `idx`, unless `fname` ends in `.html`, in which case an interactive HTML file is saved. Lastly, although OpenGL windows can be embedded in R Markdown documents for knitting through screenshotting capabilities, the results are unstable. We recommend embedding either widgets or static images (using `fname` to save temporary image files, and then adding them with `knitr::include_graphics`). Refer to the source code of this vignette to see how this works.
 * `surfL` and `surfR` specify the surface geometry to plot the data on. If not provided, the surfaces in the `"xifti"` object are used, if available; if not, the "inflated" surfaces included in `ciftiTools` are used.
 
-Let's see a couple examples. We'll first look at two indices from the dtseries file. Notice how a slider is added to control which index is being visualized. Also note that the default surfaces are automatically used for visualization. 
-(In our case, the included surfaces _are_ the default surfaces.) Try clicking and dragging around to rotate, and scrolling to zoom in and out. 
+Let's see a couple examples. We'll first look at two indices from the dtseries file. Notice how a slider is added to control which index is being visualized. Also note that the surfaces we added to `xii` earlier are used for visualization. (Had `xii` contained no surfaces, the inflated surfaces included in `ciftiTools` would have been used automatically; here they are the same surfaces.) Try clicking and dragging around to rotate, and scrolling to zoom in and out. 
 
-```{r, fig.cap="dtseries file; first column; sequential palette", fig.width=5, fig.height=4.2}
+```{r, fig.cap="dtseries file; first two columns; sequential palette", fig.width=5, fig.height=4.2}
 view_xifti_surface(xii, idx=seq(2), zlim=c(1,2), title='color_mode = "sequential"')
 ```
 
-Next we'll look at the single-column dlabel file. 
+Next we'll look at the first column of the dlabel file. (When `idx` is not given, only the first column is displayed.)
 
 ```{r, fig.cap="dlabel file; first label; palette from label metadata", fig.width=5}
 view_xifti_surface(
@@ -194,9 +234,9 @@ view_xifti_surface(
 )
 ```
 
-### Volume visualization
+## Volume visualization
 
-`view_xifti_volume(xii)` displays the subcortical data in slices. By default, a series of slices is displayed overlaid on the MNI template. The orientation and numbers of slices can be adjusted. A .png or .pdf file can be written with `fname`. The same color arguments from `view_xifti_surface` work too: `colors`, `color_mode` and `zlim`.
+`view_xifti_volume(xii)` displays the subcortical data in slices. By default, a series of slices is displayed overlaid on the MNI template. The orientation and number of slices can be adjusted. A PNG or PDF file can be written with `fname`. The same color arguments from `view_xifti_surface` work too: `colors`, `color_mode` and `zlim`.
 
 ```{r, fig.cap="Subcortical data (all ones)", fig.height=6, fig.width=4}
 # cifti_fnames["dscalar_ones"] is the only file with subcortical data
@@ -204,13 +244,27 @@ xii <- read_cifti(cifti_fnames["dscalar_ones"], brainstructures="subcortical")
 view_xifti_volume(xii)
 ```
 
-The S3 method `plot(xii)` will display all the data present in the `xifti` using `view_xifti_surface`, `view_xifti_volume`, or both. If both plots are made, the color mode and range will be shared between the two plots. 
+The S3 method `plot(xii)` will display all the data present in the `"xifti"` using `view_xifti_surface`, `view_xifti_volume`, or both. If both plots are made, the color mode and range will be shared between the two plots. 
 
-### Tips and tricks
+## Tips and tricks
 
-`NA` values will be uncolored. You can use this to, for example, only color values meeting a certain threshold.
+**Colors and multi-panel figures.** `colors` accepts a vector of colors, the name of an `RColorBrewer` or `viridisLite` palette, or `"ROY_BIG_BL"`. `zlim` sets the range of the color scale; for a diverging scale, three values can be given (minimum, midpoint, maximum). `digits` controls the tick labels of the color bar. When writing image files, `together="idx"` arranges the plots of several columns in one image with a shared color bar. For full control over the layout, write each plot to its own file and combine them with `view_comp`. (An example is in the mesh operations section below.)
+
+```{r, fig.cap="Two columns in one image, with a custom diverging palette"}
+xii_z <- scale_xifti(read_cifti(cifti_fnames["dscalar"])) # z-scores
+plt_fname <- file.path(out_dir, "z_maps.png")
+view_xifti_surface(
+  xii_z, idx=1:2, color_mode="diverging",
+  colors=c("navy", "white", "firebrick"), zlim=c(-3, 0, 3), digits=1,
+  together="idx", together_title="z-scores", fname=plt_fname
+)
+knitr::include_graphics(plt_fname, dpi=180)
+```
+
+**Selective coloring.** `NA` values will be uncolored. You can use this to, for example, only color values meeting a certain threshold.
 
 ```{r, fig.cap="dscalar; using NA values to selectively color", fig.width=5}
+# The file is 6k: upsample to 12k, just to get smoother-looking borders.
 xii <- read_cifti(cifti_fnames["dscalar"], resamp_res=12000)
 # Convert to z-scores
 xii <- scale_xifti(xii)
@@ -222,7 +276,7 @@ view_xifti_surface(
 )
 ```
 
-Something to note is that the shadows from 3D rendering will darken colors in some folded regions of the brain. Another consideration is that the colors are smoothed continuously. In some situations, these default 3D shading properties may be undesirable. The `shadows` and `material` arguments can be used to adjust aspects of 3D shading.
+**Shading.** Something to note is that the shadows from 3D rendering will darken colors in some folded regions of the brain. Another consideration is that the colors are smoothed continuously. In some situations, these default 3D shading properties may be undesirable. The `shadows` and `material` arguments can be used to adjust aspects of 3D shading.
 
 To demonstrate, we'll first remove shadows, and then remove both shadows and color smoothing. We'll also use static images here to show how that works.
 
@@ -249,25 +303,26 @@ view_xifti_surface(
 knitr::include_graphics(xii_plts, dpi=250)
 ```
 
-# Resampling and smoothing
+# Resampling, smoothing and imputing
 
-### Resampling
+## Resampling
 
-`ciftiTools` can resample CIFTI files to a lower resolution. Here, we resample the 32k dtseries file to 2k. (The number refers to the count of vertices on a single hemisphere.) We also provide the surfaces and resample them in conjunction.
+`ciftiTools` can resample CIFTI files to a different resolution, usually a lower one. Here, we resample the 32k dtseries file to 2k. (The number refers to the count of vertices on a single hemisphere.) We also provide the surfaces and resample them in conjunction.
 
 ```{r}
 resampled_xii_fname <- "my_new_resampled.dtseries.nii"
 resampled_surfL_fname <- "my_resampled_surfL.surf.gii"
 resampled_surfR_fname <- "my_resampled_surfR.surf.gii"
   
-xii_2k <- resample_cifti(
+resampled_fnames <- resample_cifti(
   cifti_fnames["dtseries"], resampled_xii_fname,
   resamp_res = 2000,
-  surfL_fname, surfR_fname,
-  resampled_surfL_fname, resampled_surfR_fname,
-  write_dir = out_dir
+  surfL_original_fname = surfL_fname, surfR_original_fname = surfR_fname,
+  surfL_target_fname = resampled_surfL_fname, 
+  surfR_target_fname = resampled_surfR_fname,
+  write_dir = out_dir, verbose = FALSE
 )
-basename(xii_2k)
+basename(resampled_fnames)
 ```
 
 Resampling can also be performed while reading a CIFTI file into R. 
@@ -276,7 +331,9 @@ Resampling can also be performed while reading a CIFTI file into R.
 read_cifti(cifti_fnames["dscalar"], resamp_res=2000)
 ```
 
-### Smoothing
+Resampling changes the resolution within one template. To move data between templates, for example from `fsaverage` to `fs_LR`, use `remap_cifti` (or `remap_gifti` for a single hemisphere). It needs the registration sphere of each hemisphere in both the original and the target space, which are not included in `ciftiTools`. See `?remap_cifti` for details, including the choice of resampling method.
+
+## Smoothing
 
 Use `smooth_cifti` to perform smoothing. Like resampling, this function works on both CIFTI files and `"xifti"` objects.
 
@@ -288,6 +345,8 @@ smooth_cifti(
   cifti_fnames["dtseries"], file.path(out_dir, sm_xii_fname), surf_FWHM=7
 )
 ```
+
+With a `"xifti"` object, the smoothed `"xifti"` is returned directly: `xii_sm <- smooth_cifti(xii, surf_FWHM=7)`. If no surfaces are provided, the midthickness surfaces included in `ciftiTools` are used for smoothing.
 
 We'll make a widget comparing the original and smoothed CIFTI, and use the default diverging palette.
 
@@ -303,14 +362,56 @@ view_xifti_surface(
 )
 ```
 
-# Manipulation & Math
+## Imputing
+
+`impute_xifti` fills in `NA` values (or the locations in a mask you provide) using the values of neighboring vertices and voxels. It needs to know which vertices are neighbors, so the surface of each cortex with data must be added first. Here we delete the values of 2000 vertices at random, and then recover them:
+
+```{r}
+xii_orig <- read_cifti(cifti_fnames["dtseries"], brainstructures="left", idx=1)
+xii_orig <- add_surf(xii_orig, surfL="midthickness")
+
+set.seed(1)
+gone <- sample(nrow(xii_orig), 2000)
+xii_hole <- xii_orig
+xii_hole$data$cortex_left[gone, 1] <- NA
+
+xii_fill <- impute_xifti(xii_hole)
+sum(is.na(as.matrix(xii_fill))) # no more missing values
+# Compare the imputed values to the original ones.
+cor(as.matrix(xii_fill)[gone], as.matrix(xii_orig)[gone])
+```
+
+The default method solves for all the missing values at once; `method="layerwise"` instead fills them in from the edges inward.
+
+# Manipulation and math
 
 You can treat the `"xifti"` as a data matrix with the base R functions `as.matrix`, `nrow`, and `ncol`.
 
 ```{r}
-xiiL <- read_xifti(cifti_fnames["dscalar"], brainstructures="left")
+xiiL <- read_cifti(cifti_fnames["dscalar"], brainstructures="left")
 dim(as.matrix(xiiL))
 ```
+
+A common workflow is to take the data matrix out, compute on it, and put the result back. `newdata_xifti` replaces the data of a `"xifti"` with a matrix that has the same number of rows, keeping all the metadata:
+
+```{r}
+xii_twos <- newdata_xifti(xii_ones, as.matrix(xii_ones) * 2)
+range(xii_twos)
+```
+
+A `"xifti"` can also be made from scratch with `as.xifti`, using a data matrix for each brain structure. The new object has no intent yet; `convert_xifti` can assign one and name the columns.
+
+```{r}
+set.seed(0)
+xii_new <- as.xifti(
+  cortexL = matrix(rnorm(1002 * 2), ncol=2),
+  cortexR = matrix(rnorm(1002 * 2), ncol=2)
+)
+xii_new <- convert_xifti(xii_new, "dscalar", names=c("Map A", "Map B"))
+xii_new
+```
+
+`scale_xifti` centers and scales each column, like `base::scale`, and `transform_xifti` applies a vectorized function to every data value. (Both were used in the thresholding example above.)
 
 `apply_xifti` applies a function along the rows or columns of a `"xifti"`. The base R `apply` function also works on `"xifti"` objects. The difference is that when applying a function along the rows, the former will return a `"xifti"` whereas the latter will return a data matrix. For example, we can compute the mean at each data location like so:
 
@@ -326,10 +427,10 @@ cquants <- apply_xifti(xiiL, 2, quantile, c(.1, .5)) # Quantiles of each column
 cquants
 ```
 
-`combine_xifti` combines multiple `"xifti"`s with different brainstructures.
+`combine_xifti` combines multiple `"xifti"`s with different brain structures.
 
 ```{r}
-xiiR <- read_xifti(cifti_fnames["dscalar"], brainstructures="right")
+xiiR <- read_cifti(cifti_fnames["dscalar"], brainstructures="right")
 xii <- combine_xifti(xiiL, xiiR)
 xii
 ```
@@ -337,7 +438,28 @@ xii
 `convert_xifti` converts the intent of a `"xifti"`.
 
 ```{r}
-convert_xifti(xii, "dtseries") # Convert from dscalar to dtseries (don't use it)
+convert_xifti(xii, "dtseries") # Convert from dscalar to dtseries (result not saved)
+```
+
+The most useful case is making a dlabel, where each data value is a category with a name and a color. Here we label each vertex by whether its myelin value is low, typical or high. (We set `add_white=FALSE` because otherwise white is put first in the list of colors, ahead of the three colors we give.)
+
+```{r}
+# z-scores of the first column, cut into three categories: 1, 2 and 3
+xii_cat <- scale_xifti(select_xifti(xii, 1))
+xii_cat <- transform_xifti(xii_cat, function(x){ as.numeric(cut(x, c(-Inf, -1, 1, Inf))) })
+xii_cat <- convert_xifti(
+  xii_cat, "dlabel", levels=1:3, labels=c("low", "typical", "high"),
+  colors=c("blue", "grey", "red"), add_white=FALSE
+)
+xii_cat$meta$cifti$labels[[1]]
+```
+
+When writing an image file, `together="leg"` places the color legend below the plot.
+
+```{r, fig.cap="A dlabel made from numeric data"}
+plt_fname <- file.path(out_dir, "myelin_categories.png")
+view_xifti_surface(xii_cat, together="leg", fname=plt_fname)
+knitr::include_graphics(plt_fname, dpi=180)
 ```
 
 `merge_xifti` concatenates data matrices from multiple `"xifti"`s column-wise.
@@ -346,27 +468,27 @@ convert_xifti(xii, "dtseries") # Convert from dscalar to dtseries (don't use it)
 xii <- merge_xifti(xii, xii) # Columns are repeated twice now.
 ```
 
-`remove_xifti` removes a brainstructure(s) from a `"xifti"`.
+`remove_xifti` removes one or more brain structures from a `"xifti"`.
 
 ```{r}
 xii <- remove_xifti(xii, "cortex_left") # Now only the right cortex data is included.
 xii
 ```
 
-`select_xifti` subsets or re-orders the columns of the data matrix of a `"xifti"`.
+`select_xifti` subsets or re-orders the columns of the data matrix of a `"xifti"`. (We first rename the columns with `set_names_xifti`.)
 
 ```{r}
-xii$meta$cifti$names <- paste("Column", seq(4))
+xii <- set_names_xifti(xii, paste("Column", seq(4)))
 xii <- select_xifti(xii, c(4,3,2)) # Reverse column order & drop the first.
 xii
 ```
 
-S3 methods allow for univariate transformations of `"xifti"` objects as well as arithmetic operations of multiple `"xifti"` objects.
+S3 methods allow for univariate transformations of `"xifti"` objects as well as arithmetic operations of multiple `"xifti"` objects. Summary functions such as `max` and `range`, math functions such as `exp`, `log` and `sqrt`, and the arithmetic and comparison operators all work.
 
 ```{r}
-max(as.matrix(xii))
+max(xii) # same as `max(as.matrix(xii))`
 xii <- 1 - exp(xii) / (xii * 2 + 3)
-max(as.matrix(xii))
+range(xii)
 ```
 
 # Working with surfaces
@@ -384,7 +506,7 @@ These can be written back to GIFTI files, visualized, and resampled. Resampling 
 
 ```{r, fig.width=4}
 # Writing
-write_surf_gifti(surf, file.path(out_dir, "my.L.surf"))
+write_surf_gifti(surf, file.path(out_dir, "my.L.surf.gii"))
 
 # Resampling and visualizing
 surf <- resample_surf(surf, resamp_res=2000, "left")
@@ -393,7 +515,7 @@ plot(surf)
 
 ```{r}
 # Resample a GIFTI file
-resample_gifti(surfL_fname, file.path(out_dir, "my.L.2k.surf.gii"), "left", resamp_res=8000)
+resample_gifti(surfL_fname, file.path(out_dir, "my.L.8k.surf.gii"), "left", resamp_res=8000)
 ```
 
 As mentioned earlier, the inflated surface is included as a GIFTI file and can be accessed with `ciftiTools.files()`. It is used as default for visualizing data with `view_xifti_surface`. But two more surfaces are available through the function `load_surf`:
@@ -408,6 +530,22 @@ plot(xii, title = "Left very inflated | Right midthickness", fname=xii_fname)
 knitr::include_graphics(xii_fname, dpi=180)
 ```
 
+`surf_area` gives the surface area belonging to each vertex. Vertices do not all cover the same area, so it can be used to weight averages over the cortex. Use an anatomical surface such as the midthickness for this, rather than an inflated one.
+
+```{r}
+surf_mid <- load_surf("left", "midthickness")
+area <- surf_area(surf_mid, by="vertex")
+
+# Second column of the dtseries file: cortical thickness.
+xii_thick <- read_cifti(cifti_fnames["dtseries"], brainstructures="left", idx=2)
+# Keep the areas of the vertices that have data (drop the medial wall).
+area <- area[xii_thick$meta$cortex$medial_wall_mask$left]
+c(
+  unweighted = mean(as.matrix(xii_thick)),
+  area_weighted = weighted.mean(as.matrix(xii_thick), area)
+)
+```
+
 Lastly, let's demonstrate the ability to plot vertices and edges. (This can also be done when plotting `"xifti"` objects with data, using the same arguments.)
 
 ```{r, fig.cap="Surface with vertices drawn in blue", fig.width=3}
@@ -419,7 +557,7 @@ plot(surf, vertex_size=3, view="lateral", vertex_color="blue", zoom=1)
 plot(surf, edge_color="black", view="lateral", zoom=1)
 ```
 
-### Mesh operations
+## Mesh operations
 
 `ciftiTools` includes several functions for operations that depend on the vertex adjacencies of the surface mesh.  
 
@@ -436,14 +574,14 @@ parc_name2 <- gsub("17networks_LH_", "", parc_name)
 # Create a new `"xifti"` with 1 at that parcel, 0 elsewhere.
 xii <- apply_xifti(xii, 1, function(x){ifelse(x==4, 1, 0)})
 
-# Create another, dilating that parcel mask by 3 layers.
+# Dilate that parcel mask by 3 layers. The result is a vector, not a `"xifti"`.
 xii_d3 <- edit_mask_surf(
   xii$data$cortex_left[,1], mwall=rep(TRUE, 32492), 
   surf=load_surf("left"),
   do="dilate", depth=3
 )
 
-# Merge the two `"xifti"` objects and convert back to dlabel.
+# Add the dilated mask as a second column, and convert back to dlabel.
 xii <- newdata_xifti(xii, cbind(as.matrix(xii), xii_d3))
 xii <- convert_xifti(xii, "dlabel", colors="blue", labels=c("(masked)", parc_name2))
 
@@ -458,21 +596,22 @@ knitr::include_graphics(fnames[4], dpi=180)
 
 `even_vert_samp` obtains a subset of vertices sampled evenly across the mesh. It works by downsampling the mesh and then identifying the original vertices closest to the vertices on the downsampled mesh. 
 
-```{r, fig.cap="500 evenly-sampled vertices"}
+```{r, fig.cap="About 500 evenly-sampled vertices"}
 # Load a left-hemisphere surface.
 surfL <- load_surf("left")
 
-# Get 500 vertices evenly sampled on the mesh.
+# Get about 500 vertices evenly sampled on the mesh. (The exact number 
+#   depends on the downsampled mesh; here it is 492.)
 v <- even_vert_samp(surfL, 500)
 
 # Get a mask of the 32k vertices indicating which are in the sample.
 v2 <- seq(nrow(surfL$vertices)) %in% v
 
-# Make a xifti having "1" for in-mask vertices, "0" elsewhere.
+# Make a `"xifti"` having 1 for in-mask vertices, 0 elsewhere.
 xii <- as.xifti(as.matrix(v2*1), surfL=surfL)
 
 xii <- convert_xifti(xii, "dlabel", colors="black")
-xii <- resample_cifti(xii, resamp_res=50000) # for viz.
+xii <- resample_cifti(xii, resamp_res=50000, verbose=FALSE) # for viz.
 xii_plt <- tempfile(fileext=".png")
 plot(xii, fname=xii_plt)
 knitr::include_graphics(xii_plt, dpi=180)
@@ -480,11 +619,11 @@ knitr::include_graphics(xii_plt, dpi=180)
 
 # Working with parcellations
 
-### Loading included parcellations 
+## Loading included parcellations 
 
-`ciftiTools` includes several commonly-used parcellations which can be loaded in as a single-column dlabel `"xifti"` with `load_parc`: the 2018 Schaefer parcellations at 100, 400, and 1000 parcels resolutions, and the 2011 Yeo 7- and 17-network parcellations. Refer to `?load_parc` for their corresponding references. Any other parcellations can be read in with `read_cifti`. 
+`ciftiTools` includes several commonly-used parcellations which can be loaded in as a single-column dlabel `"xifti"` with `load_parc`: the 2018 Schaefer parcellations with 100, 400, and 1000 parcels, and the 2011 Yeo 7- and 17-network parcellations. Refer to `?load_parc` for their corresponding references. Any other parcellations can be read in with `read_cifti`. (When there are more than 200 labels, as here, the color legend is skipped with a warning, which we suppress.)
 
-```{r fig.cap="Schaefer 400 parcellation (label colors)", fig.width=5}
+```{r fig.cap="Schaefer 400 parcellation (label colors)", fig.width=5, warning=FALSE}
 parc <- load_parc("Schaefer_400")
 # parc <- read_cifti("my_parcellation.dlabel.nii")
 
@@ -501,11 +640,14 @@ summary(parc)
 
 ```{r}
 parc <- parc_add_subcortex(parc)
-max(parc) # 400 cortex parcels + 19 subcortex parcels
+# 421: keys 1-400 are the cortex parcels, and keys 403-421 are the 19 
+#   subcortical structures. (Keys 401 and 402, for "Cortex-L" and 
+#   "Cortex-R", are not used by any location.)
+max(parc)
 summary(parc) # After `parc_add_subcortex`
 ```
 
-### Applying a parcellation to data
+## Applying a parcellation to data
 
 `apply_parc` will apply a function to one `"xifti"` across each parcel specified by another `"xifti"`. A common example is computing the average timeseries of each parcel:
 
@@ -516,7 +658,7 @@ rbind(head(parc_tab), tail(parc_tab)) # Keys 0-51 (52 total)
 ```
 
 ```{r}
-dat <- read_cifti(ciftiTools.files()$cifti["dtseries"])
+dat <- read_cifti(cifti_fnames["dtseries"])
 dim(dat)
 ```
 
@@ -531,14 +673,26 @@ dim(pmean) # 52 parcels x 2 data columns
 
 For real timeseries data, `cor(t(pmean))` would give the parcels x parcels functional connectivity matrix.
 
-`apply_parc` also has an argument which converts the result to a `"xifti"` object. Each location's value will be the value of its corresponding parcel. Below is an example. We'll also take this opportunity to show that palettes from `RColorBrewer` and `viridisLite` are supported, by using the magma palette from `viridisLite`. 
+After computing on the parcel values in R, `parc_vals_to_xifti` maps a parcels x columns matrix back onto the brain, giving every location the value of its parcel. The result is a `"xifti"` which can be plotted or written to a CIFTI file. For example, to compare the mean of each parcel with the other parcels:
 
-```{r, fig.cap="Median values for the 51 components in the Yeo 7 parcellation"}
+```{r}
+pmean_z <- scale(pmean) # any parcels x columns matrix
+xii_pz <- parc_vals_to_xifti(parc, pmean_z)
+xii_pz
+```
+
+`apply_parc` also has an argument, `return_as`, which does both steps at once and returns the result as a `"xifti"` object. Below is an example. We'll also take this opportunity to show that palettes from `RColorBrewer` and `viridisLite` are supported, by using the magma palette from `viridisLite`. 
+
+```{r, fig.cap="Median value of the second column within each of the 51 parcels in the Yeo 7 parcellation"}
 
 # Obtain the min/max, quartiles, and mean value
 #   of the second data column, within each parcel.
 #   (`FUN` receives a locations x columns matrix, so we
 #   flatten it to a vector to get the numeric `summary`.)
+#   `mwall_values=0` gives the medial wall vertices of `dat` the value 
+#   0 instead of `NA`, so that `summary` returns the same six numbers 
+#   for every parcel. (The medial wall parcel, "???", therefore has a 
+#   median of 0, and is drawn in the darkest color.)
 psumm <- apply_parc(
   select_xifti(dat, idx=2),
   parc, mwall_value=0, 
@@ -560,4 +714,4 @@ A citation for the package itself can be printed with:
 citation("ciftiTools")
 ```
 
-Refer to the README for citation information for the surfaces, parcellations, and other data included in `ciftiTools`, as well as the Connectome Workbench. Also check the DESCRIPTION file to get a list of R packages used, including `rgl`. 
+Refer to the README for citation information for the surfaces, parcellations, and other data included in `ciftiTools`. If you use functions that rely on the Connectome Workbench, please cite it as well. Also check the DESCRIPTION file to get a list of R packages used, including `rgl`. 

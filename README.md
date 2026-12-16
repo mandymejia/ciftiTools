@@ -185,22 +185,23 @@ plot(xii)
 We can also convert metric GIFTI files and/or NIFTI files to CIFTI files
 (or vice versa) using the `"xifti"` object as an intermediary.
 
-### How do I convert to CIFTI Format…
+### How do I convert to CIFTI format…
 
 #### …from NIFTI volumetric cortical data?
 
 The cortex data will have to be projected to the surface. If the data
 are in [BIDS format](https://bids.neuroimaging.io/), then
-[fMRIprep](https://fmriprep.org/en/latest/index.html) can be used to
+[fMRIPrep](https://fmriprep.org/en/latest/index.html) can be used to
 convert the volumetric cortex data to `fsaverage` surface space. Note
 that `ciftiTools::remap_cifti` can be used after to convert from
 `fsaverage` to `fs_LR` surface space, since some CIFTI-related packages
-assume the data are registered to `fs_LR`. `fMRIprep` is a wrapper
-around [FreeSurfer](https://surfer.nmr.mgh.harvard.edu/) commands;
+assume the data are registered to `fs_LR`. fMRIPrep is a wrapper around
+[FreeSurfer](https://surfer.nmr.mgh.harvard.edu/) commands;
 alternatively, commands from FreeSurfer can be used directly. Relevant
 commands include `mri_vol2surf`, `fslregister`, `mris_preproc`, and
 `mris_convert`. The result of `mris_convert` will be in GIFTI format,
-which can be converted into CIFTI format with `ciftiTools::as.cifti`.
+which can be read into a `"xifti"` object with `ciftiTools::read_xifti2`
+and then written to a CIFTI file with `ciftiTools::write_cifti`.
 
 More options include those from the [Connectome
 Workbench](https://www.humanconnectome.org/software/workbench-command/-volume-to-surface-mapping),
@@ -277,7 +278,7 @@ Then, restart your computer and try loading `rgl` again.
   intents only.
 - Other structural neuroimaging files:
   [`fsbrain`](https://CRAN.R-project.org/package=fsbrain)
-- xml files: [`xml2`](https://CRAN.R-project.org/package=xml2)
+- XML files: [`xml2`](https://CRAN.R-project.org/package=xml2)
 - Interactive 3D rendering:
   [`rgl`](https://CRAN.R-project.org/package=rgl)
 
@@ -309,4 +310,4 @@ Imaging Group
     3095–3114 (2018).
 3.  Kong, R. et al. Individual-Specific Areal-Level Parcellations
     Improve Functional Connectivity Prediction of Behavior. Cereb Cortex
-    31, 4477-4500 (2021).
+    31, 4477–4500 (2021).
