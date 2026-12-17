@@ -72,3 +72,7 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Language: en-US
 Config/roxygen2/version: 8.1.1
+Config/testthat/edition: 3
+Config/testthat/parallel: true
+Config/testthat/start-first: plotting_together, decisions-viewers_surface, misc*,
+    plotting_surf*

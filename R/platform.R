@@ -179,8 +179,11 @@ offer_render_setup <- function(missing_pkgs, get_chrome) {
 #' @param fname The PNG file to write.
 #' @noRd
 web_snapshot <- function(fname) {
+  # Seconds for Chrome to draw the scene before the screenshot. Not a
+  # documented option: the tests lower it, to save time (see "tests/testthat/setup.R").
+  delay <- getOption("ciftiTools_snapshot_delay", 0.5)
   withCallingHandlers(
-    suppressMessages(rgl::snapshot3d(fname, delay = 3)),
+    suppressMessages(rgl::snapshot3d(fname, delay = delay)),
     warning = function(w) {
       if (grepl("webshot", conditionMessage(w), fixed = TRUE)) {
         stop(

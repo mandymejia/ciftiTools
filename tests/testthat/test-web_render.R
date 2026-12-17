@@ -94,8 +94,8 @@ test_that("plot(..., together='idx') without fname auto-generates a temp path an
     skip_if_no_surf_png()
     xii <- load_xii("dscalar")
     tmp_pattern <- tempfile(pattern = "before_")   # unused; just to snapshot the tempdir mtime baseline
-    r <- expect_message(
-      withVisible(plot(xii, idx = 1:2, together = "idx")),
+    expect_message(
+      r <- withVisible(plot(xii, idx = 1:2, together = "idx")),
       "Composite will be written to"
     )
     # side-effect only: return should be silent, file should exist
@@ -114,8 +114,8 @@ test_that("view_xifti_surface(..., together='idx') direct call also auto-generat
   with_web_render({
     skip_if_no_surf_png()
     xii <- load_xii("dscalar")
-    r <- expect_message(
-      withVisible(view_xifti_surface(xii, idx = 1:2, together = "idx")),
+    expect_message(
+      r <- withVisible(view_xifti_surface(xii, idx = 1:2, together = "idx")),
       "Composite will be written to"
     )
     expect_false(r$visible)

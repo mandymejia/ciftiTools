@@ -51,6 +51,8 @@ test_that("view_xifti_surface does not return the name of a legend it did not wr
 test_that("view_xifti_volume writes one pdf file with a page for each `idx`", {
   d <- tempfile("viz_"); dir.create(d)
   on.exit(unlink(d, recursive = TRUE))
+  # (A device left open by another test would make the last check fail.)
+  grDevices::graphics.off()
   out <- suppressMessages(view_xifti_volume(
     viz2_sub_xifti(ncol = 2), idx = 1:2, fname = file.path(d, "vol.pdf"),
     structural_img = NULL

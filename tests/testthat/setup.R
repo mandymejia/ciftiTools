@@ -11,3 +11,8 @@
 if (!interactive()) {
   options(device = function(...) grDevices::pdf(NULL))
 }
+
+# On the web render backend, each surface PNG waits for Chrome to draw the
+# scene before the screenshot: 3 seconds by default. A much shorter wait gives
+# the same image for the small test meshes, and saves minutes over the tests.
+options(ciftiTools_snapshot_delay = 0.2)
