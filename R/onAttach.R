@@ -77,7 +77,15 @@ welcome_msg <- function(wb_found=NULL) {
     } else {
       # Center each line under the 65-character banner. A line too long to
       # fit (e.g. a long Workbench path) is left as is.
-      found_lines <- strwrap(wb_found_msg(wb_found), 63)
+      # Break after "the Connectome Workbench" and before "To use a different
+      # one", then wrap each part.
+      found_msg <- wb_found_msg(wb_found)
+      found_parts <- regmatches(
+        found_msg,
+        gregexpr("(?<=Workbench) | (?=To use)", found_msg, perl=TRUE),
+        invert=TRUE
+      )[[1]]
+      found_lines <- unlist(lapply(found_parts, strwrap, 63))
       pad <- pmax(0, floor((65 - nchar(found_lines)) / 2))
       paste0("\n", paste0(strrep(" ", pad), found_lines, collapse="\n"))
     },
