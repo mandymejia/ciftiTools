@@ -379,6 +379,42 @@ view_xifti_surface.draw_title <- function(title, xifti_meta, this_idx, cex.title
   )
 }
 
+#' Draw a title as a 2D background of the current subscene
+#'
+#' Like \code{\link{view_xifti_surface.draw_title}}, but the title can be
+#'  placed anywhere along the width of the subscene. Used for the slider
+#'  title, to center it beneath the color bar.
+#'
+#' @param title The title text.
+#' @param x Horizontal position of the center of the title, as a fraction of
+#'  the subscene width.
+#' @inheritParams view_xifti_surface.draw_title
+#' @param bg The background color.
+#'
+#' @return The RGL object ID for the background
+#'
+#' @keywords internal
+#'
+view_xifti_surface.draw_title_2d <- function(title, x, cex.title, text_color, indiv_panel_width, bg){
+  if (is.null(cex.title)) {
+    cex.title <- indiv_panel_width / 250
+    if (nchar(title) > 20) { cex.title <- cex.title * sqrt(20 / nchar(title)) }
+    cex.title <- round(cex.title*100)/100
+  }
+
+  magnify <- 2 # render at 2x the viewport size, for sharp text
+  rgl::bgplot3d({
+    graphics::par(mar=c(0,0,0,0))
+    graphics::plot.new()
+    graphics::text(
+      x=x, y=.5, labels=title, adj=c(.5, .5),
+      # Match the size of text drawn with `rgl::text3d`.
+      cex=cex.title * magnify * 1.65,
+      col=text_color
+    )
+  }, bg.color=bg, magnify=magnify)
+}
+
 #' Draw brain hemisphere mesh in RGL
 #'
 #' See \code{\link{view_xifti_surface}} for details.
@@ -1449,9 +1485,19 @@ view_xifti_surface <- function(
 
     if (use_slider_title) {
       if (jj==1) {
-        rglIDs[[jj]][["slider_title"]] <- view_xifti_surface.draw_title(
-          slider_title, xifti$meta, this_idx, cex.title, text_color, indiv_panel_width
-        )
+        if (legend_embed && !is.null(colorbar_kwargs$smallplot)) {
+          # Center the slider title beneath the embedded color bar, which is
+          #   not centered in its panel. Text drawn with `rgl::text3d` can only
+          #   be centered, so draw it as a 2D background instead.
+          rglIDs[[jj]][["slider_title"]] <- view_xifti_surface.draw_title_2d(
+            slider_title, mean(colorbar_kwargs$smallplot[c(1,2)]),
+            cex.title, text_color, indiv_panel_width, bg
+          )
+        } else {
+          rglIDs[[jj]][["slider_title"]] <- view_xifti_surface.draw_title(
+            slider_title, xifti$meta, this_idx, cex.title, text_color, indiv_panel_width
+          )
+        }
       }
       rgl::next3d(current = NA, clear = FALSE, reuse = FALSE)
       if(all_panels_ncol==2){
