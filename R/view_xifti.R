@@ -501,7 +501,8 @@ view_xifti <- function(xifti, what=NULL, ...) {
     xifti, args, color_mode, zlim, colors,
     fname, fname_sub,
     legend_fname,
-    surfL, surfR, hemisphere, view, slider_title, NA_color, borders, alpha,
+    surfL, surfR, hemisphere, view, slider_title, NA_color, borders,
+    outline, outline_color, outline_width, alpha,
     edge_color, vertex_color, vertex_size, material, shadows, zoom,
     ...
     ) {

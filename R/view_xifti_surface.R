@@ -343,6 +343,137 @@ view_xifti_surface.color <- function(
   list(pal_base=pal_base, pal=pal, color_vals=values, unique_vals=unique_vals)
 }
 
+#' Get the outline data for \code{view_xifti_surface}
+#'
+#' See \code{\link{view_xifti_surface}} for details.
+#'
+#' @param outline See \code{\link{view_xifti_surface}}.
+#' @param xifti The \code{"xifti"} being plotted.
+#' @param idx The indices being plotted.
+#'
+#' @return A list with entries \code{"left"} and \code{"right"}: for each
+#'  cortex, a matrix of the outline values with one row per vertex (the medial
+#'  wall is \code{NA}), and either one column or one column per \code{idx}
+#'  (in the order of \code{idx}).
+#'  An entry is \code{NULL} if \code{outline} has no data for that cortex.
+#'
+#' @keywords internal
+#'
+view_xifti_surface.outline_data <- function(outline, xifti, idx) {
+  out <- list(left=NULL, right=NULL)
+
+  if (is.xifti(outline, messages=FALSE)) {
+    for (h in c("left", "right")) {
+      dat <- outline$data[[paste0("cortex_", h)]]
+      if (is.null(dat)) { next }
+      mwall <- outline$meta$cortex$medial_wall_mask[[h]]
+      if (!is.null(mwall)) { dat <- unmask_cortex(dat, mwall, mwall_fill=NA) }
+      out[[h]] <- dat
+    }
+    if (is.null(out$left) && is.null(out$right)) {
+      stop("`outline` has no cortical data.")
+    }
+
+  } else {
+    if (!(is.numeric(outline) || is.logical(outline))) {
+      stop(
+        "`outline` should be a \"xifti\" object, or a logical or numeric ",
+        "vector or matrix with one row per data location of `xifti`."
+      )
+    }
+    outline <- as.matrix(outline)
+    if (nrow(outline) != nrow(xifti)) {
+      stop(
+        "`outline` has ", nrow(outline), " rows, but `xifti` has ",
+        nrow(xifti), " data locations. Each row of `outline` should ",
+        "correspond to a data location of `xifti` (as in `as.matrix(xifti)`)."
+      )
+    }
+    first_row <- 0
+    for (h in c("left", "right")) {
+      dat <- xifti$data[[paste0("cortex_", h)]]
+      if (is.null(dat)) { next }
+      rows <- first_row + seq_len(nrow(dat))
+      first_row <- first_row + nrow(dat)
+      dat <- outline[rows,,drop=FALSE]
+      mwall <- xifti$meta$cortex$medial_wall_mask[[h]]
+      if (!is.null(mwall)) { dat <- unmask_cortex(dat, mwall, mwall_fill=NA) }
+      out[[h]] <- dat
+    }
+  }
+
+  # Check the number of columns.
+  n_col <- unique(vapply(out[!vapply(out, is.null, FALSE)], ncol, 0))
+  if (length(n_col) > 1) {
+    stop("`outline` has a different number of columns for each cortex.")
+  }
+  if (n_col > 1 && n_col == ncol(xifti)) {
+    # One column for each column of `xifti`: use the columns being plotted.
+    for (h in c("left", "right")) {
+      if (!is.null(out[[h]])) { out[[h]] <- out[[h]][,idx,drop=FALSE] }
+    }
+  } else if (!(n_col %in% c(1, length(idx)))) {
+    stop(
+      "`outline` has ", n_col, " columns. It should have one column, which ",
+      "is used for every `idx`, one column for each column of `xifti` (",
+      ncol(xifti), "), or one column for each `idx` (", length(idx), ")."
+    )
+  }
+
+  out
+}
+
+#' Get the outline vertices for \code{view_xifti_surface}
+#'
+#' Identify the vertices on either side of the border between regions of
+#'  different values. Two vertices are neighbors if they share a face. The
+#'  outer side of a border is the side with the lower value: for a mask,
+#'  outside the mask. The first ring of the outline is on the outer side, the
+#'  second on the inner side, and the rings alternate from there: so there are
+#'  \code{ceiling(width/2)} rings on the outer side and \code{floor(width/2)}
+#'  on the inner side. Each ring stays within the region it starts in.
+#'
+#' @param vals The values at each vertex. \code{NA} values are not part of any
+#'  region: no border is drawn between them and other vertices.
+#' @param faces The \eqn{F \times 3} matrix of the surface faces.
+#' @param width The width of the outline, in vertices.
+#'
+#' @return Logical vector indicating the vertices on the outline.
+#'
+#' @keywords internal
+#'
+view_xifti_surface.outline_verts <- function(vals, faces, width) {
+  vals <- as.numeric(vals)
+
+  # Each edge of each face, in both directions.
+  edges <- rbind(faces[,c(1,2)], faces[,c(2,3)], faces[,c(3,1)])
+  edges <- rbind(edges, edges[,c(2,1)])
+  val_from <- vals[edges[,1]]
+  val_to <- vals[edges[,2]]
+  lower <- (val_from < val_to) %in% TRUE
+  same <- (val_from == val_to) %in% TRUE
+
+  # Add `n_rings - 1` rings to `is_side`, each within the same region.
+  grow <- function(is_side, n_rings) {
+    for (rr in seq_len(n_rings - 1)) {
+      new <- edges[same & is_side[edges[,1]] & !is_side[edges[,2]], 2]
+      if (length(new) == 0) { break }
+      is_side[new] <- TRUE
+    }
+    is_side
+  }
+
+  # First ring on each side: vertices with a neighbor of a higher value (outer)
+  #   or of a lower value (inner).
+  outer <- inner <- rep(FALSE, length(vals))
+  outer[edges[lower, 1]] <- TRUE
+  inner[edges[lower, 2]] <- TRUE
+
+  is_outline <- grow(outer, ceiling(width/2))
+  if (width >= 2) { is_outline <- is_outline | grow(inner, floor(width/2)) }
+  is_outline
+}
+
 #' Draw title in RGL
 #'
 #' See \code{\link{view_xifti_surface}} for details.
@@ -614,6 +745,35 @@ view_xifti_surface.draw_mesh <- function(
 #'  \code{TRUE} borders will be colored in black; provide the name of a different
 #'  color to use that instead. If \code{FALSE} (default) or \code{NULL}, do
 #'  not draw borders.
+#' @param outline (Optional) Regions to outline on top of the plot, e.g.
+#'  significant clusters. Vertices along the border between regions of
+#'  different values are colored with \code{outline_color}, whatever the
+#'  \code{color_mode} (see \code{outline_width}). So, for a binary mask the
+#'  outline is drawn around the mask, and for a "dlabel" parcellation it is
+#'  drawn around each parcel.
+#'
+#'  \code{outline} can be a \code{"xifti"} object with cortical data in the
+#'  same resolution as \code{xifti}, e.g. \code{xifti > 2}. Or, it can be a
+#'  logical or numeric vector or matrix with one row per data location of
+#'  \code{xifti} (as in \code{as.matrix(xifti)}). It should have one column,
+#'  which is used for every \code{idx}; one column for each column of
+#'  \code{xifti}, of which the \code{idx} columns are used; or one column for
+#'  each \code{idx}.
+#'  \code{NA} values and the medial wall are not part of any region, so no
+#'  outline is drawn between them and other vertices.
+#'
+#'  If \code{NULL} (default) or \code{FALSE}, no outline is drawn. The outline
+#'  is drawn over \code{borders}.
+#' @param outline_color The color of the outline. Default: \code{"black"}.
+#' @param outline_width The width of the outline, in vertices. The outer side
+#'  of the border between two regions is the side with the lower value: for a
+#'  mask, outside the mask (\code{FALSE} or \code{0}). \code{1} (default)
+#'  colors the ring of vertices just outside the border, \code{2} adds the
+#'  ring just inside it, \code{3} adds a second ring outside, and so on,
+#'  alternating. So there are \code{ceiling(outline_width/2)} rings outside the
+#'  border and \code{floor(outline_width/2)} inside. Since each ring is one
+#'  vertex wide, the width on the plot depends on the resolution of the
+#'  surface.
 #' @param shadows Number from 0 (maximum added lighting) to 1 (no added
 #'  lighting) to control the darkness and extent of shadowing on the 3D surface.
 #'  Default: \code{1}. Shadows help render the shape of the surface, but can
@@ -640,7 +800,9 @@ view_xifti_surface <- function(
   legend_ncol=NULL, legend_alllevels=FALSE, legend_embed=NULL,
   digits=NULL, scientific=NA,
   cex.title=NULL, text_color="black", bg=NULL,
-  NA_color="white", borders=FALSE, alpha=1.0,
+  NA_color="white", borders=FALSE,
+  outline=NULL, outline_color="black", outline_width=1,
+  alpha=1.0,
   edge_color=NULL, vertex_color=NULL, vertex_size=0,
   material=NULL, shadows=1,
   width=NULL, height=NULL, zoom=NULL
@@ -675,7 +837,9 @@ view_xifti_surface <- function(
           fname=fname, fname_suffix=fname_suffix, legend_fname=legend_fname,
           legend_ncol=legend_ncol, legend_embed=legend_embed, digits=digits,
           cex.title=cex.title, text_color=text_color, bg=bg,
-          NA_color=NA_color, borders=borders, alpha=alpha,
+          NA_color=NA_color, borders=borders,
+          outline=outline, outline_color=outline_color,
+          outline_width=outline_width, alpha=alpha,
           edge_color=edge_color,
           vertex_color=vertex_color, vertex_size=vertex_size,
           material=material, shadows=shadows,
@@ -1057,6 +1221,18 @@ view_xifti_surface <- function(
       borders <- as.character(borders)
     }
   }
+  # `outline`, `outline_color`, `outline_width`
+  if (isFALSE(outline)) { outline <- NULL }
+  if (!is.null(outline)) {
+    outline <- view_xifti_surface.outline_data(outline, xifti, idx)
+    if (length(outline_color) > 1) { warning("Using first entry of `outline_color` only.\n") }
+    outline_color <- as.character(outline_color[1])
+    outline_width <- as.numeric(outline_width)
+    if (!(length(outline_width) == 1 && !is.na(outline_width) && outline_width >= 1)) {
+      stop("`outline_width` should be a single number, 1 or greater.")
+    }
+    outline_width <- round(outline_width)
+  }
   alpha <- as.numeric(alpha)
   if (!is.null(edge_color)) { edge_color <- as.character(edge_color) }
   vertex_color <- if (is.null(vertex_color)) "black" else as.character(vertex_color)
@@ -1088,6 +1264,28 @@ view_xifti_surface <- function(
 
   x <- view_xifti_surface.mesh_val(xifti, surfL, surfR, hemisphere, idx, material)
   mesh <- x$mesh; values <- x$values
+
+  # Get the outline vertices of each hemisphere: a logical matrix with one
+  #   column for each column of `outline`.
+  if (!is.null(outline)) {
+    for (h in c("left", "right")) {
+      if (is.null(outline[[h]])) { next }
+      if (!(h %in% hemisphere)) { outline[h] <- list(NULL); next }
+      nV_h <- ncol(mesh[[h]]$vb)
+      if (nrow(outline[[h]]) != nV_h) {
+        stop(
+          "The ", h, " cortex of `outline` has ", nrow(outline[[h]]),
+          " vertices (including any medial wall), but the ", h,
+          " surface has ", nV_h, "."
+        )
+      }
+      faces_h <- t(mesh[[h]]$it)
+      outline[[h]] <- apply(
+        outline[[h]], 2, view_xifti_surface.outline_verts,
+        faces=faces_h, width=outline_width
+      )
+    }
+  }
 
   # Set `color_mode` if `"auto"`; set `colors` if `NULL`
   if (color_mode == "auto" || (color_mode!="qualitative" && is.null(colors))) {
@@ -1397,6 +1595,10 @@ view_xifti_surface <- function(
         if (!is.null(borders) && color_mode=="qualitative") {
           mesh_color[parc_borders(values[[h]][,jj], surf=t(mesh[[h]]$it))] <- borders
         }
+        # Draw outline.
+        if (!is.null(outline[[h]])) {
+          mesh_color[outline[[h]][,min(jj, ncol(outline[[h]]))]] <- outline_color
+        }
         # Draw the mesh.
         rglIDs[[jj]][[p]] <- view_xifti_surface.draw_mesh(
           mesh[[h]], mesh_color,
@@ -1689,7 +1891,9 @@ view_cifti_surface <- function(
   legend_ncol=NULL, legend_alllevels=FALSE, legend_embed=NULL,
   digits=NULL, scientific=NA,
   cex.title=NULL, text_color="black", bg=NULL,
-  NA_color="white", borders=FALSE, alpha=1.0,
+  NA_color="white", borders=FALSE,
+  outline=NULL, outline_color="black", outline_width=1,
+  alpha=1.0,
   edge_color=NULL, vertex_color=NULL, vertex_size=0,
   material=NULL, shadows=1,
   width=NULL, height=NULL, zoom=NULL){
@@ -1705,7 +1909,9 @@ view_cifti_surface <- function(
     legend_ncol=legend_ncol, legend_alllevels=legend_alllevels, legend_embed=legend_embed,
     digits=digits, scientific=scientific,
     cex.title=cex.title, text_color=text_color, bg=bg,
-    NA_color=NA_color, borders=borders, alpha=alpha,
+    NA_color=NA_color, borders=borders,
+    outline=outline, outline_color=outline_color, outline_width=outline_width,
+    alpha=alpha,
     edge_color=edge_color, vertex_color=vertex_color, vertex_size=vertex_size,
     material=material, shadows=shadows,
     width=width, height=height, zoom=zoom
@@ -1725,7 +1931,9 @@ viewCIfTI_surface <- function(
   legend_ncol=NULL, legend_alllevels=FALSE, legend_embed=NULL,
   digits=NULL, scientific=NA,
   cex.title=NULL, text_color="black", bg=NULL,
-  NA_color="white", borders=FALSE, alpha=1.0,
+  NA_color="white", borders=FALSE,
+  outline=NULL, outline_color="black", outline_width=1,
+  alpha=1.0,
   edge_color=NULL, vertex_color=NULL, vertex_size=0,
   material=NULL, shadows=1,
   width=NULL, height=NULL, zoom=NULL){
@@ -1741,7 +1949,9 @@ viewCIfTI_surface <- function(
     legend_ncol=legend_ncol, legend_alllevels=legend_alllevels, legend_embed=legend_embed,
     digits=digits, scientific=scientific,
     cex.title=cex.title, text_color=text_color, bg=bg,
-    NA_color=NA_color, borders=borders, alpha=alpha,
+    NA_color=NA_color, borders=borders,
+    outline=outline, outline_color=outline_color, outline_width=outline_width,
+    alpha=alpha,
     edge_color=edge_color, vertex_color=vertex_color, vertex_size=vertex_size,
     material=material, shadows=shadows,
     width=width, height=height, zoom=zoom
@@ -1761,7 +1971,9 @@ viewcii_surface <- function(
   legend_ncol=NULL, legend_alllevels=FALSE, legend_embed=NULL,
   digits=NULL, scientific=NA,
   cex.title=NULL, text_color="black", bg=NULL,
-  NA_color="white", borders=FALSE, alpha=1.0,
+  NA_color="white", borders=FALSE,
+  outline=NULL, outline_color="black", outline_width=1,
+  alpha=1.0,
   edge_color=NULL, vertex_color=NULL, vertex_size=0,
   material=NULL, shadows=1,
   width=NULL, height=NULL, zoom=NULL){
@@ -1777,7 +1989,9 @@ viewcii_surface <- function(
     legend_ncol=legend_ncol, legend_alllevels=legend_alllevels, legend_embed=legend_embed,
     digits=digits, scientific=scientific,
     cex.title=cex.title, text_color=text_color, bg=bg,
-    NA_color=NA_color, borders=borders, alpha=alpha,
+    NA_color=NA_color, borders=borders,
+    outline=outline, outline_color=outline_color, outline_width=outline_width,
+    alpha=alpha,
     edge_color=edge_color, vertex_color=vertex_color, vertex_size=vertex_size,
     material=material, shadows=shadows,
     width=width, height=height, zoom=zoom

@@ -124,6 +124,18 @@ test_that("view_xifti passes the arguments of one viewer to that viewer only", {
   expect_false(any(c("NA_color", "shadows") %in% names(calls$volume)))
 })
 
+test_that("view_xifti passes the outline arguments to the surface viewer only", {
+  calls <- viz2_mock_viewers()
+  xii <- viz2_both_xifti()
+  out <- suppressMessages(view_xifti(
+    xii, fname = file.path(tempdir(), "both"),
+    outline = xii > 0, outline_color = "red", outline_width = 2
+  ))
+  outline_args <- c("outline", "outline_color", "outline_width")
+  expect_true(all(outline_args %in% names(calls$surface)))
+  expect_false(any(outline_args %in% names(calls$volume)))
+})
+
 test_that("view_xifti uses `fname_sub` for the volume plot", {
   calls <- viz2_mock_viewers()
   xii <- viz2_both_xifti()

@@ -36,6 +36,9 @@ view_xifti_surface(
   bg = NULL,
   NA_color = "white",
   borders = FALSE,
+  outline = NULL,
+  outline_color = "black",
+  outline_width = 1,
   alpha = 1,
   edge_color = NULL,
   vertex_color = NULL,
@@ -76,6 +79,9 @@ view_cifti_surface(
   bg = NULL,
   NA_color = "white",
   borders = FALSE,
+  outline = NULL,
+  outline_color = "black",
+  outline_width = 1,
   alpha = 1,
   edge_color = NULL,
   vertex_color = NULL,
@@ -116,6 +122,9 @@ viewCIfTI_surface(
   bg = NULL,
   NA_color = "white",
   borders = FALSE,
+  outline = NULL,
+  outline_color = "black",
+  outline_width = 1,
   alpha = 1,
   edge_color = NULL,
   vertex_color = NULL,
@@ -156,6 +165,9 @@ viewcii_surface(
   bg = NULL,
   NA_color = "white",
   borders = FALSE,
+  outline = NULL,
+  outline_color = "black",
+  outline_width = 1,
   alpha = 1,
   edge_color = NULL,
   vertex_color = NULL,
@@ -367,6 +379,38 @@ one vertex of a different value) and colored over. If this argument is
 \code{TRUE} borders will be colored in black; provide the name of a different
 color to use that instead. If \code{FALSE} (default) or \code{NULL}, do
 not draw borders.}
+
+\item{outline}{(Optional) Regions to outline on top of the plot, e.g.
+significant clusters. Vertices along the border between regions of
+different values are colored with \code{outline_color}, whatever the
+\code{color_mode} (see \code{outline_width}). So, for a binary mask the
+outline is drawn around the mask, and for a "dlabel" parcellation it is
+drawn around each parcel.
+
+\code{outline} can be a \code{"xifti"} object with cortical data in the
+same resolution as \code{xifti}, e.g. \code{xifti > 2}. Or, it can be a
+logical or numeric vector or matrix with one row per data location of
+\code{xifti} (as in \code{as.matrix(xifti)}). It should have one column,
+which is used for every \code{idx}; one column for each column of
+\code{xifti}, of which the \code{idx} columns are used; or one column for
+each \code{idx}.
+\code{NA} values and the medial wall are not part of any region, so no
+outline is drawn between them and other vertices.
+
+If \code{NULL} (default) or \code{FALSE}, no outline is drawn. The outline
+is drawn over \code{borders}.}
+
+\item{outline_color}{The color of the outline. Default: \code{"black"}.}
+
+\item{outline_width}{The width of the outline, in vertices. The outer side
+of the border between two regions is the side with the lower value: for a
+mask, outside the mask (\code{FALSE} or \code{0}). \code{1} (default)
+colors the ring of vertices just outside the border, \code{2} adds the
+ring just inside it, \code{3} adds a second ring outside, and so on,
+alternating. So there are \code{ceiling(outline_width/2)} rings outside the
+border and \code{floor(outline_width/2)} inside. Since each ring is one
+vertex wide, the width on the plot depends on the resolution of the
+surface.}
 
 \item{alpha}{Transparency value for mesh coloring, between 0 and 1. Default:
 \code{1.0} (no transparency).}

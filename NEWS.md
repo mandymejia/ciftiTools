@@ -9,6 +9,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 * `impute_xifti`: new argument `subcortical_merged`. If `FALSE`, values are not imputed across subcortical structure boundaries. The default, `TRUE`, is the previous behavior.
 * `select_xifti` and `read_cifti(idx=)`: for a dtseries, `time_start` and `time_step` are updated to match the selected columns. They are removed, with a message, if the selection is not evenly spaced and increasing.
 * `view_xifti_surface`: draw the embedded color bar for qualitative data; the values of a `colors` data.frame are used as the color limits.
+* `view_xifti_surface`: new arguments `outline`, `outline_color`, and `outline_width`, to outline regions such as significant clusters on top of the plot, whatever the color mode (#67). For example, `plot(xii, outline = xii > 2)`. `outline` can be a binary mask or a parcellation, as a `"xifti"` object or a matrix, with one column for every `idx`, one for each column of the data, or one for each `idx`.
 * The vignettes cover more of the package: the medial wall and subcortex, `write_xifti2`/`read_xifti2`, converting to dlabel, imputation, `surf_area`, and `parc_vals_to_xifti`.
 
 ## Changes to existing behavior

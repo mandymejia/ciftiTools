@@ -315,6 +315,28 @@ view_xifti_surface(
 knitr::include_graphics(plt_fname, dpi=180)
 ```
 
+**Outlining regions.** To highlight regions such as significant clusters without hiding the rest of the data, give a mask to `outline`: the border of the mask is drawn on top of the plot, whatever the color mode. The mask can be a `"xifti"` object, like `xii > 2`, or a matrix with one row per data location. It can have one column for all the plotted columns, or one column for each column of the data. A "dlabel" parcellation can be outlined too, to draw the border of each parcel. `outline_color` sets the color, and `outline_width` the width in rings of vertices: `1` (default) colors the ring just outside the border, `2` adds the ring just inside it, `3` adds a second ring outside, and so on. Since a ring is one vertex wide, the same width looks thinner on a surface of higher resolution.
+
+```{r, fig.cap="MyelinMap_BC_decurv: z-scores, with z > 2 outlined", fig.show="hold"}
+# The z-scores at 12k, as above, but not thresholded.
+xii_z12 <- scale_xifti(read_cifti(cifti_fnames["dscalar"], resamp_res=12000))
+xii_plts <- c(tempfile(fileext=".png"), tempfile(fileext=".png"))
+
+view_xifti_surface(
+  xii_z12, hemisphere="left", title='Default outline',
+  colors=c("navy", "white", "firebrick"), zlim=c(-3, 0, 3), NA_color="#505560",
+  outline=xii_z12 > 2, fname=xii_plts[1]
+)
+
+view_xifti_surface(
+  xii_z12, hemisphere="left", title='outline_width=2',
+  colors=c("navy", "white", "firebrick"), zlim=c(-3, 0, 3), NA_color="#505560",
+  outline=xii_z12 > 2, outline_width=2, fname=xii_plts[2]
+)
+
+knitr::include_graphics(xii_plts, dpi=250)
+```
+
 **Shading.** Something to note is that the shadows from 3D rendering will darken colors in some folded regions of the brain. Another consideration is that the colors are smoothed continuously. In some situations, these default 3D shading properties may be undesirable. The `shadows` and `material` arguments can be used to adjust aspects of 3D shading.
 
 To demonstrate, we'll first remove shadows, and then remove both shadows and color smoothing.
