@@ -67,7 +67,7 @@ read_cifti <- function(
   cifti_fname=NULL,
   surfL_fname=NULL, surfR_fname=NULL,
   brainstructures="existing", idx=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   flat=FALSE,
   mwall_values=c(NA, NaN), verbose=FALSE, ...){
@@ -148,7 +148,7 @@ readCIfTI <- function(
   cifti_fname=NULL,
   surfL_fname=NULL, surfR_fname=NULL,
   brainstructures="existing", idx=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   flat=FALSE,
   mwall_values=c(NA, NaN), verbose=FALSE, ...){
@@ -170,7 +170,7 @@ readcii <- function(
   cifti_fname=NULL,
   surfL_fname=NULL, surfR_fname=NULL,
   brainstructures="existing", idx=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   flat=FALSE,
   mwall_values=c(NA, NaN), verbose=FALSE, ...){
@@ -192,7 +192,7 @@ read_xifti <- function(
   cifti_fname=NULL,
   surfL_fname=NULL, surfR_fname=NULL,
   brainstructures="existing", idx=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   flat=FALSE,
   mwall_values=c(NA, NaN), verbose=FALSE, ...){

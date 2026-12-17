@@ -73,7 +73,9 @@ or right cortex.}
 
 \item{resamp_res}{Resolution to resample the cortical data and surface to.
 Default: \code{NULL} (do not resample). If provided, the original resolutions
-of the cortex data and surfaces may differ.}
+of the cortex data and surfaces may differ. The data are resampled with
+the barycentric method: for adaptive resampling, which is recommended for
+metric and label data, use \code{\link{resample_gifti}} first.}
 
 \item{col_names}{Names of each measurement/column in the data. Overrides
 names indicated in the data components.}

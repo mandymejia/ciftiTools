@@ -128,7 +128,7 @@ NULL
 
 #' resamp_method
 #' 
-#' @param resamp_method \code{"barycentric"} (default) or \code{"adaptive"}
+#' @param resamp_method \code{"barycentric"} or \code{"adaptive"}
 #'  resampling for the metric or label data. These options correspond to the
 #'  Workbench command options \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"}, 
 #'  respectively. 
@@ -139,6 +139,11 @@ NULL
 #'  three original vertices. The two methods give nearly the same result when
 #'  upsampling. Adaptive resampling requires
 #'  \code{area[L/R]_original_fname}: an error occurs without it.
+#'
+#'  If \code{NULL} (default), the adaptive method is used if
+#'  \code{area[L/R]_original_fname} is provided for each cortex which is
+#'  resampled (with a message saying so: set \code{resamp_method} to hide
+#'  it), and otherwise the barycentric method.
 #'
 #'  Surface geometry is always resampled with the barycentric method, which
 #'  the Workbench recommends for anatomical surfaces, regardless of

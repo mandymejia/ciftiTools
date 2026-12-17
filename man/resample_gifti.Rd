@@ -13,7 +13,7 @@ resample_gifti(
   file_type = NULL,
   original_res = NULL,
   resamp_res = NULL,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   area_original_fname = NULL,
   area_target_fname = NULL,
   ROIcortex_original_fname = NULL,
@@ -31,7 +31,7 @@ resampleGIfTI(
   file_type = NULL,
   original_res = NULL,
   resamp_res = NULL,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   area_original_fname = NULL,
   area_target_fname = NULL,
   ROIcortex_original_fname = NULL,
@@ -49,7 +49,7 @@ resamplegii(
   file_type = NULL,
   original_res = NULL,
   resamp_res = NULL,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   area_original_fname = NULL,
   area_target_fname = NULL,
   ROIcortex_original_fname = NULL,
@@ -90,7 +90,7 @@ in registration with the spheres created by the Workbench command
 \code{-surface-create-sphere}, and \code{sphere_target_fname} should be
 used when it is not compatible.}
 
-\item{resamp_method}{\code{"barycentric"} (default) or \code{"adaptive"}
+\item{resamp_method}{\code{"barycentric"} or \code{"adaptive"}
 resampling. These options correspond to the Workbench command options
 \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"}, respectively.
 
@@ -98,7 +98,12 @@ The Connectome Workbench recommends adaptive resampling for metric and
 label data, because it uses all of the original data when downsampling,
 but it requires \code{area_original_fname}: an error occurs without it.
 The barycentric method is recommended for surface geometry, and should be
-used for it.}
+used for it.
+
+If \code{NULL} (default), metric and label data are resampled with the
+adaptive method if \code{area_original_fname} is provided (with a message
+saying so), and otherwise with the barycentric method. Surface geometry
+is resampled with the barycentric method.}
 
 \item{area_original_fname, area_target_fname}{File paths to the surfaces
 (ideally midthickness), or to the vertex area metric files (".shape.gii"),

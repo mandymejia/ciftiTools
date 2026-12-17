@@ -15,7 +15,7 @@ resample_cifti(
   surfL_target_fname = NULL,
   surfR_target_fname = NULL,
   resamp_res,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   areaL_original_fname = NULL,
   areaR_original_fname = NULL,
   write_dir = NULL,
@@ -31,7 +31,7 @@ resampleCIfTI(
   surfL_target_fname = NULL,
   surfR_target_fname = NULL,
   resamp_res,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   areaL_original_fname = NULL,
   areaR_original_fname = NULL,
   write_dir = NULL,
@@ -47,7 +47,7 @@ resamplecii(
   surfL_target_fname = NULL,
   surfR_target_fname = NULL,
   resamp_res,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   areaL_original_fname = NULL,
   areaR_original_fname = NULL,
   write_dir = NULL,
@@ -63,7 +63,7 @@ resample_xifti(
   surfL_target_fname = NULL,
   surfR_target_fname = NULL,
   resamp_res,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   areaL_original_fname = NULL,
   areaR_original_fname = NULL,
   write_dir = NULL,
@@ -96,7 +96,7 @@ If \code{NULL} (default), will use default names created by
 \item{resamp_res}{Target resolution for resampling (number of
 cortical surface vertices per hemisphere).}
 
-\item{resamp_method}{\code{"barycentric"} (default) or \code{"adaptive"}
+\item{resamp_method}{\code{"barycentric"} or \code{"adaptive"}
 resampling for the metric or label data. These options correspond to the
 Workbench command options \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"},
 respectively.
@@ -107,6 +107,11 @@ whereas barycentric resampling interpolates each new vertex from only
 three original vertices. The two methods give nearly the same result when
 upsampling. Adaptive resampling requires
 \code{area[L/R]_original_fname}: an error occurs without it.
+
+If \code{NULL} (default), the adaptive method is used if
+\code{area[L/R]_original_fname} is provided for each cortex which is
+resampled (with a message saying so: set \code{resamp_method} to hide
+it), and otherwise the barycentric method.
 
 Surface geometry is always resampled with the barycentric method, which
 the Workbench recommends for anatomical surfaces, regardless of

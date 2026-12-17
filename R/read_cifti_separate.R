@@ -30,7 +30,7 @@
 read_cifti_separate <- function(
   cifti_fname, surfL_fname=NULL, surfR_fname=NULL,
   brainstructures="existing", idx=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   mwall_values=c(NA, NaN), verbose=TRUE) {
 

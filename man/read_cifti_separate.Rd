@@ -11,7 +11,7 @@ read_cifti_separate(
   brainstructures = "existing",
   idx = NULL,
   resamp_res = NULL,
-  resamp_method = c("barycentric", "adaptive"),
+  resamp_method = NULL,
   areaL_original_fname = NULL,
   areaR_original_fname = NULL,
   mwall_values = c(NA, NaN),
@@ -54,7 +54,7 @@ increasing sequence, the two are removed with a message.}
 cortical surface vertices per hemisphere). If \code{NULL} (default), do not
 perform resampling.}
 
-\item{resamp_method}{\code{"barycentric"} (default) or \code{"adaptive"}
+\item{resamp_method}{\code{"barycentric"} or \code{"adaptive"}
 resampling for the metric or label data. These options correspond to the
 Workbench command options \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"},
 respectively.
@@ -65,6 +65,11 @@ whereas barycentric resampling interpolates each new vertex from only
 three original vertices. The two methods give nearly the same result when
 upsampling. Adaptive resampling requires
 \code{area[L/R]_original_fname}: an error occurs without it.
+
+If \code{NULL} (default), the adaptive method is used if
+\code{area[L/R]_original_fname} is provided for each cortex which is
+resampled (with a message saying so: set \code{resamp_method} to hide
+it), and otherwise the barycentric method.
 
 Surface geometry is always resampled with the barycentric method, which
 the Workbench recommends for anatomical surfaces, regardless of

@@ -5,6 +5,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 ## New features
 
 * The Connectome Workbench is found automatically if the "wb_path" option is not set: from the `CIFTITOOLS_WB_PATH` (or `CARET7DIR`) environment variable, then the `PATH`, then the default install locations. An explicitly set option always takes precedence. See `help(ciftiTools.setOption)`.
+* `resample_surf`: new arguments `sphere_original_fname` and `sphere_target_fname`, as in `resample_gifti`. They are needed to resample a surface on a subject's native mesh, e.g. from FreeSurfer or fMRIPrep, for which `-surface-create-sphere` cannot make a matching sphere (#34).
 * `impute_xifti`: new argument `subcortical_merged`. If `FALSE`, values are not imputed across subcortical structure boundaries. The default, `TRUE`, is the previous behavior.
 * `select_xifti` and `read_cifti(idx=)`: for a dtseries, `time_start` and `time_step` are updated to match the selected columns. They are removed, with a message, if the selection is not evenly spaced and increasing.
 * `view_xifti_surface`: draw the embedded color bar for qualitative data; the values of a `colors` data.frame are used as the color limits.
@@ -21,6 +22,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 * `resample_cifti`, `remap_cifti`, and `smooth_cifti` with a `"xifti"` input use a temporary directory which is deleted afterward, rather than leaving intermediate files in `tempdir()`.
 * `transform_xifti` stops if the two inputs have different subcortical masks. `write_cifti` stops if non-label data is written to a ".dlabel.nii" file. `write_xifti2` warns if a medial wall exists but the ROI is not written.
 * `ciftiTools.setOption("wb_path", ...)` only looks within the given path, rather than also in "~/Applications".
+* `read_cifti`, `resample_cifti`, and `resample_gifti`: the default `resamp_method` is now `NULL`, which uses adaptive resampling (recommended by the Connectome Workbench for metric and label data) if the vertex area files (`area[L/R]_original_fname`) are given, with a message saying so, and barycentric resampling otherwise. Area files used to be ignored unless `resamp_method="adaptive"` was set. Calls without area files, or with `resamp_method` set, behave as before. `read_xifti2` and `resample_cifti_from_template` still use barycentric resampling.
 * `mask_with_boundary_surf` and `radial_order_surf` (internal, unused) are removed.
 * `crop_vol`, `uncrop_vol`, and `vox_locations` (internal, unused) are moved to the `fMRItools` package, which exports them.
 
@@ -37,7 +39,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 ## Documentation and tests
 
 * Many corrections to the function documentation, including the orientation assumed by `view_xifti_volume`, default file names, and return values.
-* Resampling and remapping help: say when adaptive rather than barycentric resampling is recommended, and which area files to use. The `remap_cifti` help had wrongly advised barycentric for fs_LR to fsaverage: adaptive is recommended in both directions. No default has changed.
+* Resampling and remapping help: say when adaptive rather than barycentric resampling is recommended, and which area files to use. The `remap_cifti` help had wrongly advised barycentric for fs_LR to fsaverage: adaptive is recommended in both directions.
 * README updated with new XQuartz / Tahoe info. Vignette and README corrections.
 * Many new regression tests. Tests which need the Connectome Workbench are skipped if it is not found. Continuous Integration fix.
 

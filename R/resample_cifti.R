@@ -48,11 +48,24 @@
 resample_cifti_wrapper <- function(
   original_fnames, resamp_fnames=NULL,
   original_res,
-  resamp_res, resamp_method=c("barycentric", "adaptive"),
+  resamp_res, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   surfL_original_fname=NULL, surfR_original_fname=NULL,
   surfL_target_fname=NULL, surfR_target_fname=NULL,
   read_dir=NULL, write_dir=NULL) {
+
+  # Choose the method for the cortical data (once, rather than for each
+  #   hemisphere in `resample_gifti`).
+  cortex_labs <- intersect(c("cortexL", "cortexR"), names(original_fnames))
+  if (length(cortex_labs) > 0) {
+    area_given <- c(
+      cortexL=!is.null(areaL_original_fname),
+      cortexR=!is.null(areaR_original_fname)
+    )[cortex_labs]
+    resamp_method <- choose_resamp_method(
+      resamp_method, area_given, "`area[L/R]_original_fname`"
+    )
+  }
 
   # Get kwargs.
   resamp_kwargs <- list(
@@ -153,7 +166,7 @@ resample_cifti <- function(
   x=NULL, cifti_target_fname=NULL,
   surfL_original_fname=NULL, surfR_original_fname=NULL,
   surfL_target_fname=NULL, surfR_target_fname=NULL,
-  resamp_res, resamp_method=c("barycentric", "adaptive"),
+  resamp_res, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   write_dir=NULL, mwall_values=c(NA, NaN), verbose=TRUE) {
 
@@ -390,7 +403,7 @@ resampleCIfTI <- function(
   x=NULL, cifti_target_fname=NULL,
   surfL_original_fname=NULL, surfR_original_fname=NULL,
   surfL_target_fname=NULL, surfR_target_fname=NULL,
-  resamp_res, resamp_method=c("barycentric", "adaptive"),
+  resamp_res, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   write_dir=NULL, mwall_values=c(NA, NaN), verbose=TRUE) {
 
@@ -410,7 +423,7 @@ resamplecii <- function(
   x=NULL, cifti_target_fname=NULL,
   surfL_original_fname=NULL, surfR_original_fname=NULL,
   surfL_target_fname=NULL, surfR_target_fname=NULL,
-  resamp_res, resamp_method=c("barycentric", "adaptive"),
+  resamp_res, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   write_dir=NULL, mwall_values=c(NA, NaN), verbose=TRUE) {
 
@@ -430,7 +443,7 @@ resample_xifti <- function(
   x=NULL, cifti_target_fname=NULL,
   surfL_original_fname=NULL, surfR_original_fname=NULL,
   surfL_target_fname=NULL, surfR_target_fname=NULL,
-  resamp_res, resamp_method=c("barycentric", "adaptive"),
+  resamp_res, resamp_method=NULL,
   areaL_original_fname=NULL, areaR_original_fname=NULL,
   write_dir=NULL, mwall_values=c(NA, NaN), verbose=TRUE) {
 

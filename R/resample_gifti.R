@@ -26,7 +26,7 @@
 #'  in registration with the spheres created by the Workbench command
 #'  \code{-surface-create-sphere}, and \code{sphere_target_fname} should be
 #'  used when it is not compatible.
-#' @param resamp_method \code{"barycentric"} (default) or \code{"adaptive"}
+#' @param resamp_method \code{"barycentric"} or \code{"adaptive"}
 #'  resampling. These options correspond to the Workbench command options
 #'  \code{"BARYCENTRIC"} and \code{"ADAP_BARY_AREA"}, respectively.
 #'
@@ -35,6 +35,11 @@
 #'  but it requires \code{area_original_fname}: an error occurs without it.
 #'  The barycentric method is recommended for surface geometry, and should be
 #'  used for it.
+#'
+#'  If \code{NULL} (default), metric and label data are resampled with the
+#'  adaptive method if \code{area_original_fname} is provided (with a message
+#'  saying so), and otherwise with the barycentric method. Surface geometry
+#'  is resampled with the barycentric method.
 #' @param area_original_fname,area_target_fname File paths to the surfaces
 #'  (ideally midthickness), or to the vertex area metric files (".shape.gii"),
 #'  to use for vertex area correction during adaptive resampling. (Ignored if
@@ -79,7 +84,7 @@
 resample_gifti <- function(
   original_fname, target_fname, hemisphere=c("left", "right"),
   file_type=NULL, original_res=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   area_original_fname=NULL, area_target_fname=NULL,
   ROIcortex_original_fname=NULL, ROIcortex_target_fname=NULL,
   sphere_original_fname=NULL, sphere_target_fname=NULL,
@@ -136,7 +141,13 @@ resample_gifti <- function(
   }
 
   # Check resamp_method and area files
-  resamp_method <- match.arg(resamp_method, c("barycentric", "adaptive"))
+  if (file_type == "surface" && is.null(resamp_method)) {
+    resamp_method <- "barycentric"
+  } else {
+    resamp_method <- choose_resamp_method(
+      resamp_method, !is.null(area_original_fname), "`area_original_fname`"
+    )
+  }
   if (resamp_method == "adaptive") {
     if (is.null(area_original_fname)) {
       stop("Adaptive sampling requires `area_original_fname`.")
@@ -353,7 +364,7 @@ write_spheres <- function(
 resampleGIfTI <- function(
   original_fname, target_fname, hemisphere=c("left", "right"),
   file_type=NULL, original_res=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   area_original_fname=NULL, area_target_fname=NULL,
   ROIcortex_original_fname=NULL, ROIcortex_target_fname=NULL,
   sphere_original_fname=NULL, sphere_target_fname=NULL,
@@ -377,7 +388,7 @@ resampleGIfTI <- function(
 resamplegii <- function(
   original_fname, target_fname, hemisphere=c("left", "right"),
   file_type=NULL, original_res=NULL,
-  resamp_res=NULL, resamp_method=c("barycentric", "adaptive"),
+  resamp_res=NULL, resamp_method=NULL,
   area_original_fname=NULL, area_target_fname=NULL,
   ROIcortex_original_fname=NULL, ROIcortex_target_fname=NULL,
   sphere_original_fname=NULL, sphere_target_fname=NULL,
@@ -394,4 +405,39 @@ resamplegii <- function(
     sphere_target_fname=sphere_target_fname,
     read_dir=read_dir, write_dir=write_dir
   )
+}
+
+#' Choose the resampling method for metric or label data
+#'
+#' The Connectome Workbench recommends adaptive resampling for metric and label
+#' data, but it needs the vertex area files. So by default (\code{NULL}), use
+#' the adaptive method if the area files are given, with a message saying so,
+#' and otherwise the barycentric method.
+#'
+#' @param resamp_method \code{"barycentric"}, \code{"adaptive"}, or
+#'  \code{NULL} to choose.
+#' @param area_given Logical vector: is the area file given, for each cortex
+#'  being resampled?
+#' @param area_arg The name of the area argument(s), for the messages.
+#' @return \code{"barycentric"} or \code{"adaptive"}
+#' @keywords internal
+choose_resamp_method <- function(resamp_method, area_given, area_arg) {
+  if (!is.null(resamp_method)) {
+    return(match.arg(resamp_method, c("barycentric", "adaptive")))
+  }
+  if (length(area_given) > 0 && all(area_given)) {
+    message(
+      "Using adaptive resampling, because ", area_arg, " was given. ",
+      "Set `resamp_method` to choose the method and hide this message."
+    )
+    return("adaptive")
+  }
+  if (any(area_given)) {
+    stop(
+      "Adaptive resampling, used by default when ", area_arg, " is given, ",
+      "needs the area file of each cortex which is resampled. Provide the ",
+      "missing one, or set `resamp_method`.", call.=FALSE
+    )
+  }
+  "barycentric"
 }
