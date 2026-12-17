@@ -295,7 +295,7 @@ view_xifti_surface(
   colors=c("navy", "white", "firebrick"), zlim=c(-3, 0, 3), digits=1,
   together="idx", together_title="z-scores", fname=plt_fname
 )
-knitr::include_graphics(plt_fname, dpi=180)
+knitr::include_graphics(plt_fname, dpi=300)
 ```
 
 **Selective coloring.** `NA` values will be uncolored. You can use this to, for example, only color values meeting a certain threshold.
@@ -401,7 +401,7 @@ view_xifti_surface(
   color_mode="diverging", title=c("Original", "Smoothed"),
   together="idx", fname=plt_fname
 )
-knitr::include_graphics(plt_fname, dpi=180)
+knitr::include_graphics(plt_fname, dpi=300)
 ```
 
 ## Imputing
