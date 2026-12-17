@@ -57,15 +57,29 @@
 #' @keywords internal
 #' @return The message (length 1 character vector)
 welcome_msg <- function(wb_found=NULL) {
+  # Center a line within the 63-character interior of the banner.
+  box_line <- function(x) {
+    pad <- 63 - nchar(x)
+    paste0("*", strrep(" ", floor(pad/2)), x, strrep(" ", ceiling(pad/2)), "*")
+  }
+  # The version is read from the installed package, so it follows DESCRIPTION.
+  # The leading "0." is dropped: 0.22.0 is shown as 22.0.
+  version <- sub("^0\\.", "", getNamespaceVersion("ciftiTools"))
+
   paste0(
     "\n*****************************************************************\n",
-    "*   Welcome to ciftiTools! Please cite our paper in your work:  *\n",
-    "*                   > citation('ciftiTools')                    *",
+    box_line(paste0("Welcome to ciftiTools v", version, "!")), "\n",
+    box_line("Please cite our paper in your work:"), "\n",
+    box_line("> citation('ciftiTools')"),
     "\n*****************************************************************",
     if (is.null(wb_found)) {
       wb_path_request()
     } else {
-      paste0("\n", paste(strwrap(wb_found_msg(wb_found), 63, indent=1, exdent=1), collapse="\n"))
+      # Center each line under the 65-character banner. A line too long to
+      # fit (e.g. a long Workbench path) is left as is.
+      found_lines <- strwrap(wb_found_msg(wb_found), 63)
+      pad <- pmax(0, floor((65 - nchar(found_lines)) / 2))
+      paste0("\n", paste0(strrep(" ", pad), found_lines, collapse="\n"))
     },
     web_render_notice(),
     "\n*****************************************************************\n"
