@@ -4,16 +4,35 @@
 \alias{resample_surf}
 \title{Resample a \code{"surf"} object}
 \usage{
-resample_surf(surf, resamp_res, hemisphere = c("left", "right"))
+resample_surf(
+  surf,
+  resamp_res = NULL,
+  hemisphere = c("left", "right"),
+  sphere_original_fname = NULL,
+  sphere_target_fname = NULL
+)
 }
 \arguments{
 \item{surf}{A \code{"surf"} object}
 
-\item{resamp_res}{The desired resolution}
+\item{resamp_res}{The desired resolution. Ignored if
+\code{sphere_target_fname} is provided.}
 
 \item{hemisphere}{\code{"left"} or \code{"right"}. Only used if not indicated by
 \code{surf$hemisphere}. An error will be raised if it does not match the
 hemisphere indicated in the intermediate written GIFTI.}
+
+\item{sphere_original_fname, sphere_target_fname}{(Optional) File paths to
+sphere surface GIFTIs: one on the same mesh as \code{surf}, and one in
+register with it on the desired mesh. If \code{NULL} (default), the spheres
+are created with the Workbench command \code{-surface-create-sphere} at the
+resolution of \code{surf} and at \code{resamp_res}. That only works for
+surfaces on such a mesh, e.g. those made by \code{\link{load_surf}} or by
+\code{resample_surf} itself. A surface on a subject's native mesh (e.g.
+from FreeSurfer or fMRIPrep) needs its own registered sphere, e.g. the
+FreeSurfer \code{?h.sphere.reg} converted to GIFTI, along with a target
+sphere in register with it, e.g. the HCP \code{fs_LR-deformed_to-fsaverage}
+spheres to resample to the fs_LR mesh.}
 }
 \value{
 The new \code{"surf"}

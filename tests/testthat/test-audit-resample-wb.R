@@ -147,3 +147,28 @@ test_that("make_subcort exports the label table to a per-call file", {
   expect_equal(as.character(out$labels), as.character(x$meta$subcort$labels))
   expect_false(file.exists(file.path(tempdir(), "temp.txt")))
 })
+
+test_that("resample_surf accepts sphere files (issue #34)", {
+  check_wb()
+  tdir <- tempfile()
+  dir.create(tdir)
+  on.exit(unlink(tdir, recursive = TRUE))
+  surf <- read_surf(ciftiTools.files()$surf["left"])
+  write_spheres("L32k.surf.gii", "R32k.surf.gii", 32492, write_dir = tdir)
+  write_spheres("L1k.surf.gii", "R1k.surf.gii", 1000, write_dir = tdir)
+  out <- resample_surf(
+    surf, hemisphere = "left",
+    sphere_original_fname = file.path(tdir, "L32k.surf.gii"),
+    sphere_target_fname = file.path(tdir, "L1k.surf.gii")
+  )
+  expect_equal(out$vertices, resample_surf(surf, 1000, "left")$vertices)
+  # A sphere not on the mesh of `surf`.
+  expect_error(
+    resample_surf(
+      surf, 1000, "left",
+      sphere_original_fname = file.path(tdir, "L1k.surf.gii")
+    ),
+    "same mesh"
+  )
+  expect_error(resample_surf(surf, hemisphere = "left"), "resamp_res")
+})
