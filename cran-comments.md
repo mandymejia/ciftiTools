@@ -9,31 +9,14 @@ is not written where neither an OpenGL device nor headless Chrome is available.
 The vignette now tries once to write a plot, and skips the plot chunks if that
 is not possible.
 
-Other changes (see NEWS.md): many bug fixes with regression tests, and
-corrected documentation, following an audit of the package. Changes to
-existing behavior which users may notice:
-
-* `merge_xifti(xifti_list=)` is renamed to `xii_list`, and
-  `apply_parc(mwall_value=)` to `mwall_values`. The old names still work, with
-  a deprecation warning.
-* Progress updates are printed with `message()` rather than `cat()`.
-* The plotting functions no longer close graphics devices which the user has
-  open.
-
-The Connectome Workbench (external software, not available on CRAN machines) is
-needed to read and write CIFTI files. Tests which need it are skipped on CRAN.
-The vignette does not need it.
-
 ## Test environments
 
 * local: macOS Tahoe (aarch64-apple-darwin23), R 4.6.1, with and without the
   Connectome Workbench
-* win-builder: R-devel, R-release [TO DO: run and fill in]
-* macOS builder (mac.r-project.org) [TO DO: run and fill in]
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes [TO DO: confirm on the submitted tarball]
+0 errors | 0 warnings | 0 notes
 
 On versions of R which report it as a NOTE:
 
