@@ -159,17 +159,26 @@ test_that("view_xifti accepts legend_embed=NULL when plotting both", {
   # The volume legend is still only written to a temporary file if the
   # surface legend is saved.
   suppressMessages(view_xifti(xii, fname = fname, legend_embed = FALSE))
-  expect_equal(dirname(calls$volume$legend_fname), tempdir())
+  # (On Windows, `tempdir()` uses backslashes but `dirname()` returns slashes.)
+  expect_equal(
+    normalizePath(dirname(calls$volume$legend_fname), winslash = "/"),
+    normalizePath(tempdir(), winslash = "/")
+  )
 })
 
 test_that("view_xifti_volume plots data which are all `NA`", {
   skip_if_not_installed("png")
   d <- tempfile("viz_"); dir.create(d)
   on.exit(unlink(d, recursive = TRUE))
-  # Colored pixels: not gray (nor black or white).
+  # Colored pixels: not gray (nor black or white). Only count those whose four
+  # neighbors are colored too, to ignore the colored fringes of text drawn with
+  # ClearType anti-aliasing (the default of the `png` device on Windows); the
+  # plotted data are blocks many pixels wide.
   n_colored <- function(fname) {
     im <- png::readPNG(fname)
-    sum(abs(im[, , 1] - im[, , 2]) > .1 | abs(im[, , 2] - im[, , 3]) > .1)
+    m <- abs(im[, , 1] - im[, , 2]) > .1 | abs(im[, , 2] - im[, , 3]) > .1
+    r <- 2:(nrow(m) - 1); k <- 2:(ncol(m) - 1)
+    sum(m[r, k] & m[r - 1, k] & m[r + 1, k] & m[r, k - 1] & m[r, k + 1])
   }
 
   # No data at all.

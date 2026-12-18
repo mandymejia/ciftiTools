@@ -1,3 +1,18 @@
+## Resubmission
+
+This resubmission fixes the issues found by the incoming pre-tests:
+
+* Windows: three test failures in `test-audit-viz2.R`, caused by the tests
+  rather than the package. One compared a path from `dirname()` with
+  `tempdir()`, which differ only in the path separator on Windows; the paths
+  are now normalized before comparing. Two counted colored pixels in plots of
+  all-`NA` data, and counted the colored fringes of text drawn with ClearType
+  anti-aliasing by the Windows `png` device; thin features are now ignored.
+* Debian: the NOTE on (possibly) invalid URLs lists the CRAN links in
+  README.md, with the error "Could not resolve host" for CRAN.R-project.org.
+  We believe this was a temporary DNS failure on the check machine: the links
+  are valid.
+
 ## Submission summary
 
 This is an update of ciftiTools from 0.21.1 to 0.22.0.
