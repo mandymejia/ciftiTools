@@ -1,6 +1,8 @@
-# 22.0
+# 23.0
 
-This version follows a full audit of the package: many bug fixes, with regression tests, and corrected documentation.
+
+
+# 22.0
 
 ## New features
 
@@ -39,7 +41,7 @@ This version follows a full audit of the package: many bug fixes, with regressio
 
 ## Documentation and tests
 
-* Many corrections to the function documentation, including the orientation assumed by `view_xifti_volume`, default file names, and return values.
+* Corrections to the function documentation, including the orientation assumed by `view_xifti_volume`, default file names, and return values.
 * Resampling and remapping help: say when adaptive rather than barycentric resampling is recommended, and which area files to use. The `remap_cifti` help had wrongly advised barycentric for fs_LR to fsaverage: adaptive is recommended in both directions.
 * README updated with new XQuartz / Tahoe info. Vignette and README corrections.
 * Many new regression tests. Tests which need the Connectome Workbench are skipped if it is not found. Continuous Integration fix.
