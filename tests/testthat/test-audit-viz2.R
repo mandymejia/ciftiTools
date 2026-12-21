@@ -170,15 +170,18 @@ test_that("view_xifti_volume plots data which are all `NA`", {
   skip_if_not_installed("png")
   d <- tempfile("viz_"); dir.create(d)
   on.exit(unlink(d, recursive = TRUE))
-  # Colored pixels: not gray (nor black or white). Only count those whose four
-  # neighbors are colored too, to ignore the colored fringes of text drawn with
-  # ClearType anti-aliasing (the default of the `png` device on Windows); the
-  # plotted data are blocks many pixels wide.
-  n_colored <- function(fname) {
+  # Colored pixels: not gray (nor black or white). Only count those at the
+  # center of a 9 x 9 block of colored pixels, to ignore the colored fringes of
+  # text drawn with ClearType anti-aliasing (the default of the `png` device on
+  # Windows), which can be a few pixels wide. The plotted data are blocks tens
+  # of pixels wide: about 23,000 pixels of the first plot below pass.
+  n_colored <- function(fname, r = 4) {
     im <- png::readPNG(fname)
     m <- abs(im[, , 1] - im[, , 2]) > .1 | abs(im[, , 2] - im[, , 3]) > .1
-    r <- 2:(nrow(m) - 1); k <- 2:(ncol(m) - 1)
-    sum(m[r, k] & m[r - 1, k] & m[r + 1, k] & m[r, k - 1] & m[r, k + 1])
+    rr <- (1 + r):(nrow(m) - r); kk <- (1 + r):(ncol(m) - r)
+    keep <- m[rr, kk]
+    for (i in -r:r) for (j in -r:r) { keep <- keep & m[rr + i, kk + j] }
+    sum(keep)
   }
 
   # No data at all.

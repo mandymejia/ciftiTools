@@ -1,4 +1,13 @@
-## Resubmission
+## Resubmission (2)
+
+The second pre-test still had two Windows test failures in
+`test-audit-viz2.R`, again from the test, not the package. Its check of
+colored pixels in plots of all-`NA` data ignored features up to 2 pixels
+wide, but the ClearType fringes of text can be wider. Only pixels at the
+center of a 9 x 9 block of colored pixels are now counted. Text is too thin
+to count, and the plotted data are blocks tens of pixels wide.
+
+## Resubmission (1)
 
 This resubmission fixes the issues found by the incoming pre-tests:
 
