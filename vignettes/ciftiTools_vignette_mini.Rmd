@@ -38,11 +38,23 @@ library(ciftiTools)
 ```
 
 
-Next, we indicate where to find the Connectome Workbench. This can be the full path to the Connectome Workbench executable file, or the path to its containing folder, in which case `ciftiTools` will locate the full path. (If this step is skipped, `ciftiTools` will look for the Workbench with the `CIFTITOOLS_WB_PATH` environment variable, on the `PATH`, and in the default install locations: see `help(ciftiTools.setOption)`.) Here, we will use the latter. 
+Next, we make sure `ciftiTools` can find the Connectome Workbench. Usually, there is nothing to do: if the `"wb_path"` option is not set, `ciftiTools` looks for the Workbench by itself, in this order:
 
-_Note that this step is skipped with `eval=FALSE` for the purpose of including the vignette on CRAN._
+1. The environment variable `CIFTITOOLS_WB_PATH` (or `CARET7DIR`, which the HCP Pipelines use).
+2. The `wb_command` on the `PATH`.
+3. The default install locations, e.g. `/Applications/ConnectomeWorkbench.app` on macOS, `/usr/bin` or `~/workbench` on Linux, and `C:/workbench` on Windows.
+
+See `help(ciftiTools.setOption)` for the full list. When `ciftiTools` is attached in an interactive session, it says which Workbench it found, if any. We can also check at any time with `ciftiTools.getOption`, which gives the path to the `wb_command` executable that will be used, or `NULL` if none was found. `ciftiTools.listOptions()` also says how it was found.
+
+If the Workbench was not found, or to use a different one, set the `"wb_path"` option. This can be the full path to the `wb_command` executable, or the path to the Workbench folder which contains it, in which case `ciftiTools` will locate the full path. A path which is set always takes precedence over the automatic search. (To avoid setting it in every R session, the path can instead be saved in the `CIFTITOOLS_WB_PATH` environment variable, for example by adding the line `CIFTITOOLS_WB_PATH=path/to/workbench` to the `~/.Renviron` file.)
+
+_Note that these steps are skipped with `eval=FALSE` for the purpose of including the vignette on CRAN._
 
 ```{r eval=FALSE}
+# Check which Workbench was found (`NULL` if none)
+ciftiTools.getOption('wb_path')
+
+# If it was not found, or to use a different one, set its path.
 # Replace 'path/to/workbench' with the actual path to the 
 #   Connectome Workbench folder on your computer (for example 
 #   '/Applications' on macOS), or with the full path to the 

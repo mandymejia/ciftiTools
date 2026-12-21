@@ -1,5 +1,8 @@
 # 23.0
 
+## Documentation and tests
+
+* Vignettes: show that the Connectome Workbench is found automatically, how to check which one was found, and how to set its path when it is not found or to use a different one.
 
 
 # 22.0
